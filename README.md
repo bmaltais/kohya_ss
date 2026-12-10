@@ -106,6 +106,7 @@ These options are for users running training on hosted GPU infrastructure or con
 
 - **[Runpod setup](docs/installation_runpod.md)** – Ready-made GPU background training via templates.
 - **[Novita setup](docs/installation_novita.md)** – Similar to Runpod, but integrated into the Novita UI.
+- **[Fluence setup](docs/installation_fluence.md)** – On-demand GPU VMs billed per minute; run the GUI over an SSH tunnel.
 - **[Docker setup](docs/installation_docker.md)** – For developers/sysadmins using containerized environments.
 
 ### Offline / air-gapped GUI shell
