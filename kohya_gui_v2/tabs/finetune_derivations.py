@@ -22,8 +22,7 @@ Architecture keys: base (fine_tune.py), sdxl, sd3, flux1, anima, lumina --
 see finetune_fields.py's ARCHITECTURE_CHOICES.
 """
 
-import math
-import os
+from kohya_gui.common_gui import resolve_max_train_epochs
 
 NO_HALF_VAE_ARCHS = {"sdxl"}
 TRAIN_INPAINTING_SUPPRESSED_ARCHS = {"sd3", "flux1", "anima", "lumina"}
@@ -69,18 +68,6 @@ def _zero_to_none(value):
     return value
 
 
-def _count_image_files(image_folder: str) -> int:
-    if not image_folder or not os.path.isdir(image_folder):
-        return 0
-    return len(
-        [
-            f
-            for f in os.listdir(image_folder)
-            if f.lower().endswith((".jpg", ".jpeg", ".png", ".webp"))
-        ]
-    )
-
-
 def derive(values: dict, arch_key: str) -> dict:
     out = {}
 
@@ -88,26 +75,17 @@ def derive(values: dict, arch_key: str) -> dict:
     # not backed by any widget at all (arch-matrix-finetune.md #83).
     out["enable_bucket"] = True
 
-    # max_train_steps: recomputed from the image-folder file count when no
-    # external dataset_config is set and the raw widget is 0
-    # (finetune_gui.py:990-1026). flip_aug halves the resulting step count
-    # (source images are doubled by the augmentation).
-    raw_max_train_steps = values.get("max_train_steps")
-    if not values.get("dataset_config") and raw_max_train_steps in (None, "", 0):
-        image_folder = values.get("train_data_dir") or ""
-        image_num = _count_image_files(image_folder)
-        dataset_repeats = int(values.get("dataset_repeats") or 1)
-        repeats = image_num * dataset_repeats
-        train_batch_size = int(values.get("train_batch_size") or 1)
-        grad_accum = int(values.get("gradient_accumulation_steps") or 1)
-        epoch = int(values.get("epoch") or 0)
-        if repeats and epoch:
-            computed = int(
-                math.ceil(float(repeats) / train_batch_size / grad_accum * epoch)
-            )
-            if values.get("flip_aug") and computed:
-                computed = int(math.ceil(computed / 2))
-            out["max_train_steps"] = computed
+    # Without a dataset_config, max_train_steps is never computed here: with
+    # steps and epochs both 0, Epoch is sent as max_train_epochs so sd-scripts
+    # counts the steps per epoch itself, buckets and flip_aug included (v1
+    # #2965/#3636, reusing v1's helper). With a dataset_config the raw values
+    # pass through.
+    if not values.get("dataset_config"):
+        out["max_train_epochs"] = resolve_max_train_epochs(
+            values.get("max_train_steps"),
+            values.get("max_train_epochs"),
+            values.get("epoch"),
+        )
 
     # lr_warmup_steps: absolute step count wins if > 0; else lr_warmup
     # (percent widget) is treated as a bare fraction, NOT multiplied by

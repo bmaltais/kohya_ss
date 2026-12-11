@@ -13,8 +13,7 @@ dependent branching is now ported (see `_derive_network_module_and_args`
 below), mirroring `kohya_gui/lora_gui.py:1626-1860`.
 """
 
-import math
-import os
+from kohya_gui.common_gui import resolve_lr_warmup_steps, resolve_max_train_epochs
 
 NO_CLIP_SKIP_ARCHS = {"hunyuan_image", "anima", "lumina"}
 NO_MAX_TOKEN_LENGTH_ARCHS = {"flux1", "hunyuan_image", "anima", "lumina"}
@@ -181,9 +180,7 @@ def _derive_network_module_and_args(values: dict, arch_key: str) -> tuple:
         if train_lora_ggpo:
             kohya_lora_var_list += ["ggpo_beta", "ggpo_sigma"]
         kohya_lora_vars = {
-            key: values.get(key)
-            for key in kohya_lora_var_list
-            if values.get(key)
+            key: values.get(key) for key in kohya_lora_var_list if values.get(key)
         }
         if values.get("split_mode"):
             kohya_lora_vars["train_blocks"] = "single"
@@ -250,9 +247,7 @@ def _derive_network_module_and_args(values: dict, arch_key: str) -> tuple:
             "module_dropout",
         ]
         kohya_lora_vars = {
-            key: values.get(key)
-            for key in kohya_lora_var_list
-            if values.get(key)
+            key: values.get(key) for key in kohya_lora_var_list if values.get(key)
         }
 
         if lora_type == "Kohya LoCon":
@@ -277,9 +272,7 @@ def _derive_network_module_and_args(values: dict, arch_key: str) -> tuple:
             "module_dropout",
         ]
         kohya_lora_vars = {
-            key: values.get(key)
-            for key in kohya_lora_var_list
-            if values.get(key)
+            key: values.get(key) for key in kohya_lora_var_list if values.get(key)
         }
         network_args = ""
         for key, value in kohya_lora_vars.items():
@@ -304,9 +297,7 @@ def _derive_network_module_and_args(values: dict, arch_key: str) -> tuple:
             "unit",
         ]
         kohya_lora_vars = {
-            key: values.get(key)
-            for key in kohya_lora_var_list
-            if values.get(key)
+            key: values.get(key) for key in kohya_lora_var_list if values.get(key)
         }
         network_args = ""
         for key, value in kohya_lora_vars.items():
@@ -323,32 +314,6 @@ def _derive_network_module_and_args(values: dict, arch_key: str) -> tuple:
     return network_module, network_args.strip()
 
 
-def _count_dataset_steps(train_data_dir: str) -> int:
-    """Sum `repeats * image_count` across `<repeats>_<name>` subfolders,
-    matching the old GUI's folder-naming convention (lora_gui.py ~1464-1500).
-    """
-    if not train_data_dir or not os.path.isdir(train_data_dir):
-        return 0
-    total = 0
-    for folder in os.listdir(train_data_dir):
-        folder_path = os.path.join(train_data_dir, folder)
-        if not os.path.isdir(folder_path):
-            continue
-        try:
-            repeats = int(folder.split("_")[0])
-        except ValueError:
-            continue
-        num_images = len(
-            [
-                f
-                for f in os.listdir(folder_path)
-                if f.lower().endswith((".jpg", ".jpeg", ".png", ".webp"))
-            ]
-        )
-        total += repeats * num_images
-    return total
-
-
 def derive(values: dict, arch_key: str) -> dict:
     out = {}
 
@@ -360,27 +325,17 @@ def derive(values: dict, arch_key: str) -> dict:
         if epoch not in (None, ""):
             out["lr_scheduler_num_cycles"] = int(epoch)
 
-    # max_train_steps: when unset (0/empty), old GUI computes it from the
-    # dataset folder's repeats*image_count, batch size, grad accumulation,
-    # epoch count, and a 2x regularization-image factor.
-    raw_max_train_steps = values.get("max_train_steps")
-    if raw_max_train_steps in (None, "", 0):
-        train_data_dir = values.get("train_data_dir") or ""
-        total_steps = _count_dataset_steps(train_data_dir)
-        train_batch_size = int(values.get("train_batch_size") or 1)
-        grad_accum = int(values.get("gradient_accumulation_steps") or 1)
-        epoch = int(values.get("epoch") or 0)
-        reg_factor = 2 if values.get("reg_data_dir") else 1
-        if total_steps and epoch:
-            out["max_train_steps"] = int(
-                math.ceil(
-                    float(total_steps)
-                    / train_batch_size
-                    / grad_accum
-                    * epoch
-                    * reg_factor
-                )
-            )
+    # Without a dataset_config, max_train_steps is never computed here: with
+    # steps and epochs both 0, Epoch is sent as max_train_epochs so sd-scripts
+    # counts the steps per epoch itself, buckets included (v1 #2965/#3636,
+    # reusing v1's helper). With a dataset_config the user's own values pass
+    # through unchanged, as in v1.
+    if not values.get("dataset_config"):
+        out["max_train_epochs"] = resolve_max_train_epochs(
+            values.get("max_train_steps"),
+            values.get("max_train_epochs"),
+            values.get("epoch"),
+        )
 
     # xformers radio -> xformers/sdpa mutually exclusive booleans. Matches
     # old GUI exactly (lora_gui.py ~2121/2143): True only on an exact string
@@ -417,19 +372,22 @@ def derive(values: dict, arch_key: str) -> dict:
         out["network_train_unet_only"] = True
         out["network_train_text_encoder_only"] = None
 
-    # lr_warmup_steps: prefer the direct step count if given; otherwise
-    # derive from the lr_warmup PERCENTAGE * max_train_steps / 100. Old GUI
-    # has a confirmed bug (lora_gui.py ~1552, non-dataset_config branch)
-    # that omits the "* max_train_steps" multiplication -- v2 implements
-    # the correct formula; the resulting divergence is a registered known
-    # defect (see tests/test_v2_equivalence_lora.py KNOWN_DEFECT_MISMATCH).
+    # lr_warmup_steps, as v1 (lora_gui.py train_model): an absolute step count
+    # wins; otherwise lr_warmup is a percent. With a dataset_config and a known
+    # max_train_steps the percent becomes absolute steps; without one it goes
+    # to sd-scripts as a fraction of the total steps (percent / 100), because
+    # the total is only known to sd-scripts. A dataset_config with no
+    # max_train_steps cannot place a percent, so it warms up for 0 steps.
     lr_warmup_steps = values.get("lr_warmup_steps") or 0
     lr_warmup_pct = values.get("lr_warmup") or 0
     if not lr_warmup_steps and lr_warmup_pct:
-        max_train_steps = out.get("max_train_steps", values.get("max_train_steps") or 0)
-        out["lr_warmup_steps"] = round(
-            float(lr_warmup_pct) * float(max_train_steps) / 100
-        )
+        if not values.get("dataset_config"):
+            out["lr_warmup_steps"] = resolve_lr_warmup_steps(lr_warmup_pct, 0)
+        else:
+            max_train_steps = values.get("max_train_steps") or 0
+            out["lr_warmup_steps"] = round(
+                float(lr_warmup_pct) * float(max_train_steps) / 100
+            )
 
     # noise_offset / noise_offset_random_strength / adaptive_noise_scale
     # only apply when noise_offset_type == "Original"; multires_noise_*

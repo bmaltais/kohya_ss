@@ -229,14 +229,16 @@ def test_finetune_equivalence(preset_path):
     ):
         kwargs["pretrained_model_name_or_path"] = ""
 
-    # train_dir (metadata storage folder) may carry the preset author's
-    # local path; finetune_gui.py os.mkdir()'s it unconditionally when
-    # non-empty, which fails for a path outside this machine's filesystem
-    # root. Treat a non-existent train_dir as unset, like the model path.
-    if kwargs.get("train_dir") and not os.path.isdir(
-        os.path.dirname(str(kwargs["train_dir"])) or "."
-    ):
-        kwargs["train_dir"] = ""
+    # train_dir (metadata storage folder) and logging_dir may carry the preset
+    # author's local path (e.g. /kohya_ss/output/...); finetune_gui.py creates
+    # them unconditionally when non-empty, which fails for a path outside this
+    # machine's filesystem root (os.makedirs on "/"). Treat a path whose parent
+    # does not exist as unset, like the model path.
+    for key in ("train_dir", "logging_dir"):
+        if kwargs.get(key) and not os.path.isdir(
+            os.path.dirname(str(kwargs[key])) or "."
+        ):
+            kwargs[key] = ""
 
     kwargs.setdefault("image_folder", "")
     if not os.path.isdir(kwargs["image_folder"]):

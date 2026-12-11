@@ -79,16 +79,6 @@ KNOWN_DEFECT_OLD_GUI_ONLY = {
     "noise_offset_type",  # gap-analysis-lora.md: dead across all 8 archs
 }
 
-# Tier 2, value-mismatch variant: old GUI computes a provably wrong value;
-# v2 computes the correct one. Confirmed via code citation, not guessed.
-KNOWN_DEFECT_MISMATCH = {
-    # lora_gui.py ~1552 (non-dataset_config branch): `lr_warmup_steps =
-    # lr_warmup / 100` omits `* max_train_steps`, producing a near-zero
-    # warmup instead of a percentage of total steps.
-    "lr_warmup_steps",
-}
-
-
 def _architecture_for(kwargs: dict) -> str:
     if kwargs.get("sdxl"):
         return "sdxl"
@@ -293,7 +283,6 @@ def test_lora_equivalence(preset_path):
         for k in shared_keys
         if old_toml[k] != v2_toml[k]
         and k not in COSMETIC_ALLOWLIST
-        and k not in KNOWN_DEFECT_MISMATCH
         and not _numeric_string_quirk(old_toml[k], v2_toml[k])
     }
 
