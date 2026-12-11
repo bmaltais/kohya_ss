@@ -17,6 +17,7 @@ Part of the GUI front end. No files here belong to `sd-scripts`. This package on
 - Each training tab keeps a `FIELD_REGISTRY` list of `(name, component)` pairs. Its order must equal the parameter order of `save_configuration`, `open_configuration` and `train_model`, and the tab's test checks it. Add a field in all four places (the `add-training-option` skill has the steps).
 - `train_model` writes its settings to a TOML file (`config_toml_data`, then `write_toml_config` in `common_gui.py`) and passes it with `--config_file`. The dict drops `""`, `False` and `None`, so a key that is `None` is not sent. Every key must be a `dest` of the target script's parser.
 - `redaction.py` hides secret values. Anything that logs, prints or saves settings must pass them through it.
+- `launcher_common.py` holds what `kohya_gui.py` and `kohya_gui_v2.py` share: the argument parser, startup, launch parameters, the exposure warning and the launch call. A launcher change goes here, so both stay equal.
 - `class_gui_config.py` reads the user's `config.toml` defaults. `class_configuration_file.py` is the widget that picks a saved settings file. `SaveConfigFile` in `common_gui.py` writes the JSON files under `presets/`, and each tab's `open_configuration` reads them. Do not write a second serializer.
 - `localization.py` / `localization_ext.py` load the translation files in `localizations/`. A file maps an English label to its translation.
 

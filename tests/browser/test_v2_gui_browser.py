@@ -202,6 +202,23 @@ def test_headless_has_no_browse_buttons_and_never_opens_a_dialog(page):
     assert not page.browser_errors
 
 
+def test_settings_and_about_tabs_render(page):
+    """v1's Settings and About tabs, reused in v2, show their content."""
+    page.get_by_role("tab", name="Settings", exact=True).click()
+    tooltip_box = page.get_by_label("Enable info tooltips on hover")
+    tooltip_box.wait_for(state="visible")
+    assert tooltip_box.is_checked()
+
+    page.get_by_role("tab", name="About", exact=True).click()
+    page.get_by_text("kohya_ss GUI release", exact=False).first.wait_for(
+        state="visible"
+    )
+    page.get_by_role("tab", name="README", exact=True).click()
+    # The README body is sanitized text, not remote images.
+    page.locator(".prose h1, .prose h2").first.wait_for(state="visible")
+    assert not page.browser_errors
+
+
 def _check_architecture(page, arch):
     choose_architecture(page, "lora", arch)
     expected = expected_visible("lora", LORA_REGISTRY, arch)

@@ -1,0 +1,157 @@
+"""W6: v2 never prints, logs or saves a secret (GH #3603 for the v2 GUI)."""
+
+import logging
+import os
+
+import gradio as gr
+import pytest
+
+from kohya_gui import common_gui
+from kohya_gui.class_command_executor import CommandExecutor
+from kohya_gui.redaction import REDACTED, redact_command
+from kohya_gui_v2 import tab_builder
+from kohya_gui_v2.config_io import save_config
+from kohya_gui_v2.tabs.lora_fields import LORA_REGISTRY
+from kohya_gui_v2.tabs.lora_tab import lora_tab
+
+HF_TOKEN = "hf_FAKE_TOKEN_for_test_0123456789"
+WANDB_KEY = "wandb_FAKE_KEY_for_test_0123456789"
+
+
+@pytest.fixture
+def lora(tmp_path, monkeypatch):
+    """The v2 LoRA tab's `do_train` and a helper that builds its argument list."""
+    monkeypatch.chdir(tmp_path)
+    with gr.Blocks() as demo:
+        arch, names, components = lora_tab(headless=True)
+    do_train = next(
+        f.fn for f in demo.fns.values() if getattr(f.fn, "__name__", "") == "do_train"
+    )
+    values = dict(zip(names, (c.value for c in components)))
+    values.update(
+        pretrained_model_name_or_path="model.safetensors",
+        train_data_dir=str(tmp_path / "images"),
+        resolution="512,512",
+        output_dir=str(tmp_path / "out"),
+        logging_dir=str(tmp_path / "logs"),
+        huggingface_token=HF_TOKEN,
+        wandb_api_key=WANDB_KEY,
+    )
+
+    def train(print_only, **overrides):
+        merged = {**values, **overrides}
+        return do_train(arch.value, print_only, *[merged[n] for n in names])
+
+    return train, tmp_path
+
+
+def _run_toml(out_dir):
+    (path,) = [p for p in out_dir.iterdir() if p.suffix == ".toml"]
+    return path.read_text(encoding="utf-8")
+
+
+def test_printed_command_and_toml_are_redacted(lora, caplog, capsys):
+    train, tmp_path = lora
+    with caplog.at_level(logging.DEBUG):
+        train(True)
+    shown = caplog.text + capsys.readouterr().out
+    assert HF_TOKEN not in shown and WANDB_KEY not in shown
+    assert REDACTED in shown
+    assert "learning_rate" in shown
+    # print_command_and_toml also keeps logs/print_command.txt
+    saved_cmd = (tmp_path / "logs" / "print_command.txt").read_text(encoding="utf-8")
+    assert HF_TOKEN not in saved_cmd
+    # The file the trainer reads still holds the real values.
+    run_toml = _run_toml(tmp_path / "out")
+    assert HF_TOKEN in run_toml and WANDB_KEY in run_toml
+
+
+def test_save_config_never_writes_secrets(tmp_path):
+    path = tmp_path / "saved.toml"
+    save_config(
+        LORA_REGISTRY,
+        {
+            "huggingface_token": HF_TOKEN,
+            "wandb_api_key": WANDB_KEY,
+            "output_name": "my_lora",
+        },
+        str(path),
+    )
+    text = path.read_text(encoding="utf-8")
+    assert HF_TOKEN not in text and WANDB_KEY not in text
+    assert "huggingface_token" not in text and "wandb_api_key" not in text
+    assert "my_lora" in text
+
+
+def test_redact_command_hides_secret_flag_values_only():
+    argv = ["python", "--huggingface_token", HF_TOKEN, "--wandb_api_key=" + WANDB_KEY]
+    argv += ["--max_token_length", "75", "--config_file", "a.toml"]
+    shown = redact_command(argv)
+    assert HF_TOKEN not in shown and WANDB_KEY not in shown
+    assert "--max_token_length 75 --config_file a.toml" in shown
+
+
+def test_executor_logs_the_command_redacted(caplog, monkeypatch):
+    popen_calls = []
+
+    class FakePopen:
+        stdout = None
+
+        def __init__(self, cmd, **kw):
+            popen_calls.append(cmd)
+
+        def poll(self):
+            return 0
+
+    monkeypatch.setattr("kohya_gui.class_command_executor.subprocess.Popen", FakePopen)
+    with caplog.at_level(logging.INFO):
+        CommandExecutor().execute_command(
+            run_cmd=["trainer", "--huggingface_token", HF_TOKEN]
+        )
+    assert HF_TOKEN not in caplog.text
+    assert popen_calls == [["trainer", "--huggingface_token", HF_TOKEN]]
+
+
+def test_train_checks_output_and_logging_dirs(lora, monkeypatch):
+    train, tmp_path = lora
+    required, validated = [], []
+    monkeypatch.setattr(
+        tab_builder,
+        "require_writable_directory",
+        lambda path, **kw: required.append((path, kw)) or False,
+    )
+    monkeypatch.setattr(
+        tab_builder,
+        "validate_folder_path",
+        lambda path, **kw: validated.append((path, kw)) or True,
+    )
+    train(True)
+    assert required == [(str(tmp_path / "out"), {"headless": True})]
+    assert validated[0][0] == str(tmp_path / "logs")
+    assert (
+        validated[0][1]["can_be_written_to"] and validated[0][1]["create_if_not_exists"]
+    )
+    # A refused output dir stops the run before any file is written.
+    assert not (tmp_path / "out").exists()
+
+
+def test_unwritable_logging_dir_stops_the_run(lora, monkeypatch):
+    train, tmp_path = lora
+    monkeypatch.setattr(tab_builder, "validate_folder_path", lambda *a, **k: False)
+    train(True)
+    assert not (tmp_path / "out").exists()
+
+
+def test_run_uses_the_shared_training_environment(lora, monkeypatch):
+    # v1's setup_environment() carries PYTHONPATH, TF quieting and, on Windows, USE_LIBUV=0.
+    train, _ = lora
+    seen = {}
+    monkeypatch.setattr(
+        CommandExecutor,
+        "execute_command",
+        lambda self, run_cmd, **kw: seen.update(cmd=run_cmd, **kw),
+    )
+    train(False)
+    assert seen["env"] == common_gui.setup_environment()
+    assert seen["env"]["TF_ENABLE_ONEDNN_OPTS"] == "0"
+    assert os.path.join(common_gui.scriptdir, "sd-scripts") in seen["env"]["PYTHONPATH"]

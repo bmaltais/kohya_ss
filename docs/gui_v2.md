@@ -25,9 +25,21 @@ the live parsers and the gap analysis.
 uv run python kohya_gui_v2.py --headless
 ```
 
-Same CLI flags as the existing `kohya_gui.py` (`--config`, `--listen`,
-`--server_port`, `--inbrowser`, `--share`, `--headless`). All six training
-tabs render, plus a "Preview" placeholder tab.
+The launcher shares its code with `kohya_gui.py` (`kohya_gui/launcher_common.py`):
+the same flags with the same meaning (`--config`, `--listen`, `--username`,
+`--password`, `--server_port`, `--inbrowser`, `--share`, `--do_not_share`,
+`--root_path`, `--headless`, `--language`, `--do_not_use_shell`, `--debug`), the
+same startup (offline asset patches, headless recommendation, proxy bypass for
+the local startup check) and the same warning when `--listen` binds a
+non-local address or `--share` is used without `--username` and `--password`.
+All six training tabs render, plus a "Preview" placeholder tab and v1's own
+Settings and About tabs.
+
+Secrets (Hugging Face token, W&B key) go through `kohya_gui/redaction.py`
+here too: Save never writes them, and the printed command, the printed TOML
+and `logs/print_command.txt` show `<redacted>`. The run TOML the trainer reads
+keeps the real values. Before a run, the output directory must be writable
+(`require_writable_directory`) and the logging directory is created if needed.
 
 ## Architecture visibility and the filter
 
