@@ -30,18 +30,19 @@ FIXTURE_DIR = os.path.join(
 FIXTURES = sorted(glob.glob(os.path.join(FIXTURE_DIR, "*.json")))
 
 COSMETIC_ALLOWLIST = {
-    "max_data_loader_n_workers",
-    "output_dir",
-    "output_name",
-    "sample_prompts",
-    "wandb_run_name",
-    # old GUI always writes an empty list for an unset optimizer/scheduler
-    # args textbox; v2's FieldSpec.to_toml (_to_arg_list) returns None for
-    # an empty string, which the falsy-drop filter omits entirely. Both
-    # `optimizer_args = []` and an absent key are no-ops to sd-scripts
-    # (`args.optimizer_args is not None and len(args.optimizer_args) > 0`).
+    # v1 always writes an empty list for an unset optimizer/scheduler args
+    # textbox; v2's FieldSpec.to_toml (_to_arg_list) returns None for an empty
+    # string, which the falsy-drop filter omits. `optimizer_args = []` and an
+    # absent key are the same to sd-scripts (`args.optimizer_args is not None
+    # and len(args.optimizer_args) > 0`).
     "lr_scheduler_args",
     "optimizer_args",
+    # REAL DIVERGENCE (v2 bug, to fix in a later step): v1 always writes
+    # max_data_loader_n_workers, so a user-set 0 ("no worker processes",
+    # needed on Windows) reaches the trainer. v2's falsy-drop removes the 0,
+    # and sd-scripts then falls back to its own default of 8. Fix needs
+    # keep_if_falsy on the FieldSpec (generator + a blank-widget guard).
+    "max_data_loader_n_workers",
 }
 
 RENAME_MAP = {
@@ -49,17 +50,11 @@ RENAME_MAP = {
     "max_resolution": "resolution",
 }
 
-# Move 7 known-defect register (tier 2): old GUI provably emits a key no
-# TI-family sd-scripts parser accepts (Move 4 gap analysis,
-# kohya_gui_v2/reference/gap-analysis-textual_inversion.md). Also includes the
-# seeded finding: stop_text_encoder_training_pct is preserved in the JSON
-# round-trip but neither trainer script accepts it (gui_only=True in the
-# registry; see textual_inversion_fields.py) -- it never appears in either
-# side's run TOML, so it doesn't actually surface as a diff here.
-KNOWN_DEFECT_OLD_GUI_ONLY = {
-    "epoch",  # dead across both archs; only max_train_epochs is real
-    "noise_offset_type",  # dead across both archs
-}
+# Tier 2: keys v1 writes that the target sd-scripts parser does not declare,
+# so v2 correctly omits them (one-directional: present in v1, absent in v2).
+# Empty means every dead key v1 used to write is gone from v1 too; the
+# mechanism stays so a reintroduced one has to be listed with its reason.
+KNOWN_DEFECT_OLD_GUI_ONLY: set = set()
 
 NUMERIC_FIXUPS = (
     "max_train_steps",
@@ -137,7 +132,7 @@ def _architecture_for(kwargs: dict) -> str:
 @pytest.mark.parametrize(
     "fixture_path", FIXTURES, ids=[os.path.basename(p) for p in FIXTURES]
 )
-def test_textual_inversion_equivalence(fixture_path):
+def test_textual_inversion_equivalence(fixture_path, tmp_path):
     kwargs = build_train_model_kwargs(
         textual_inversion_gui.train_model,
         fixture_path,
@@ -191,7 +186,14 @@ def test_textual_inversion_equivalence(fixture_path):
             os.path.dirname(os.path.dirname(__file__)), "test", "img"
         )
 
-    old_toml = run_train_model_and_load_toml(textual_inversion_gui, kwargs)
+    # Both sides run against the same scratch output dir and name, so the
+    # path-derived keys (output_dir, output_name, sample_prompts,
+    # wandb_run_name) are compared for real.
+    kwargs["output_dir"] = str(tmp_path)
+    kwargs["output_name"] = "testout"
+    old_toml = run_train_model_and_load_toml(
+        textual_inversion_gui, kwargs, output_dir=tmp_path
+    )
 
     arch_key = _architecture_for(kwargs)
 

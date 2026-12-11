@@ -15,6 +15,7 @@ below), mirroring `kohya_gui/lora_gui.py:1626-1860`.
 
 from kohya_gui.common_gui import resolve_lr_warmup_steps, resolve_max_train_epochs
 
+SHOW_TIMESTEPS_ARCHS = {"flux1", "sd3", "anima", "lumina"}
 NO_CLIP_SKIP_ARCHS = {"hunyuan_image", "anima", "lumina"}
 NO_MAX_TOKEN_LENGTH_ARCHS = {"flux1", "hunyuan_image", "anima", "lumina"}
 TRAIN_INPAINTING_SUPPORTED_ARCHS = {"sd15", "sd2", "sdxl"}
@@ -388,6 +389,14 @@ def derive(values: dict, arch_key: str) -> dict:
             out["lr_warmup_steps"] = round(
                 float(lr_warmup_pct) * float(max_train_steps) / 100
             )
+
+    # show_timesteps / show_timesteps_resolution: only for the families that
+    # honour them, and the resolution only when show_timesteps is set
+    # (lora_gui.py train_model). Without this the resolution's default reached
+    # the TOML on every run.
+    if arch_key not in SHOW_TIMESTEPS_ARCHS or not values.get("show_timesteps"):
+        out["show_timesteps"] = None
+        out["show_timesteps_resolution"] = None
 
     # noise_offset / noise_offset_random_strength / adaptive_noise_scale
     # only apply when noise_offset_type == "Original"; multires_noise_*

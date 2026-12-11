@@ -7,14 +7,6 @@ registry + derivation + build_run_config, and diff the two dicts.
 Diff tiers (per the plan): tier 1 = cosmetic allowlist, tier 2 = known-defect
 register (v2 intentionally differs from a provably-buggy old GUI), tier 3 =
 unexplained (fails the test).
-
-Status (2026-07-11, B1/B8 in progress): LoRA_type-dependent network_module
-and network_args derivation is not yet fully ported (see
-kohya_gui_v2/tabs/lora_derivations.py). Diffs on those two keys are
-currently tier-2-pending (tracked, not yet in the formal register) rather
-than causing a hard failure, so this harness can report real signal on
-everything else while that work continues. This is a temporary carve-out,
-not a permanent allowlist entry -- tighten it as derivation coverage grows.
 """
 
 import glob
@@ -26,6 +18,7 @@ import toml
 from conftest import (
     build_train_model_kwargs,
     mock_executor,
+    registry_defaults,
     run_train_model_and_load_toml,
 )
 from kohya_gui import lora_gui
@@ -37,27 +30,28 @@ PRESETS = sorted(glob.glob(os.path.join(PRESET_DIR, "*.json")))
 
 # Tier 1: cosmetic, structural differences that are correct-by-design.
 COSMETIC_ALLOWLIST = {
-    "max_data_loader_n_workers",  # old GUI exempts this key from its falsy-drop filter; v2 doesn't need the same carve-out if the value is non-falsy
-    # test-harness artifacts: run_train_model_and_load_toml substitutes a
-    # fresh tmpdir/output_name AFTER our v2_values snapshot is built, and
-    # sample_prompts is a generated file path derived from output_dir --
-    # none of these are real GUI-vs-v2 content differences.
-    "output_dir",
-    "output_name",
-    "sample_prompts",
-    "wandb_run_name",  # derived from output_name, inherits the same tmpdir-substitution timing artifact
-    # old GUI always writes an empty list for an unset optimizer/scheduler
-    # args textbox; v2's FieldSpec.to_toml (_to_arg_list) returns None for
-    # an empty string, which the falsy-drop filter omits entirely. Both
-    # `optimizer_args = []` and an absent key are no-ops to sd-scripts
-    # (`args.optimizer_args is not None and len(args.optimizer_args) > 0`).
+    # v1 always writes an empty list for an unset optimizer/scheduler args
+    # textbox; v2's FieldSpec.to_toml (_to_arg_list) returns None for an empty
+    # string, which the falsy-drop filter omits. `optimizer_args = []` and an
+    # absent key are the same to sd-scripts (`args.optimizer_args is not None
+    # and len(args.optimizer_args) > 0`).
     "lr_scheduler_args",
     "optimizer_args",
-    # Same empty-list-vs-absent-key artifact as above, but for the
-    # LoRA_type-derived network_args string (networks.lora's create_network
-    # treats `args.network_args is None` and `args.network_args == []`
-    # identically).
+    # Same empty-list-vs-absent-key case for the derived network_args string
+    # (networks.lora's create_network treats `args.network_args is None` and
+    # `== []` identically).
     "network_args",
+    # v1 always writes a prompt file under output_dir (even with blank
+    # prompts) and sets sample_prompts to its path; v2 sets the key only when
+    # there are prompts. With no prompt text and no sample_every_n_*, the
+    # trainer ignores both.
+    "sample_prompts",
+    # REAL DIVERGENCE (v2 bug, to fix in a later step): v1 always writes
+    # max_data_loader_n_workers, so a user-set 0 ("no worker processes",
+    # needed on Windows) reaches the trainer. v2's falsy-drop removes the 0,
+    # and sd-scripts then falls back to its own default of 8. Fix needs
+    # keep_if_falsy on the FieldSpec (generator + a blank-widget guard).
+    "max_data_loader_n_workers",
 }
 
 # GUI kwarg name -> v2 FieldSpec (TOML key) name, for the handful of keys
@@ -69,15 +63,12 @@ RENAME_MAP = {
     "max_resolution": "resolution",
 }
 
-# Move 7 known-defect register (tier 2): old GUI provably emits a key no
-# LoRA-family sd-scripts parser accepts (confirmed via Move 4 gap analysis,
-# kohya_gui_v2/reference/gap-analysis-lora.md). v2 correctly omits these -- do
-# not port them. One-directional: only "present in old, absent in v2" is
-# expected for these keys.
-KNOWN_DEFECT_OLD_GUI_ONLY = {
-    "epoch",  # gap-analysis-lora.md: dead across all 8 archs; only max_train_epochs is real
-    "noise_offset_type",  # gap-analysis-lora.md: dead across all 8 archs
-}
+# Tier 2: keys v1 writes that the target sd-scripts parser does not declare,
+# so v2 correctly omits them (one-directional: present in v1, absent in v2).
+# Empty means every dead key v1 used to write is gone from v1 too; the
+# mechanism stays so a reintroduced one has to be listed with its reason.
+KNOWN_DEFECT_OLD_GUI_ONLY: set = set()
+
 
 def _architecture_for(kwargs: dict) -> str:
     if kwargs.get("sdxl"):
@@ -154,7 +145,7 @@ STRING_OVERRIDES = (
 @pytest.mark.parametrize(
     "preset_path", PRESETS, ids=[os.path.basename(p) for p in PRESETS]
 )
-def test_lora_equivalence(preset_path):
+def test_lora_equivalence(preset_path, tmp_path):
     kwargs = build_train_model_kwargs(
         lora_gui.train_model,
         preset_path,
@@ -186,6 +177,7 @@ def test_lora_equivalence(preset_path):
             "multires_noise_discount",
         ),
         string_overrides=STRING_OVERRIDES,
+        defaults=registry_defaults(LORA_REGISTRY, RENAME_MAP),
     )
     # Gradio's gr.Number widget coerces a loaded JSON value to a native
     # int/float at runtime; build_train_model_kwargs bypasses Gradio and
@@ -233,7 +225,12 @@ def test_lora_equivalence(preset_path):
             os.path.dirname(os.path.dirname(__file__)), "test", "img"
         )
 
-    old_toml = run_train_model_and_load_toml(lora_gui, kwargs)
+    # Both sides run against the same scratch output dir and name, so the
+    # path-derived keys (output_dir, output_name, sample_prompts,
+    # wandb_run_name) are compared for real.
+    kwargs["output_dir"] = str(tmp_path)
+    kwargs["output_name"] = "testout"
+    old_toml = run_train_model_and_load_toml(lora_gui, kwargs, output_dir=tmp_path)
 
     arch_key = _architecture_for(kwargs)
 
@@ -302,10 +299,7 @@ def test_lora_equivalence(preset_path):
     old_only_known_defect = old_only & KNOWN_DEFECT_OLD_GUI_ONLY
 
     unexplained_missing_or_extra = (
-        diff_keys
-        - COSMETIC_ALLOWLIST
-        - v2_only_but_at_default
-        - old_only_known_defect
+        diff_keys - COSMETIC_ALLOWLIST - v2_only_but_at_default - old_only_known_defect
     )
     unexplained_mismatched = mismatched
 

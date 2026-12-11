@@ -28,16 +28,16 @@ PROMPTS_FILE = os.path.join(
 )
 
 COSMETIC_ALLOWLIST = {
-    "output_dir",
-    "output_name",
-    "wandb_run_name",
-    # old GUI always writes an empty list for an unset optimizer/scheduler/
-    # network args textbox; v2's FieldSpec.to_toml (_to_arg_list) returns
-    # None for an empty string, which the falsy-drop filter omits entirely.
-    # Both `optimizer_args = []` and an absent key are no-ops to sd-scripts
-    # (`args.optimizer_args is not None and len(args.optimizer_args) > 0`).
+    # v1 always writes an empty list for an unset optimizer/scheduler args
+    # textbox; v2's FieldSpec.to_toml (_to_arg_list) returns None for an empty
+    # string, which the falsy-drop filter omits. `optimizer_args = []` and an
+    # absent key are the same to sd-scripts (`args.optimizer_args is not None
+    # and len(args.optimizer_args) > 0`).
     "lr_scheduler_args",
     "optimizer_args",
+    # Same empty-list-vs-absent-key case for the derived network_args string
+    # (networks.lora's create_network treats `args.network_args is None` and
+    # `== []` identically).
     "network_args",
 }
 
@@ -104,7 +104,7 @@ def _architecture_for(kwargs: dict) -> str:
 @pytest.mark.parametrize(
     "fixture_path", FIXTURES, ids=[os.path.basename(p) for p in FIXTURES]
 )
-def test_leco_equivalence(fixture_path):
+def test_leco_equivalence(fixture_path, tmp_path):
     kwargs = build_train_model_kwargs(
         leco_gui.train_model,
         fixture_path,
@@ -131,7 +131,12 @@ def test_leco_equivalence(fixture_path):
     # is even written.
     kwargs["prompts_file"] = PROMPTS_FILE
 
-    old_toml = run_train_model_and_load_toml(leco_gui, kwargs)
+    # Both sides run against the same scratch output dir and name, so the
+    # path-derived keys (output_dir, output_name, sample_prompts,
+    # wandb_run_name) are compared for real.
+    kwargs["output_dir"] = str(tmp_path)
+    kwargs["output_name"] = "testout"
+    old_toml = run_train_model_and_load_toml(leco_gui, kwargs, output_dir=tmp_path)
 
     arch_key = _architecture_for(kwargs)
 
