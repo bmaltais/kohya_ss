@@ -6,7 +6,7 @@ scripts/gen_anima_lllite_fields.py from the Move 4 gap analysis; regenerate
 with `uv run python scripts/gen_anima_lllite_fields.py` after any
 gap-analysis change.
 
-Per wargame/reference/arch-matrix-anima_lllite.md #1, this tab is
+Per kohya_gui_v2/reference/arch-matrix-anima_lllite.md #1, this tab is
 architecture-fixed -- there is no model-checkbox row, unlike every other
 training type in this project. `architecture` is still modeled as a
 single-choice dropdown (rather than omitted) so this training type's

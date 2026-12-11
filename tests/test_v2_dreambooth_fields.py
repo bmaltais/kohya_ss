@@ -1,6 +1,6 @@
 """Checkpoint B2 completeness tests (Move 5): DreamBooth FieldSpecs.
 
-Three directions, per the wargame plan:
+Three directions:
 (1) every gap-analysis expose/expose-advanced disposition has a FieldSpec
     (or is a documented derivation-only key);
 (2) every non-gui_only FieldSpec name exists in that architecture's real

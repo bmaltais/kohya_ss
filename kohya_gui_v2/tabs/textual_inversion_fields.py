@@ -7,7 +7,7 @@ scripts/gen_textual_inversion_fields.py from the Move 4 gap analysis;
 regenerate with `uv run python scripts/gen_textual_inversion_fields.py`
 after any gap-analysis change.
 
-Per wargame/reference/arch-matrix-textual_inversion.md #1, this tab
+Per kohya_gui_v2/reference/arch-matrix-textual_inversion.md #1, this tab
 supports exactly 2 architectures: `sd_v1v2` (default, non-SDXL,
 `train_textual_inversion.py`) and `sdxl` (`sdxl_train_textual_inversion.py`).
 
@@ -20,6 +20,7 @@ config (arch-matrix-textual_inversion.md section 3).
 from ..accelerate_launch_fields import accelerate_launch_fields
 from ..arch_scope import scope_archs
 from ..fields import FieldRegistry, FieldSpec, Widget
+from ..run_coercers import with_v1_run_coercers
 from .textual_inversion_derivations import derive as derive_textual_inversion
 from .textual_inversion_fields_generated import TEXTUAL_INVERSION_FIELDS
 
@@ -62,7 +63,7 @@ _ARCH_SCOPES = {"v2": {"sd_v1v2"}, "v_parameterization": {"sd_v1v2", "sdxl"}}
 TEXTUAL_INVERSION_REGISTRY = FieldRegistry(
     GUI_ONLY_FIELDS
     + accelerate_launch_fields("textual_inversion")
-    + scope_archs(TEXTUAL_INVERSION_FIELDS, _ARCH_SCOPES)
+    + scope_archs(with_v1_run_coercers(TEXTUAL_INVERSION_FIELDS), _ARCH_SCOPES)
 )
 
 

@@ -6,7 +6,7 @@ scripts/gen_dreambooth_fields.py from the Move 4 gap analysis; regenerate
 with `uv run python scripts/gen_dreambooth_fields.py` after any gap-analysis
 change.
 
-Per wargame/reference/arch-matrix-dreambooth.md #1, this tab supports
+Per kohya_gui_v2/reference/arch-matrix-dreambooth.md #1, this tab supports
 exactly 4 architectures (no lumina/anima/hunyuan_image): SD1.x/2.x (default,
 `train_db.py`), SDXL, SD3, FLUX.1. `sd15`/`sd2` are modeled as two
 architecture keys sharing one script and one gap-analysis section, since
@@ -17,6 +17,7 @@ which script runs (matrix line 16).
 from ..accelerate_launch_fields import accelerate_launch_fields
 from ..arch_scope import scope_archs
 from ..fields import FieldRegistry, FieldSpec, Widget
+from ..run_coercers import with_v1_run_coercers
 from .dreambooth_derivations import derive as derive_dreambooth
 from .dreambooth_fields_generated import DREAMBOOTH_FIELDS
 
@@ -51,7 +52,7 @@ _ARCH_SCOPES = {"v2": {"sd15", "sd2"}, "v_parameterization": {"sd15", "sd2", "sd
 DREAMBOOTH_REGISTRY = FieldRegistry(
     GUI_ONLY_FIELDS
     + accelerate_launch_fields("dreambooth")
-    + scope_archs(DREAMBOOTH_FIELDS, _ARCH_SCOPES)
+    + scope_archs(with_v1_run_coercers(DREAMBOOTH_FIELDS), _ARCH_SCOPES)
 )
 
 

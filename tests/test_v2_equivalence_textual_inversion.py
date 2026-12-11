@@ -37,12 +37,6 @@ COSMETIC_ALLOWLIST = {
     # and len(args.optimizer_args) > 0`).
     "lr_scheduler_args",
     "optimizer_args",
-    # REAL DIVERGENCE (v2 bug, to fix in a later step): v1 always writes
-    # max_data_loader_n_workers, so a user-set 0 ("no worker processes",
-    # needed on Windows) reaches the trainer. v2's falsy-drop removes the 0,
-    # and sd-scripts then falls back to its own default of 8. Fix needs
-    # keep_if_falsy on the FieldSpec (generator + a blank-widget guard).
-    "max_data_loader_n_workers",
 }
 
 RENAME_MAP = {

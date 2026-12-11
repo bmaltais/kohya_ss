@@ -3,8 +3,7 @@
 `build_components` is the single place that turns FieldSpecs into Gradio
 components. The returned ordered dict IS the order used for save/open/train
 event wiring elsewhere -- there is no second hand-maintained list (the
-musubi-tuner-gui FIELD_NAMES/settings_list drift this design eliminates; see
-wargame plan Move 3).
+musubi-tuner-gui FIELD_NAMES/settings_list drift this design eliminates).
 """
 
 from collections import OrderedDict

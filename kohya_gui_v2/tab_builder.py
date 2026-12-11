@@ -34,6 +34,7 @@ from kohya_gui.common_gui import (
     require_writable_directory,
     setup_environment,
     validate_folder_path,
+    verify_image_folder_pattern,
 )
 from kohya_gui.redaction import is_secret_key, redact_command
 
@@ -138,6 +139,36 @@ def write_run_toml(run_config: dict, output_dir: str, training_type: str) -> str
     with open(toml_path, "w", encoding="utf-8") as f:
         toml.dump(run_config, f)
     return toml_path
+
+
+# v1 checks the N_name layout of the image folders before these tabs train.
+IMAGE_FOLDER_TRAINING_TYPES = ("lora", "dreambooth", "textual_inversion")
+
+
+def image_folder_layout_ok(values: dict, training_type: str) -> bool:
+    """v1's pre-train check (0ca7e6d7, GH #3374): without a dataset config,
+    the image and regularisation folders must be the parent of `N_name`
+    folders, or sd-scripts only says "No data found". The reason is logged
+    by `verify_image_folder_pattern`; the caller tells the person."""
+    if training_type not in IMAGE_FOLDER_TRAINING_TYPES or values.get("dataset_config"):
+        return True
+    return all(
+        verify_image_folder_pattern(values.get(name), headless=True, label=label)
+        for name, label in (
+            ("train_data_dir", "Image folder"),
+            ("reg_data_dir", "Regularisation folder"),
+        )
+    )
+
+
+def input_set_updates(on_input_set: dict, targets: list, value) -> list:
+    """The updates for `targets` (field names) when `value` is picked in a
+    field with `on_input_set`: the new values it sets, no change otherwise."""
+    changes = on_input_set.get(value, {})
+    return [
+        gr.update(value=changes[name]) if name in changes else gr.update()
+        for name in targets
+    ]
 
 
 def pick_save_path(path: str, save_as: bool, headless: bool) -> str:
@@ -554,6 +585,20 @@ def build_training_tab(
             outputs=arch_outputs,
         )
 
+    # A pick in a field with `on_input_set` sets other fields. `.input` fires
+    # on a person's pick only, so Open never overwrites a loaded value.
+    for spec in ordered_specs:
+        if spec.on_input_set:
+            targets = sorted({n for sets in spec.on_input_set.values() for n in sets})
+            components[spec.name].input(
+                fn=lambda value, sets=spec.on_input_set, names=targets: (
+                    input_set_updates(sets, names, value)
+                ),
+                inputs=[components[spec.name]],
+                outputs=[components[n] for n in targets],
+                show_progress=False,
+            )
+
     # The live filter (typing, the clear button, Esc) runs entirely in the
     # browser: see assets/js/v2_filter.js.
 
@@ -639,6 +684,13 @@ def build_training_tab(
                 "Cannot start training -- missing required field(s): "
                 + ", ".join(missing)
                 + ". Did you forget to open a config file (Open button) before training?"
+            )
+            return gr.Button(), gr.Button(), gr.Textbox()
+        if not image_folder_layout_ok(values, training_type):
+            gr.Warning(
+                "Image folder layout: it must be the parent of folders named "
+                "<repeats>_<name> (e.g. 10_my_concept). See "
+                "docs/image_folder_structure.md; the log lists what was found."
             )
             return gr.Button(), gr.Button(), gr.Textbox()
         run_config = build_run_config(

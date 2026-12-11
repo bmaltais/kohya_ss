@@ -55,6 +55,13 @@ RENAME_MAP = {
 
 KNOWN_DEFECT_OLD_GUI_ONLY: set = set()
 
+# Key -> value v2 writes where v1 writes nothing, because v1 is provably wrong:
+# v1's tab drops attn_mode "torch", but anima_train_control_net_lllite.py passes
+# args.attn_mode (default None) straight to the model loader, which raises
+# "Unsupported attention mode: None" (the Finetune bug of GH #3590, fixed there
+# in v1 84a63809 but not here).
+V2_FIXES_OLD_GUI_BUG = {"attn_mode": "torch"}
+
 STRING_OVERRIDES = (
     "pretrained_model_name_or_path",
     "train_data_dir",
@@ -246,11 +253,19 @@ def test_anima_lllite_equivalence(fixture_path, tmp_path):
         if k in registry_names and v2_toml[k] == ANIMA_LLLITE_REGISTRY[k].default
     }
 
+    v2_only_fixing_old_gui = {
+        k for k in v2_only if V2_FIXES_OLD_GUI_BUG.get(k) == v2_toml[k]
+    }
+
     old_only = set(old_toml.keys()) - set(v2_toml.keys())
     old_only_known_defect = old_only & KNOWN_DEFECT_OLD_GUI_ONLY
 
     unexplained_missing_or_extra = (
-        diff_keys - COSMETIC_ALLOWLIST - v2_only_but_at_default - old_only_known_defect
+        diff_keys
+        - COSMETIC_ALLOWLIST
+        - v2_only_but_at_default
+        - v2_only_fixing_old_gui
+        - old_only_known_defect
     )
     unexplained_mismatched = mismatched
 

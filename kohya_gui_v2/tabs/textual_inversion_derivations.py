@@ -1,6 +1,5 @@
 """Pure derivation functions for Textual Inversion fields that are not a
-direct 1:1 FieldSpec -> TOML key mapping (per wargame plan Move 5's
-counter-move for derived/composite fields; see
+direct 1:1 FieldSpec -> TOML key mapping (see
 kohya_gui_v2/reference/arch-matrix-textual_inversion.md section 3 for the source
 documentation of each derivation).
 
@@ -16,7 +15,7 @@ meaningful under sdxl; the falsy-drop already hides them for sd_v1v2 since
 the source widgets default to off there) -- no extra gating code needed.
 """
 
-from kohya_gui.common_gui import resolve_max_train_epochs
+from kohya_gui.common_gui import resolve_lr_warmup_steps, resolve_max_train_epochs
 
 
 def derive(values: dict, arch_key: str) -> dict:
@@ -36,14 +35,10 @@ def derive(values: dict, arch_key: str) -> dict:
     # lr_warmup_steps: absolute step count wins if > 0; else lr_warmup
     # (percent widget) is treated as a bare fraction, not multiplied by
     # max_train_steps (textual_inversion_gui.py:699-708).
-    raw_lr_warmup_steps = values.get("lr_warmup_steps") or 0
-    lr_warmup_pct = values.get("lr_warmup") or 0
-    if raw_lr_warmup_steps and float(raw_lr_warmup_steps) > 0:
-        out["lr_warmup_steps"] = int(raw_lr_warmup_steps)
-    elif lr_warmup_pct:
-        out["lr_warmup_steps"] = float(lr_warmup_pct) / 100
-    else:
-        out["lr_warmup_steps"] = 0
+    # v1's helper reads blank or unparsable text as 0 (GH #3455).
+    out["lr_warmup_steps"] = resolve_lr_warmup_steps(
+        values.get("lr_warmup"), values.get("lr_warmup_steps")
+    )
 
     # lr_scheduler_num_cycles falls back to epoch when the widget is blank.
     raw_cycles = values.get("lr_scheduler_num_cycles")

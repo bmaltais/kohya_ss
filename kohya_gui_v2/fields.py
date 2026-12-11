@@ -1,8 +1,7 @@
 """Declarative field registry.
 
 A single `FieldSpec` per trainer-facing value replaces musubi-tuner-gui's
-hand-synced `FIELD_NAMES` list + `settings_list` pair (see
-wargame/2026-07-11-musubi-style-gui-v2.md, Move 3). One ordered mapping of
+hand-synced `FIELD_NAMES` list + `settings_list` pair. One ordered mapping of
 `name -> FieldSpec` is the sole source of truth for: which Gradio component
 gets built, the order component values are wired into event handlers, and
 how a value round-trips through TOML.
@@ -71,6 +70,10 @@ class FieldSpec:
     gui_only: bool = False
     keep_if_falsy: bool = False
     to_toml: Optional[Callable[[Any], Any]] = None
+    # Replaces `to_toml` for the run config only (what the trainer reads), where
+    # v1 leaves out a value the saved config must keep (e.g. max_token_length
+    # 75). None means `to_toml` applies to both.
+    to_run_toml: Optional[Callable[[Any], Any]] = None
     from_toml: Optional[Callable[[Any], Any]] = None
     visible_when: Optional[VisibleWhen] = None
     # GUI-only bookkeeping value that must exist as a component (so it takes
@@ -80,6 +83,11 @@ class FieldSpec:
     # LoRA type): maps an architecture key to the choices offered for it.
     # `choices` stays the full list (used to validate loaded values).
     choices_for_arch: Optional[Callable[[Optional[str]], list]] = None
+    # {value: {field name: new value}}: when a person picks `value` in this
+    # field, the tab sets those other fields (e.g. the Chroma-safe defaults on
+    # picking "chroma"). Only a pick triggers it, not opening a config file,
+    # so a loaded value is never overwritten.
+    on_input_set: Optional[dict] = None
 
     def supports_arch(self, arch_key: Optional[str]) -> bool:
         return self.archs is None or arch_key is None or arch_key in self.archs
@@ -110,6 +118,11 @@ class FieldSpec:
 
     def coerce_to_toml(self, value: Any) -> Any:
         return self.to_toml(value) if self.to_toml else value
+
+    def coerce_to_run_toml(self, value: Any) -> Any:
+        return (
+            self.to_run_toml(value) if self.to_run_toml else self.coerce_to_toml(value)
+        )
 
     def coerce_from_toml(self, value: Any) -> Any:
         return self.from_toml(value) if self.from_toml else value

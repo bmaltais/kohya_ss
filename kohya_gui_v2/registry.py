@@ -1,7 +1,6 @@
 """Architecture + backend registry.
 
-`BackendSpec` is the seam that keeps this framework trainer-agnostic (see
-wargame/2026-07-11-musubi-style-gui-v2.md, Move 3 decided constraint): it
+`BackendSpec` is the seam that keeps this framework trainer-agnostic: it
 owns everything that differs between trainer families -- launcher prefix,
 script root, config-file flag, run-config filter policy, env setup, and
 optional pre-train command builders. Exactly one backend ("sd_scripts") is
