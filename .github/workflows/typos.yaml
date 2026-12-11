@@ -10,6 +10,9 @@ on:  # yamllint disable-line rule:truthy
       - synchronize
       - reopened
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
