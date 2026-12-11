@@ -15,7 +15,6 @@ import json
 import re
 import time
 
-import pytest
 
 from kohya_gui_v2.tabs.anima_lllite_fields import ANIMA_LLLITE_REGISTRY
 from kohya_gui_v2.tabs.dreambooth_fields import DREAMBOOTH_REGISTRY

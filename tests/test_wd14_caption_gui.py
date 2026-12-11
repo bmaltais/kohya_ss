@@ -9,7 +9,7 @@ import os
 import sys
 import unittest
 from types import SimpleNamespace
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 from kohya_gui import wd14_caption_gui
 

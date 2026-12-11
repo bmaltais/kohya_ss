@@ -1,9 +1,8 @@
 import gradio as gr
-from easygui import msgbox, boolbox
+from easygui import boolbox
 from .common_gui import get_folder_path, scriptdir, list_dirs
 from math import ceil
 import os
-import re
 
 from .custom_logging import setup_logging
 

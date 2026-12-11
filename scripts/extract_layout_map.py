@@ -9,8 +9,6 @@ Run: uv run python scripts/extract_layout_map.py
 from __future__ import annotations
 
 import ast
-import os
-import textwrap
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional

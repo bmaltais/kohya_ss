@@ -1,5 +1,4 @@
 import toml
-from .common_gui import scriptdir
 from .custom_logging import setup_logging
 from .redaction import redact_value
 

@@ -250,7 +250,7 @@ class TestWaitForTrainingToEnd(unittest.TestCase):
 
         with (
             patch.object(ce, "log") as mock_log,
-            patch.object(ce, "output_message") as mock_msg,
+            patch.object(ce, "output_message"),
             patch.object(ce.time, "sleep"),
         ):
             executor.wait_for_training_to_end()
