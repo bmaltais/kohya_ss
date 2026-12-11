@@ -1,0 +1,1805 @@
+# Gap Analysis -- LoRA
+
+Source: `wargame/reference/arch-matrix-lora.md` (195 GUI-emitted TOML keys, 8 architectures) vs.
+`wargame/reference/trainer-args-full.md` (the 8 architectures' sd-scripts LoRA-training entry-script parsers:
+`train_network.py` for sd15/sd2, plus the six architecture-specific scripts extracted 2026-07-11).
+Classification: (i) GUI-emits &cap; parser = port, (ii) GUI-emits &setminus; parser = defect/dead, (iii) parser &setminus; GUI-emits = gap candidate.
+
+## Architecture: sd15 (`train_network.py`, 195 args)
+
+Port: 125 &middot; Defect/dead: 3 &middot; Gap candidates: 70
+
+| arg name | category | disposition | note |
+|---|---|---|---|
+| `adaptive_noise_scale` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `async_upload` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `bucket_no_upscale` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `bucket_reso_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `cache_latents` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `cache_latents_to_disk` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `caption_dropout_every_n_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `caption_dropout_rate` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `caption_extension` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `clip_skip` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `color_aug` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `dataset_config` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `debiased_estimation_loss` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `dim_from_weights` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `dynamo_backend` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `enable_bucket` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `flip_aug` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `fp8_base` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `full_bf16` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `full_fp16` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `gradient_accumulation_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `gradient_checkpointing` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `highvram` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huber_c` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huber_scale` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huber_schedule` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_path_in_repo` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_repo_id` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_repo_type` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_repo_visibility` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_token` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `ip_noise_gamma` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `ip_noise_gamma_random_strength` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `keep_tokens` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `learning_rate` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `log_config` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `log_tracker_config` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `log_tracker_name` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `log_with` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `logging_dir` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `loss_type` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler_args` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler_num_cycles` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler_power` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler_type` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_warmup_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `masked_loss` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_bucket_reso` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_data_loader_n_workers` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_grad_norm` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_timestep` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_token_length` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_train_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_train_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `mem_eff_attn` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_author` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_description` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_license` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_tags` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_title` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `min_bucket_reso` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `min_snr_gamma` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `min_timestep` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `mixed_precision` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `multires_noise_discount` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `multires_noise_iterations` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_alpha` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_args` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_dim` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_dropout` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_module` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_train_text_encoder_only` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_train_unet_only` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_weights` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `noise_offset` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `noise_offset_random_strength` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `optimizer_args` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `optimizer_type` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `output_dir` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `output_name` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `persistent_data_loader_workers` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `pretrained_model_name_or_path` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `prior_loss_weight` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `random_crop` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `reg_data_dir` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `resolution` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `resume` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `resume_from_huggingface` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sample_every_n_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sample_every_n_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sample_prompts` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sample_sampler` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_every_n_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_every_n_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_last_n_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_last_n_epochs_state` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_last_n_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_last_n_steps_state` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_model_as` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_precision` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_state` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_state_on_train_end` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_state_to_huggingface` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `scale_v_pred_loss_like_noise_pred` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `scale_weight_norms` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sdpa` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `seed` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `shuffle_caption` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `skip_cache_check` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `text_encoder_lr` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `train_batch_size` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `train_data_dir` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `train_inpainting` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `training_comment` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `unet_lr` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `v2` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `v_parameterization` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `v_pred_like_loss` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `vae` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `vae_batch_size` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `wandb_api_key` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `wandb_run_name` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `weighted_captions` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `xformers` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `epoch` | defect/dead | n/a | GUI emits this (arch-matrix-lora.md line 82) but `train_network.py` does not declare it. Only `max_train_epochs` exists in this parser family; likely a leftover/renamed-in-place widget -- do not port `epoch` as a distinct field. |
+| `noise_offset_type` | defect/dead | n/a | GUI emits this (arch-matrix-lora.md line 145) but `train_network.py` does not declare it. Likely intended to pair with `noise_offset`/`noise_offset_random_strength` but no LoRA-family parser ever added the arg. |
+| `stop_text_encoder_training` | defect/dead | n/a | GUI emits this (arch-matrix-lora.md line 179) but `train_network.py` does not declare it. This arg exists only on `train_db.py` (DreamBooth); none of the seven LoRA-family scripts (train_network.py and its six arch-specific variants) declare it -- copy-paste dead widget from the DreamBooth field set. |
+| `alpha_mask` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `base_weights` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `base_weights_multiplier` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `cache_info` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `caption_extention` | gap candidate | exclude | deprecated misspelled alias of caption_extension (already ported). |
+| `caption_prefix` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `caption_separator` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `caption_suffix` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `caption_tag_dropout_rate` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `conditioning_data_dir` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `config_file` | gap candidate | exclude | meta-arg: identifies the TOML file itself; not a field. |
+| `console_log_file` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `console_log_level` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `console_log_simple` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `cpu_offload_checkpointing` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `dataset_class` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `dataset_repeats` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `ddp_gradient_as_bucket_view` | gap candidate | exclude | distributed-internals: DDP tuning flag. |
+| `ddp_static_graph` | gap candidate | exclude | distributed-internals: DDP tuning flag. |
+| `ddp_timeout` | gap candidate | exclude | distributed-internals: DDP tuning flag. |
+| `debug_dataset` | gap candidate | exclude | meta/debug: dumps dataset info and exits without training; not a training field. |
+| `deepspeed` | gap candidate | exclude | distributed-internals: DeepSpeed launcher toggle, out of BackendSpec's subprocess-launch scope for now. |
+| `enable_wildcard` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `face_crop_aug_range` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `fp16_master_weights_and_gradients` | gap candidate | exclude | distributed-internals: DeepSpeed fp16 master-weights flag. |
+| `fp8_base_unet` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `fused_backward_pass` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `in_json` | gap candidate | exclude | deprecated legacy caption-metadata JSON format, superseded by caption_extension/dataset_config. |
+| `initial_epoch` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `initial_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `keep_tokens_separator` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `log_prefix` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `lowram` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `lr_decay_steps` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `lr_scheduler_min_lr_ratio` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `lr_scheduler_timescale` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `max_validation_steps` | gap candidate | expose | Companion to validation_split; caps validation run length, directly user-relevant. |
+| `metadata_is_negative_embedding` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_merged_from` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_preprocessor` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_thumbnail` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_trigger_phrase` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_usage_hint` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `no_half_vae` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `no_metadata` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `offload_optimizer_device` | gap candidate | exclude | distributed-internals: DeepSpeed offload target. |
+| `offload_optimizer_nvme_path` | gap candidate | exclude | distributed-internals: DeepSpeed NVMe offload path. |
+| `offload_param_device` | gap candidate | exclude | distributed-internals: DeepSpeed offload target. |
+| `offload_param_nvme_path` | gap candidate | exclude | distributed-internals: DeepSpeed NVMe offload path. |
+| `output_config` | gap candidate | exclude | meta-arg: dumps current args to TOML; not a training field. |
+| `resize_interpolation` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `sample_at_first` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `save_n_epoch_ratio` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `secondary_separator` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `skip_image_resolution` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `skip_until_initial_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `token_warmup_min` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `token_warmup_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `tokenizer_cache_dir` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `torch_compile` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `use_8bit_adam` | gap candidate | exclude | deprecated alias superseded by optimizer_type=bitsandbytes.optim.AdamW8bit. |
+| `use_lion_optimizer` | gap candidate | exclude | deprecated alias superseded by optimizer_type=Lion. |
+| `validate_every_n_epochs` | gap candidate | expose | Companion to validation_split; controls validation cadence, directly user-relevant. |
+| `validate_every_n_steps` | gap candidate | expose | Companion to validation_split; controls validation cadence, directly user-relevant. |
+| `validation_seed` | gap candidate | expose | Companion to validation_split; needed for reproducible validation splits. |
+| `validation_split` | gap candidate | expose | Clearly useful, user-facing feature (held-out validation-loss tracking) the current GUI never surfaces at all; promote out of Advanced. |
+| `zero3_init_flag` | gap candidate | exclude | distributed-internals: DeepSpeed ZeRO-3 flag. |
+| `zero3_save_16bit_model` | gap candidate | exclude | distributed-internals: DeepSpeed ZeRO-3 flag. |
+| `zero_stage` | gap candidate | exclude | distributed-internals: DeepSpeed ZeRO stage selector. |
+| `zero_terminal_snr` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+
+## Architecture: sd2 (`train_network.py`, 195 args)
+
+Port: 125 &middot; Defect/dead: 3 &middot; Gap candidates: 70
+
+| arg name | category | disposition | note |
+|---|---|---|---|
+| `adaptive_noise_scale` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `async_upload` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `bucket_no_upscale` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `bucket_reso_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `cache_latents` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `cache_latents_to_disk` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `caption_dropout_every_n_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `caption_dropout_rate` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `caption_extension` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `clip_skip` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `color_aug` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `dataset_config` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `debiased_estimation_loss` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `dim_from_weights` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `dynamo_backend` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `enable_bucket` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `flip_aug` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `fp8_base` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `full_bf16` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `full_fp16` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `gradient_accumulation_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `gradient_checkpointing` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `highvram` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huber_c` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huber_scale` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huber_schedule` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_path_in_repo` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_repo_id` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_repo_type` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_repo_visibility` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_token` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `ip_noise_gamma` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `ip_noise_gamma_random_strength` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `keep_tokens` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `learning_rate` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `log_config` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `log_tracker_config` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `log_tracker_name` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `log_with` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `logging_dir` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `loss_type` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler_args` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler_num_cycles` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler_power` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler_type` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_warmup_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `masked_loss` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_bucket_reso` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_data_loader_n_workers` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_grad_norm` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_timestep` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_token_length` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_train_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_train_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `mem_eff_attn` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_author` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_description` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_license` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_tags` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_title` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `min_bucket_reso` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `min_snr_gamma` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `min_timestep` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `mixed_precision` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `multires_noise_discount` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `multires_noise_iterations` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_alpha` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_args` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_dim` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_dropout` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_module` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_train_text_encoder_only` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_train_unet_only` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_weights` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `noise_offset` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `noise_offset_random_strength` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `optimizer_args` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `optimizer_type` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `output_dir` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `output_name` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `persistent_data_loader_workers` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `pretrained_model_name_or_path` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `prior_loss_weight` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `random_crop` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `reg_data_dir` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `resolution` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `resume` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `resume_from_huggingface` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sample_every_n_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sample_every_n_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sample_prompts` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sample_sampler` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_every_n_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_every_n_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_last_n_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_last_n_epochs_state` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_last_n_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_last_n_steps_state` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_model_as` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_precision` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_state` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_state_on_train_end` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_state_to_huggingface` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `scale_v_pred_loss_like_noise_pred` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `scale_weight_norms` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sdpa` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `seed` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `shuffle_caption` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `skip_cache_check` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `text_encoder_lr` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `train_batch_size` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `train_data_dir` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `train_inpainting` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `training_comment` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `unet_lr` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `v2` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `v_parameterization` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `v_pred_like_loss` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `vae` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `vae_batch_size` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `wandb_api_key` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `wandb_run_name` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `weighted_captions` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `xformers` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `epoch` | defect/dead | n/a | GUI emits this (arch-matrix-lora.md line 82) but `train_network.py` does not declare it. Only `max_train_epochs` exists in this parser family; likely a leftover/renamed-in-place widget -- do not port `epoch` as a distinct field. |
+| `noise_offset_type` | defect/dead | n/a | GUI emits this (arch-matrix-lora.md line 145) but `train_network.py` does not declare it. Likely intended to pair with `noise_offset`/`noise_offset_random_strength` but no LoRA-family parser ever added the arg. |
+| `stop_text_encoder_training` | defect/dead | n/a | GUI emits this (arch-matrix-lora.md line 179) but `train_network.py` does not declare it. This arg exists only on `train_db.py` (DreamBooth); none of the seven LoRA-family scripts (train_network.py and its six arch-specific variants) declare it -- copy-paste dead widget from the DreamBooth field set. |
+| `alpha_mask` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `base_weights` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `base_weights_multiplier` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `cache_info` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `caption_extention` | gap candidate | exclude | deprecated misspelled alias of caption_extension (already ported). |
+| `caption_prefix` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `caption_separator` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `caption_suffix` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `caption_tag_dropout_rate` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `conditioning_data_dir` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `config_file` | gap candidate | exclude | meta-arg: identifies the TOML file itself; not a field. |
+| `console_log_file` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `console_log_level` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `console_log_simple` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `cpu_offload_checkpointing` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `dataset_class` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `dataset_repeats` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `ddp_gradient_as_bucket_view` | gap candidate | exclude | distributed-internals: DDP tuning flag. |
+| `ddp_static_graph` | gap candidate | exclude | distributed-internals: DDP tuning flag. |
+| `ddp_timeout` | gap candidate | exclude | distributed-internals: DDP tuning flag. |
+| `debug_dataset` | gap candidate | exclude | meta/debug: dumps dataset info and exits without training; not a training field. |
+| `deepspeed` | gap candidate | exclude | distributed-internals: DeepSpeed launcher toggle, out of BackendSpec's subprocess-launch scope for now. |
+| `enable_wildcard` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `face_crop_aug_range` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `fp16_master_weights_and_gradients` | gap candidate | exclude | distributed-internals: DeepSpeed fp16 master-weights flag. |
+| `fp8_base_unet` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `fused_backward_pass` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `in_json` | gap candidate | exclude | deprecated legacy caption-metadata JSON format, superseded by caption_extension/dataset_config. |
+| `initial_epoch` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `initial_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `keep_tokens_separator` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `log_prefix` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `lowram` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `lr_decay_steps` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `lr_scheduler_min_lr_ratio` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `lr_scheduler_timescale` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `max_validation_steps` | gap candidate | expose | Companion to validation_split; caps validation run length, directly user-relevant. |
+| `metadata_is_negative_embedding` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_merged_from` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_preprocessor` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_thumbnail` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_trigger_phrase` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_usage_hint` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `no_half_vae` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `no_metadata` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `offload_optimizer_device` | gap candidate | exclude | distributed-internals: DeepSpeed offload target. |
+| `offload_optimizer_nvme_path` | gap candidate | exclude | distributed-internals: DeepSpeed NVMe offload path. |
+| `offload_param_device` | gap candidate | exclude | distributed-internals: DeepSpeed offload target. |
+| `offload_param_nvme_path` | gap candidate | exclude | distributed-internals: DeepSpeed NVMe offload path. |
+| `output_config` | gap candidate | exclude | meta-arg: dumps current args to TOML; not a training field. |
+| `resize_interpolation` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `sample_at_first` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `save_n_epoch_ratio` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `secondary_separator` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `skip_image_resolution` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `skip_until_initial_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `token_warmup_min` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `token_warmup_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `tokenizer_cache_dir` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `torch_compile` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `use_8bit_adam` | gap candidate | exclude | deprecated alias superseded by optimizer_type=bitsandbytes.optim.AdamW8bit. |
+| `use_lion_optimizer` | gap candidate | exclude | deprecated alias superseded by optimizer_type=Lion. |
+| `validate_every_n_epochs` | gap candidate | expose | Companion to validation_split; controls validation cadence, directly user-relevant. |
+| `validate_every_n_steps` | gap candidate | expose | Companion to validation_split; controls validation cadence, directly user-relevant. |
+| `validation_seed` | gap candidate | expose | Companion to validation_split; needed for reproducible validation splits. |
+| `validation_split` | gap candidate | expose | Clearly useful, user-facing feature (held-out validation-loss tracking) the current GUI never surfaces at all; promote out of Advanced. |
+| `zero3_init_flag` | gap candidate | exclude | distributed-internals: DeepSpeed ZeRO-3 flag. |
+| `zero3_save_16bit_model` | gap candidate | exclude | distributed-internals: DeepSpeed ZeRO-3 flag. |
+| `zero_stage` | gap candidate | exclude | distributed-internals: DeepSpeed ZeRO stage selector. |
+| `zero_terminal_snr` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+
+## Architecture: sdxl (`sdxl_train_network.py`, 198 args)
+
+Port: 128 &middot; Defect/dead: 3 &middot; Gap candidates: 70
+
+| arg name | category | disposition | note |
+|---|---|---|---|
+| `adaptive_noise_scale` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `async_upload` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `bucket_no_upscale` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `bucket_reso_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `cache_latents` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `cache_latents_to_disk` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `cache_text_encoder_outputs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `cache_text_encoder_outputs_to_disk` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `caption_dropout_every_n_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `caption_dropout_rate` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `caption_extension` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `clip_skip` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `color_aug` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `dataset_config` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `debiased_estimation_loss` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `dim_from_weights` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `dynamo_backend` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `enable_bucket` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `flip_aug` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `fp8_base` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `full_bf16` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `full_fp16` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `gradient_accumulation_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `gradient_checkpointing` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `highvram` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huber_c` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huber_scale` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huber_schedule` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_path_in_repo` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_repo_id` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_repo_type` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_repo_visibility` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_token` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `ip_noise_gamma` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `ip_noise_gamma_random_strength` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `keep_tokens` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `learning_rate` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `log_config` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `log_tracker_config` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `log_tracker_name` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `log_with` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `logging_dir` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `loss_type` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler_args` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler_num_cycles` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler_power` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler_type` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_warmup_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `masked_loss` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_bucket_reso` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_data_loader_n_workers` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_grad_norm` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_timestep` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_token_length` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_train_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_train_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `mem_eff_attn` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_author` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_description` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_license` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_tags` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_title` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `min_bucket_reso` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `min_snr_gamma` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `min_timestep` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `mixed_precision` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `multires_noise_discount` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `multires_noise_iterations` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_alpha` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_args` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_dim` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_dropout` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_module` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_train_text_encoder_only` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_train_unet_only` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_weights` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `no_half_vae` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `noise_offset` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `noise_offset_random_strength` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `optimizer_args` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `optimizer_type` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `output_dir` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `output_name` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `persistent_data_loader_workers` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `pretrained_model_name_or_path` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `prior_loss_weight` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `random_crop` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `reg_data_dir` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `resolution` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `resume` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `resume_from_huggingface` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sample_every_n_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sample_every_n_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sample_prompts` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sample_sampler` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_every_n_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_every_n_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_last_n_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_last_n_epochs_state` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_last_n_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_last_n_steps_state` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_model_as` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_precision` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_state` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_state_on_train_end` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_state_to_huggingface` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `scale_v_pred_loss_like_noise_pred` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `scale_weight_norms` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sdpa` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `seed` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `shuffle_caption` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `skip_cache_check` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `text_encoder_lr` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `train_batch_size` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `train_data_dir` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `train_inpainting` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `training_comment` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `unet_lr` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `v2` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `v_parameterization` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `v_pred_like_loss` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `vae` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `vae_batch_size` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `wandb_api_key` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `wandb_run_name` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `weighted_captions` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `xformers` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `epoch` | defect/dead | n/a | GUI emits this (arch-matrix-lora.md line 82) but `sdxl_train_network.py` does not declare it. Only `max_train_epochs` exists in this parser family; likely a leftover/renamed-in-place widget -- do not port `epoch` as a distinct field. |
+| `noise_offset_type` | defect/dead | n/a | GUI emits this (arch-matrix-lora.md line 145) but `sdxl_train_network.py` does not declare it. Likely intended to pair with `noise_offset`/`noise_offset_random_strength` but no LoRA-family parser ever added the arg. |
+| `stop_text_encoder_training` | defect/dead | n/a | GUI emits this (arch-matrix-lora.md line 179) but `sdxl_train_network.py` does not declare it. This arg exists only on `train_db.py` (DreamBooth); none of the seven LoRA-family scripts (train_network.py and its six arch-specific variants) declare it -- copy-paste dead widget from the DreamBooth field set. |
+| `alpha_mask` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `base_weights` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `base_weights_multiplier` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `cache_info` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `caption_extention` | gap candidate | exclude | deprecated misspelled alias of caption_extension (already ported). |
+| `caption_prefix` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `caption_separator` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `caption_suffix` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `caption_tag_dropout_rate` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `conditioning_data_dir` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `config_file` | gap candidate | exclude | meta-arg: identifies the TOML file itself; not a field. |
+| `console_log_file` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `console_log_level` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `console_log_simple` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `cpu_offload_checkpointing` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `dataset_class` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `dataset_repeats` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `ddp_gradient_as_bucket_view` | gap candidate | exclude | distributed-internals: DDP tuning flag. |
+| `ddp_static_graph` | gap candidate | exclude | distributed-internals: DDP tuning flag. |
+| `ddp_timeout` | gap candidate | exclude | distributed-internals: DDP tuning flag. |
+| `debug_dataset` | gap candidate | exclude | meta/debug: dumps dataset info and exits without training; not a training field. |
+| `deepspeed` | gap candidate | exclude | distributed-internals: DeepSpeed launcher toggle, out of BackendSpec's subprocess-launch scope for now. |
+| `disable_mmap_load_safetensors` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `enable_wildcard` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `face_crop_aug_range` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `fp16_master_weights_and_gradients` | gap candidate | exclude | distributed-internals: DeepSpeed fp16 master-weights flag. |
+| `fp8_base_unet` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `fused_backward_pass` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `in_json` | gap candidate | exclude | deprecated legacy caption-metadata JSON format, superseded by caption_extension/dataset_config. |
+| `initial_epoch` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `initial_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `keep_tokens_separator` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `log_prefix` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `lowram` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `lr_decay_steps` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `lr_scheduler_min_lr_ratio` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `lr_scheduler_timescale` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `max_validation_steps` | gap candidate | expose | Companion to validation_split; caps validation run length, directly user-relevant. |
+| `metadata_is_negative_embedding` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_merged_from` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_preprocessor` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_thumbnail` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_trigger_phrase` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_usage_hint` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `no_metadata` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `offload_optimizer_device` | gap candidate | exclude | distributed-internals: DeepSpeed offload target. |
+| `offload_optimizer_nvme_path` | gap candidate | exclude | distributed-internals: DeepSpeed NVMe offload path. |
+| `offload_param_device` | gap candidate | exclude | distributed-internals: DeepSpeed offload target. |
+| `offload_param_nvme_path` | gap candidate | exclude | distributed-internals: DeepSpeed NVMe offload path. |
+| `output_config` | gap candidate | exclude | meta-arg: dumps current args to TOML; not a training field. |
+| `resize_interpolation` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `sample_at_first` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `save_n_epoch_ratio` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `secondary_separator` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `skip_image_resolution` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `skip_until_initial_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `token_warmup_min` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `token_warmup_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `tokenizer_cache_dir` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `torch_compile` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `use_8bit_adam` | gap candidate | exclude | deprecated alias superseded by optimizer_type=bitsandbytes.optim.AdamW8bit. |
+| `use_lion_optimizer` | gap candidate | exclude | deprecated alias superseded by optimizer_type=Lion. |
+| `validate_every_n_epochs` | gap candidate | expose | Companion to validation_split; controls validation cadence, directly user-relevant. |
+| `validate_every_n_steps` | gap candidate | expose | Companion to validation_split; controls validation cadence, directly user-relevant. |
+| `validation_seed` | gap candidate | expose | Companion to validation_split; needed for reproducible validation splits. |
+| `validation_split` | gap candidate | expose | Clearly useful, user-facing feature (held-out validation-loss tracking) the current GUI never surfaces at all; promote out of Advanced. |
+| `zero3_init_flag` | gap candidate | exclude | distributed-internals: DeepSpeed ZeRO-3 flag. |
+| `zero3_save_16bit_model` | gap candidate | exclude | distributed-internals: DeepSpeed ZeRO-3 flag. |
+| `zero_stage` | gap candidate | exclude | distributed-internals: DeepSpeed ZeRO stage selector. |
+| `zero_terminal_snr` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+
+## Architecture: flux1 (`flux_train_network.py`, 219 args)
+
+Port: 140 &middot; Defect/dead: 6 &middot; Gap candidates: 79
+
+| arg name | category | disposition | note |
+|---|---|---|---|
+| `adaptive_noise_scale` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `ae` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `apply_t5_attn_mask` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `async_upload` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `blocks_to_swap` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `bucket_no_upscale` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `bucket_reso_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `cache_latents` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `cache_latents_to_disk` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `cache_text_encoder_outputs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `cache_text_encoder_outputs_to_disk` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `caption_dropout_every_n_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `caption_dropout_rate` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `caption_extension` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `clip_l` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `clip_skip` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `color_aug` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `cpu_offload_checkpointing` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `dataset_config` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `debiased_estimation_loss` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `dim_from_weights` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `discrete_flow_shift` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `dynamo_backend` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `enable_bucket` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `flip_aug` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `fp8_base` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `fp8_base_unet` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `full_bf16` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `full_fp16` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `gradient_accumulation_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `gradient_checkpointing` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `guidance_scale` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `highvram` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huber_c` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huber_scale` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huber_schedule` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_path_in_repo` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_repo_id` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_repo_type` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_repo_visibility` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_token` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `ip_noise_gamma` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `ip_noise_gamma_random_strength` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `keep_tokens` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `learning_rate` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `log_config` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `log_tracker_config` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `log_tracker_name` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `log_with` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `logging_dir` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `loss_type` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler_args` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler_num_cycles` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler_power` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler_type` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_warmup_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `masked_loss` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_bucket_reso` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_data_loader_n_workers` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_grad_norm` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_timestep` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_train_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_train_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `mem_eff_attn` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_author` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_description` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_license` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_tags` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_title` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `min_bucket_reso` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `min_snr_gamma` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `min_timestep` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `mixed_precision` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `model_prediction_type` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `multires_noise_discount` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `multires_noise_iterations` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_alpha` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_args` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_dim` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_dropout` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_module` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_train_text_encoder_only` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_train_unet_only` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_weights` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `noise_offset` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `noise_offset_random_strength` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `optimizer_args` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `optimizer_type` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `output_dir` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `output_name` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `persistent_data_loader_workers` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `pretrained_model_name_or_path` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `prior_loss_weight` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `random_crop` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `reg_data_dir` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `resolution` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `resume` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `resume_from_huggingface` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sample_every_n_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sample_every_n_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sample_prompts` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sample_sampler` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_every_n_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_every_n_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_last_n_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_last_n_epochs_state` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_last_n_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_last_n_steps_state` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_model_as` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_precision` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_state` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_state_on_train_end` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_state_to_huggingface` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `scale_v_pred_loss_like_noise_pred` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `scale_weight_norms` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sdpa` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `seed` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `show_timesteps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `show_timesteps_resolution` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `shuffle_caption` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `skip_cache_check` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `split_mode` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `t5xxl` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `t5xxl_max_token_length` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `text_encoder_lr` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `timestep_sampling` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `train_batch_size` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `train_data_dir` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `training_comment` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `unet_lr` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `v2` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `v_parameterization` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `v_pred_like_loss` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `vae` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `vae_batch_size` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `wandb_api_key` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `wandb_run_name` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `weighted_captions` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `xformers` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `double_blocks_to_swap` | defect/dead | n/a | GUI emits this (arch-matrix-lora.md line 221) but `flux_train_network.py` does not declare it. This arg exists only on `flux_train.py` (Finetune); `flux_train_network.py` (LoRA) only accepts the unified `blocks_to_swap` -- copy-paste dead widget from the Finetune field set. |
+| `epoch` | defect/dead | n/a | GUI emits this (arch-matrix-lora.md line 82) but `flux_train_network.py` does not declare it. Only `max_train_epochs` exists in this parser family; likely a leftover/renamed-in-place widget -- do not port `epoch` as a distinct field. |
+| `mem_eff_save` | defect/dead | n/a | GUI emits this (arch-matrix-lora.md line 216) but `flux_train_network.py` does not declare it. This arg exists only on `flux_train.py` (Finetune); `flux_train_network.py` (LoRA) never added it -- copy-paste dead widget from the Finetune field set. |
+| `noise_offset_type` | defect/dead | n/a | GUI emits this (arch-matrix-lora.md line 145) but `flux_train_network.py` does not declare it. Likely intended to pair with `noise_offset`/`noise_offset_random_strength` but no LoRA-family parser ever added the arg. |
+| `single_blocks_to_swap` | defect/dead | n/a | GUI emits this (arch-matrix-lora.md line 220) but `flux_train_network.py` does not declare it. This arg exists only on `flux_train.py` (Finetune); `flux_train_network.py` (LoRA) only accepts the unified `blocks_to_swap` -- copy-paste dead widget from the Finetune field set. |
+| `stop_text_encoder_training` | defect/dead | n/a | GUI emits this (arch-matrix-lora.md line 179) but `flux_train_network.py` does not declare it. This arg exists only on `train_db.py` (DreamBooth); none of the seven LoRA-family scripts (train_network.py and its six arch-specific variants) declare it -- copy-paste dead widget from the DreamBooth field set. |
+| `alpha_mask` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `base_weights` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `base_weights_multiplier` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `cache_info` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `caption_extention` | gap candidate | exclude | deprecated misspelled alias of caption_extension (already ported). |
+| `caption_prefix` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `caption_separator` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `caption_suffix` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `caption_tag_dropout_rate` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `conditioning_data_dir` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `config_file` | gap candidate | exclude | meta-arg: identifies the TOML file itself; not a field. |
+| `console_log_file` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `console_log_level` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `console_log_simple` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `controlnet_model_name_or_path` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `dataset_class` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `dataset_repeats` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `ddp_gradient_as_bucket_view` | gap candidate | exclude | distributed-internals: DDP tuning flag. |
+| `ddp_static_graph` | gap candidate | exclude | distributed-internals: DDP tuning flag. |
+| `ddp_timeout` | gap candidate | exclude | distributed-internals: DDP tuning flag. |
+| `debug_dataset` | gap candidate | exclude | meta/debug: dumps dataset info and exits without training; not a training field. |
+| `deepspeed` | gap candidate | exclude | distributed-internals: DeepSpeed launcher toggle, out of BackendSpec's subprocess-launch scope for now. |
+| `disable_mmap_load_safetensors` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `enable_wildcard` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `face_crop_aug_range` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `fp16_master_weights_and_gradients` | gap candidate | exclude | distributed-internals: DeepSpeed fp16 master-weights flag. |
+| `fused_backward_pass` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `in_json` | gap candidate | exclude | deprecated legacy caption-metadata JSON format, superseded by caption_extension/dataset_config. |
+| `initial_epoch` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `initial_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `keep_tokens_separator` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `log_prefix` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `logit_mean` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `logit_std` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `lowram` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `lr_decay_steps` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `lr_scheduler_min_lr_ratio` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `lr_scheduler_timescale` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `max_token_length` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `max_validation_steps` | gap candidate | expose | Companion to validation_split; caps validation run length, directly user-relevant. |
+| `metadata_is_negative_embedding` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_merged_from` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_preprocessor` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_thumbnail` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_trigger_phrase` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_usage_hint` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `mode_scale` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `model_type` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `no_half_vae` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `no_metadata` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `offload_optimizer_device` | gap candidate | exclude | distributed-internals: DeepSpeed offload target. |
+| `offload_optimizer_nvme_path` | gap candidate | exclude | distributed-internals: DeepSpeed NVMe offload path. |
+| `offload_param_device` | gap candidate | exclude | distributed-internals: DeepSpeed offload target. |
+| `offload_param_nvme_path` | gap candidate | exclude | distributed-internals: DeepSpeed NVMe offload path. |
+| `output_config` | gap candidate | exclude | meta-arg: dumps current args to TOML; not a training field. |
+| `resize_interpolation` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `sample_at_first` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `save_n_epoch_ratio` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `secondary_separator` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `sigmoid_scale` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `skip_image_resolution` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `skip_until_initial_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `text_encoder_batch_size` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `token_warmup_min` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `token_warmup_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `tokenizer_cache_dir` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `torch_compile` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `train_inpainting` | gap candidate | defer | ambiguous cross-architecture behavior (inpainting-mode training) for this architecture -- GUI forces this False here (never user-controllable), needs maintainer confirmation whether inpainting is meaningful/tested for this architecture before exposing. |
+| `use_8bit_adam` | gap candidate | exclude | deprecated alias superseded by optimizer_type=bitsandbytes.optim.AdamW8bit. |
+| `use_lion_optimizer` | gap candidate | exclude | deprecated alias superseded by optimizer_type=Lion. |
+| `validate_every_n_epochs` | gap candidate | expose | Companion to validation_split; controls validation cadence, directly user-relevant. |
+| `validate_every_n_steps` | gap candidate | expose | Companion to validation_split; controls validation cadence, directly user-relevant. |
+| `validation_seed` | gap candidate | expose | Companion to validation_split; needed for reproducible validation splits. |
+| `validation_split` | gap candidate | expose | Clearly useful, user-facing feature (held-out validation-loss tracking) the current GUI never surfaces at all; promote out of Advanced. |
+| `weighting_scheme` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `zero3_init_flag` | gap candidate | exclude | distributed-internals: DeepSpeed ZeRO-3 flag. |
+| `zero3_save_16bit_model` | gap candidate | exclude | distributed-internals: DeepSpeed ZeRO-3 flag. |
+| `zero_stage` | gap candidate | exclude | distributed-internals: DeepSpeed ZeRO stage selector. |
+| `zero_terminal_snr` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+
+## Architecture: sd3 (`sd3_train_network.py`, 222 args)
+
+Port: 148 &middot; Defect/dead: 3 &middot; Gap candidates: 74
+
+| arg name | category | disposition | note |
+|---|---|---|---|
+| `adaptive_noise_scale` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `async_upload` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `blocks_to_swap` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `bucket_no_upscale` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `bucket_reso_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `cache_latents` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `cache_latents_to_disk` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `cache_text_encoder_outputs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `cache_text_encoder_outputs_to_disk` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `caption_dropout_every_n_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `caption_dropout_rate` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `caption_extension` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `clip_g` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `clip_g_dropout_rate` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `clip_l` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `clip_l_dropout_rate` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `clip_skip` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `color_aug` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `dataset_config` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `debiased_estimation_loss` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `dim_from_weights` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `disable_mmap_load_safetensors` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `dynamo_backend` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `enable_bucket` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `enable_scaled_pos_embed` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `flip_aug` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `fp8_base` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `full_bf16` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `full_fp16` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `fused_backward_pass` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `gradient_accumulation_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `gradient_checkpointing` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `highvram` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huber_c` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huber_scale` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huber_schedule` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_path_in_repo` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_repo_id` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_repo_type` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_repo_visibility` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_token` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `ip_noise_gamma` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `ip_noise_gamma_random_strength` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `keep_tokens` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `learning_rate` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `log_config` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `log_tracker_config` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `log_tracker_name` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `log_with` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `logging_dir` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `logit_mean` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `logit_std` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `loss_type` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler_args` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler_num_cycles` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler_power` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler_type` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_warmup_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `masked_loss` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_bucket_reso` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_data_loader_n_workers` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_grad_norm` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_timestep` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_token_length` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_train_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_train_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `mem_eff_attn` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_author` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_description` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_license` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_tags` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_title` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `min_bucket_reso` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `min_snr_gamma` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `min_timestep` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `mixed_precision` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `mode_scale` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `multires_noise_discount` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `multires_noise_iterations` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_alpha` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_args` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_dim` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_dropout` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_module` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_train_text_encoder_only` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_train_unet_only` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_weights` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `noise_offset` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `noise_offset_random_strength` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `optimizer_args` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `optimizer_type` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `output_dir` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `output_name` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `persistent_data_loader_workers` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `pos_emb_random_crop_rate` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `pretrained_model_name_or_path` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `prior_loss_weight` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `random_crop` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `reg_data_dir` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `resolution` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `resume` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `resume_from_huggingface` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sample_every_n_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sample_every_n_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sample_prompts` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sample_sampler` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_clip` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_every_n_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_every_n_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_last_n_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_last_n_epochs_state` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_last_n_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_last_n_steps_state` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_model_as` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_precision` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_state` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_state_on_train_end` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_state_to_huggingface` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_t5xxl` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `scale_v_pred_loss_like_noise_pred` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `scale_weight_norms` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sdpa` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `seed` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `show_timesteps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `show_timesteps_resolution` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `shuffle_caption` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `skip_cache_check` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `t5_dropout_rate` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `t5xxl` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `t5xxl_device` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `t5xxl_dtype` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `text_encoder_batch_size` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `text_encoder_lr` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `train_batch_size` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `train_data_dir` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `training_comment` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `unet_lr` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `v2` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `v_parameterization` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `v_pred_like_loss` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `vae` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `vae_batch_size` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `wandb_api_key` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `wandb_run_name` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `weighted_captions` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `weighting_scheme` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `xformers` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `epoch` | defect/dead | n/a | GUI emits this (arch-matrix-lora.md line 82) but `sd3_train_network.py` does not declare it. Only `max_train_epochs` exists in this parser family; likely a leftover/renamed-in-place widget -- do not port `epoch` as a distinct field. |
+| `noise_offset_type` | defect/dead | n/a | GUI emits this (arch-matrix-lora.md line 145) but `sd3_train_network.py` does not declare it. Likely intended to pair with `noise_offset`/`noise_offset_random_strength` but no LoRA-family parser ever added the arg. |
+| `stop_text_encoder_training` | defect/dead | n/a | GUI emits this (arch-matrix-lora.md line 179) but `sd3_train_network.py` does not declare it. This arg exists only on `train_db.py` (DreamBooth); none of the seven LoRA-family scripts (train_network.py and its six arch-specific variants) declare it -- copy-paste dead widget from the DreamBooth field set. |
+| `alpha_mask` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `apply_lg_attn_mask` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `apply_t5_attn_mask` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `base_weights` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `base_weights_multiplier` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `cache_info` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `caption_extention` | gap candidate | exclude | deprecated misspelled alias of caption_extension (already ported). |
+| `caption_prefix` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `caption_separator` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `caption_suffix` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `caption_tag_dropout_rate` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `conditioning_data_dir` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `config_file` | gap candidate | exclude | meta-arg: identifies the TOML file itself; not a field. |
+| `console_log_file` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `console_log_level` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `console_log_simple` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `cpu_offload_checkpointing` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `dataset_class` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `dataset_repeats` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `ddp_gradient_as_bucket_view` | gap candidate | exclude | distributed-internals: DDP tuning flag. |
+| `ddp_static_graph` | gap candidate | exclude | distributed-internals: DDP tuning flag. |
+| `ddp_timeout` | gap candidate | exclude | distributed-internals: DDP tuning flag. |
+| `debug_dataset` | gap candidate | exclude | meta/debug: dumps dataset info and exits without training; not a training field. |
+| `deepspeed` | gap candidate | exclude | distributed-internals: DeepSpeed launcher toggle, out of BackendSpec's subprocess-launch scope for now. |
+| `enable_wildcard` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `face_crop_aug_range` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `fp16_master_weights_and_gradients` | gap candidate | exclude | distributed-internals: DeepSpeed fp16 master-weights flag. |
+| `fp8_base_unet` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `in_json` | gap candidate | exclude | deprecated legacy caption-metadata JSON format, superseded by caption_extension/dataset_config. |
+| `initial_epoch` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `initial_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `keep_tokens_separator` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `log_prefix` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `lowram` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `lr_decay_steps` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `lr_scheduler_min_lr_ratio` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `lr_scheduler_timescale` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `max_validation_steps` | gap candidate | expose | Companion to validation_split; caps validation run length, directly user-relevant. |
+| `metadata_is_negative_embedding` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_merged_from` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_preprocessor` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_thumbnail` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_trigger_phrase` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_usage_hint` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `no_half_vae` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `no_metadata` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `offload_optimizer_device` | gap candidate | exclude | distributed-internals: DeepSpeed offload target. |
+| `offload_optimizer_nvme_path` | gap candidate | exclude | distributed-internals: DeepSpeed NVMe offload path. |
+| `offload_param_device` | gap candidate | exclude | distributed-internals: DeepSpeed offload target. |
+| `offload_param_nvme_path` | gap candidate | exclude | distributed-internals: DeepSpeed NVMe offload path. |
+| `output_config` | gap candidate | exclude | meta-arg: dumps current args to TOML; not a training field. |
+| `resize_interpolation` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `sample_at_first` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `save_n_epoch_ratio` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `secondary_separator` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `skip_image_resolution` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `skip_until_initial_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `t5xxl_max_token_length` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `token_warmup_min` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `token_warmup_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `tokenizer_cache_dir` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `torch_compile` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `train_inpainting` | gap candidate | defer | ambiguous cross-architecture behavior (inpainting-mode training) for this architecture -- GUI forces this False here (never user-controllable), needs maintainer confirmation whether inpainting is meaningful/tested for this architecture before exposing. |
+| `training_shift` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `use_8bit_adam` | gap candidate | exclude | deprecated alias superseded by optimizer_type=bitsandbytes.optim.AdamW8bit. |
+| `use_lion_optimizer` | gap candidate | exclude | deprecated alias superseded by optimizer_type=Lion. |
+| `validate_every_n_epochs` | gap candidate | expose | Companion to validation_split; controls validation cadence, directly user-relevant. |
+| `validate_every_n_steps` | gap candidate | expose | Companion to validation_split; controls validation cadence, directly user-relevant. |
+| `validation_seed` | gap candidate | expose | Companion to validation_split; needed for reproducible validation splits. |
+| `validation_split` | gap candidate | expose | Clearly useful, user-facing feature (held-out validation-loss tracking) the current GUI never surfaces at all; promote out of Advanced. |
+| `zero3_init_flag` | gap candidate | exclude | distributed-internals: DeepSpeed ZeRO-3 flag. |
+| `zero3_save_16bit_model` | gap candidate | exclude | distributed-internals: DeepSpeed ZeRO-3 flag. |
+| `zero_stage` | gap candidate | exclude | distributed-internals: DeepSpeed ZeRO stage selector. |
+| `zero_terminal_snr` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+
+## Architecture: hunyuan_image (`hunyuan_image_train_network.py`, 218 args)
+
+Port: 136 &middot; Defect/dead: 3 &middot; Gap candidates: 82
+
+| arg name | category | disposition | note |
+|---|---|---|---|
+| `adaptive_noise_scale` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `async_upload` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `attn_mode` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `blocks_to_swap` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `bucket_no_upscale` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `bucket_reso_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `byt5` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `cache_latents` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `cache_latents_to_disk` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `cache_text_encoder_outputs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `cache_text_encoder_outputs_to_disk` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `caption_dropout_every_n_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `caption_dropout_rate` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `caption_extension` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `color_aug` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `dataset_config` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `debiased_estimation_loss` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `dim_from_weights` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `discrete_flow_shift` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `dynamo_backend` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `enable_bucket` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `flip_aug` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `fp8_base` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `fp8_scaled` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `fp8_vl` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `full_bf16` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `full_fp16` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `gradient_accumulation_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `gradient_checkpointing` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `highvram` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huber_c` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huber_scale` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huber_schedule` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_path_in_repo` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_repo_id` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_repo_type` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_repo_visibility` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_token` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `ip_noise_gamma` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `ip_noise_gamma_random_strength` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `keep_tokens` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `learning_rate` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `log_config` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `log_tracker_config` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `log_tracker_name` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `log_with` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `logging_dir` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `loss_type` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler_args` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler_num_cycles` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler_power` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler_type` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_warmup_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `masked_loss` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_bucket_reso` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_data_loader_n_workers` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_grad_norm` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_timestep` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_train_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_train_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `mem_eff_attn` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_author` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_description` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_license` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_tags` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_title` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `min_bucket_reso` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `min_snr_gamma` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `min_timestep` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `mixed_precision` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `model_prediction_type` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `multires_noise_discount` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `multires_noise_iterations` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_alpha` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_args` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_dim` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_dropout` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_module` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_train_text_encoder_only` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_train_unet_only` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_weights` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `noise_offset` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `noise_offset_random_strength` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `optimizer_args` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `optimizer_type` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `output_dir` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `output_name` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `persistent_data_loader_workers` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `pretrained_model_name_or_path` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `prior_loss_weight` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `random_crop` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `reg_data_dir` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `resolution` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `resume` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `resume_from_huggingface` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sample_every_n_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sample_every_n_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sample_prompts` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sample_sampler` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_every_n_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_every_n_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_last_n_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_last_n_epochs_state` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_last_n_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_last_n_steps_state` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_model_as` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_precision` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_state` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_state_on_train_end` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_state_to_huggingface` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `scale_v_pred_loss_like_noise_pred` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `scale_weight_norms` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sdpa` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `seed` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `shuffle_caption` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sigmoid_scale` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `skip_cache_check` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `split_attn` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `text_encoder` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `text_encoder_cpu` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `text_encoder_lr` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `timestep_sampling` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `train_batch_size` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `train_data_dir` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `training_comment` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `unet_lr` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `v_parameterization` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `v_pred_like_loss` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `vae` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `vae_batch_size` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `vae_chunk_size` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `wandb_api_key` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `wandb_run_name` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `weighted_captions` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `xformers` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `epoch` | defect/dead | n/a | GUI emits this (arch-matrix-lora.md line 82) but `hunyuan_image_train_network.py` does not declare it. Only `max_train_epochs` exists in this parser family; likely a leftover/renamed-in-place widget -- do not port `epoch` as a distinct field. |
+| `noise_offset_type` | defect/dead | n/a | GUI emits this (arch-matrix-lora.md line 145) but `hunyuan_image_train_network.py` does not declare it. Likely intended to pair with `noise_offset`/`noise_offset_random_strength` but no LoRA-family parser ever added the arg. |
+| `stop_text_encoder_training` | defect/dead | n/a | GUI emits this (arch-matrix-lora.md line 179) but `hunyuan_image_train_network.py` does not declare it. This arg exists only on `train_db.py` (DreamBooth); none of the seven LoRA-family scripts (train_network.py and its six arch-specific variants) declare it -- copy-paste dead widget from the DreamBooth field set. |
+| `alpha_mask` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `base_weights` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `base_weights_multiplier` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `cache_info` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `caption_extention` | gap candidate | exclude | deprecated misspelled alias of caption_extension (already ported). |
+| `caption_prefix` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `caption_separator` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `caption_suffix` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `caption_tag_dropout_rate` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `clip_skip` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `conditioning_data_dir` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `config_file` | gap candidate | exclude | meta-arg: identifies the TOML file itself; not a field. |
+| `console_log_file` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `console_log_level` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `console_log_simple` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `cpu_offload_checkpointing` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `dataset_class` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `dataset_repeats` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `ddp_gradient_as_bucket_view` | gap candidate | exclude | distributed-internals: DDP tuning flag. |
+| `ddp_static_graph` | gap candidate | exclude | distributed-internals: DDP tuning flag. |
+| `ddp_timeout` | gap candidate | exclude | distributed-internals: DDP tuning flag. |
+| `debug_dataset` | gap candidate | exclude | meta/debug: dumps dataset info and exits without training; not a training field. |
+| `deepspeed` | gap candidate | exclude | distributed-internals: DeepSpeed launcher toggle, out of BackendSpec's subprocess-launch scope for now. |
+| `disable_mmap_load_safetensors` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `enable_wildcard` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `face_crop_aug_range` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `fp16_master_weights_and_gradients` | gap candidate | exclude | distributed-internals: DeepSpeed fp16 master-weights flag. |
+| `fp8_base_unet` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `fused_backward_pass` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `in_json` | gap candidate | exclude | deprecated legacy caption-metadata JSON format, superseded by caption_extension/dataset_config. |
+| `initial_epoch` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `initial_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `keep_tokens_separator` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `log_prefix` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `logit_mean` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `logit_std` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `lowram` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `lr_decay_steps` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `lr_scheduler_min_lr_ratio` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `lr_scheduler_timescale` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `max_token_length` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `max_validation_steps` | gap candidate | expose | Companion to validation_split; caps validation run length, directly user-relevant. |
+| `metadata_is_negative_embedding` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_merged_from` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_preprocessor` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_thumbnail` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_trigger_phrase` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_usage_hint` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `mode_scale` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `no_half_vae` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `no_metadata` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `offload_optimizer_device` | gap candidate | exclude | distributed-internals: DeepSpeed offload target. |
+| `offload_optimizer_nvme_path` | gap candidate | exclude | distributed-internals: DeepSpeed NVMe offload path. |
+| `offload_param_device` | gap candidate | exclude | distributed-internals: DeepSpeed offload target. |
+| `offload_param_nvme_path` | gap candidate | exclude | distributed-internals: DeepSpeed NVMe offload path. |
+| `output_config` | gap candidate | exclude | meta-arg: dumps current args to TOML; not a training field. |
+| `resize_interpolation` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `sample_at_first` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `save_n_epoch_ratio` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `secondary_separator` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `show_timesteps` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `show_timesteps_resolution` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `skip_image_resolution` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `skip_until_initial_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `text_encoder_batch_size` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `token_warmup_min` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `token_warmup_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `tokenizer_cache_dir` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `torch_compile` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `train_inpainting` | gap candidate | defer | ambiguous cross-architecture behavior (inpainting-mode training) for this architecture -- GUI forces this False here (never user-controllable), needs maintainer confirmation whether inpainting is meaningful/tested for this architecture before exposing. |
+| `use_8bit_adam` | gap candidate | exclude | deprecated alias superseded by optimizer_type=bitsandbytes.optim.AdamW8bit. |
+| `use_lion_optimizer` | gap candidate | exclude | deprecated alias superseded by optimizer_type=Lion. |
+| `v2` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `validate_every_n_epochs` | gap candidate | expose | Companion to validation_split; controls validation cadence, directly user-relevant. |
+| `validate_every_n_steps` | gap candidate | expose | Companion to validation_split; controls validation cadence, directly user-relevant. |
+| `validation_seed` | gap candidate | expose | Companion to validation_split; needed for reproducible validation splits. |
+| `validation_split` | gap candidate | expose | Clearly useful, user-facing feature (held-out validation-loss tracking) the current GUI never surfaces at all; promote out of Advanced. |
+| `weighting_scheme` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `zero3_init_flag` | gap candidate | exclude | distributed-internals: DeepSpeed ZeRO-3 flag. |
+| `zero3_save_16bit_model` | gap candidate | exclude | distributed-internals: DeepSpeed ZeRO-3 flag. |
+| `zero_stage` | gap candidate | exclude | distributed-internals: DeepSpeed ZeRO stage selector. |
+| `zero_terminal_snr` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+
+## Architecture: anima (`anima_train_network.py`, 233 args)
+
+Port: 148 &middot; Defect/dead: 3 &middot; Gap candidates: 85
+
+| arg name | category | disposition | note |
+|---|---|---|---|
+| `adaptive_noise_scale` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `async_upload` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `attn_mode` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `blocks_to_swap` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `bucket_no_upscale` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `bucket_reso_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `cache_latents` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `cache_latents_to_disk` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `cache_text_encoder_outputs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `cache_text_encoder_outputs_to_disk` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `caption_dropout_every_n_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `caption_dropout_rate` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `caption_extension` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `color_aug` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `compile` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `compile_backend` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `compile_cache_size_limit` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `compile_dynamic` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `compile_fullgraph` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `compile_mode` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `dataset_config` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `debiased_estimation_loss` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `dim_from_weights` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `discrete_flow_shift` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `dynamo_backend` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `enable_bucket` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `flip_aug` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `fp8_base` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `full_bf16` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `full_fp16` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `gradient_accumulation_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `gradient_checkpointing` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `highvram` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huber_c` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huber_scale` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huber_schedule` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_path_in_repo` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_repo_id` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_repo_type` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_repo_visibility` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_token` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `ip_noise_gamma` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `ip_noise_gamma_random_strength` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `keep_tokens` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `learning_rate` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `llm_adapter_path` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `log_config` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `log_tracker_config` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `log_tracker_name` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `log_with` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `logging_dir` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `loss_type` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler_args` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler_num_cycles` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler_power` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler_type` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_warmup_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `masked_loss` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_bucket_reso` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_data_loader_n_workers` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_grad_norm` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_timestep` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_train_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_train_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `mem_eff_attn` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_author` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_description` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_license` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_tags` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_title` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `min_bucket_reso` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `min_snr_gamma` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `min_timestep` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `mixed_precision` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `multires_noise_discount` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `multires_noise_iterations` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_alpha` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_args` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_dim` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_dropout` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_module` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_train_text_encoder_only` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_train_unet_only` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_weights` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `noise_offset` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `noise_offset_random_strength` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `optimizer_args` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `optimizer_type` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `output_dir` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `output_name` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `persistent_data_loader_workers` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `pretrained_model_name_or_path` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `prior_loss_weight` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `qwen3` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `qwen3_max_token_length` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `qwen_image_vae_2d` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `random_crop` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `reg_data_dir` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `resolution` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `resume` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `resume_from_huggingface` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sample_every_n_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sample_every_n_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sample_prompts` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sample_sampler` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_every_n_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_every_n_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_last_n_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_last_n_epochs_state` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_last_n_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_last_n_steps_state` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_model_as` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_precision` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_state` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_state_on_train_end` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_state_to_huggingface` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `scale_v_pred_loss_like_noise_pred` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `scale_weight_norms` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sdpa` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `seed` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `show_timesteps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `show_timesteps_resolution` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `shuffle_caption` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sigmoid_scale` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `skip_cache_check` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `split_attn` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `t5_max_token_length` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `t5_tokenizer_path` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `text_encoder_lr` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `timestep_sampling` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `torch_compile` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `train_batch_size` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `train_data_dir` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `training_comment` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `unet_lr` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `unsloth_offload_checkpointing` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `v2` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `v_parameterization` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `v_pred_like_loss` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `vae` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `vae_batch_size` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `vae_chunk_size` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `vae_disable_cache` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `wandb_api_key` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `wandb_run_name` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `weighted_captions` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `xformers` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `epoch` | defect/dead | n/a | GUI emits this (arch-matrix-lora.md line 82) but `anima_train_network.py` does not declare it. Only `max_train_epochs` exists in this parser family; likely a leftover/renamed-in-place widget -- do not port `epoch` as a distinct field. |
+| `noise_offset_type` | defect/dead | n/a | GUI emits this (arch-matrix-lora.md line 145) but `anima_train_network.py` does not declare it. Likely intended to pair with `noise_offset`/`noise_offset_random_strength` but no LoRA-family parser ever added the arg. |
+| `stop_text_encoder_training` | defect/dead | n/a | GUI emits this (arch-matrix-lora.md line 179) but `anima_train_network.py` does not declare it. This arg exists only on `train_db.py` (DreamBooth); none of the seven LoRA-family scripts (train_network.py and its six arch-specific variants) declare it -- copy-paste dead widget from the DreamBooth field set. |
+| `alpha_mask` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `base_weights` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `base_weights_multiplier` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `cache_info` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `caption_extention` | gap candidate | exclude | deprecated misspelled alias of caption_extension (already ported). |
+| `caption_prefix` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `caption_separator` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `caption_suffix` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `caption_tag_dropout_rate` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `clip_skip` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `conditioning_data_dir` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `config_file` | gap candidate | exclude | meta-arg: identifies the TOML file itself; not a field. |
+| `console_log_file` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `console_log_level` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `console_log_simple` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `cpu_offload_checkpointing` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `cross_attn_lr` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `cuda_allow_tf32` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `cuda_cudnn_benchmark` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `dataset_class` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `dataset_repeats` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `ddp_gradient_as_bucket_view` | gap candidate | exclude | distributed-internals: DDP tuning flag. |
+| `ddp_static_graph` | gap candidate | exclude | distributed-internals: DDP tuning flag. |
+| `ddp_timeout` | gap candidate | exclude | distributed-internals: DDP tuning flag. |
+| `debug_dataset` | gap candidate | exclude | meta/debug: dumps dataset info and exits without training; not a training field. |
+| `deepspeed` | gap candidate | exclude | distributed-internals: DeepSpeed launcher toggle, out of BackendSpec's subprocess-launch scope for now. |
+| `disable_mmap_load_safetensors` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `enable_wildcard` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `face_crop_aug_range` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `fp16_master_weights_and_gradients` | gap candidate | exclude | distributed-internals: DeepSpeed fp16 master-weights flag. |
+| `fp8_base_unet` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `fused_backward_pass` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `in_json` | gap candidate | exclude | deprecated legacy caption-metadata JSON format, superseded by caption_extension/dataset_config. |
+| `initial_epoch` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `initial_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `keep_tokens_separator` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `llm_adapter_lr` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `log_prefix` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `logit_mean` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `logit_std` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `lowram` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `lr_decay_steps` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `lr_scheduler_min_lr_ratio` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `lr_scheduler_timescale` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `max_token_length` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `max_validation_steps` | gap candidate | expose | Companion to validation_split; caps validation run length, directly user-relevant. |
+| `metadata_is_negative_embedding` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_merged_from` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_preprocessor` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_thumbnail` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_trigger_phrase` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_usage_hint` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `mlp_lr` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `mod_lr` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `mode_scale` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `no_half_vae` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `no_metadata` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `offload_optimizer_device` | gap candidate | exclude | distributed-internals: DeepSpeed offload target. |
+| `offload_optimizer_nvme_path` | gap candidate | exclude | distributed-internals: DeepSpeed NVMe offload path. |
+| `offload_param_device` | gap candidate | exclude | distributed-internals: DeepSpeed offload target. |
+| `offload_param_nvme_path` | gap candidate | exclude | distributed-internals: DeepSpeed NVMe offload path. |
+| `output_config` | gap candidate | exclude | meta-arg: dumps current args to TOML; not a training field. |
+| `resize_interpolation` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `sample_at_first` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `save_n_epoch_ratio` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `secondary_separator` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `self_attn_lr` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `skip_image_resolution` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `skip_until_initial_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `text_encoder_batch_size` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `token_warmup_min` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `token_warmup_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `tokenizer_cache_dir` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `train_inpainting` | gap candidate | defer | ambiguous cross-architecture behavior (inpainting-mode training) for this architecture -- GUI forces this False here (never user-controllable), needs maintainer confirmation whether inpainting is meaningful/tested for this architecture before exposing. |
+| `use_8bit_adam` | gap candidate | exclude | deprecated alias superseded by optimizer_type=bitsandbytes.optim.AdamW8bit. |
+| `use_lion_optimizer` | gap candidate | exclude | deprecated alias superseded by optimizer_type=Lion. |
+| `validate_every_n_epochs` | gap candidate | expose | Companion to validation_split; controls validation cadence, directly user-relevant. |
+| `validate_every_n_steps` | gap candidate | expose | Companion to validation_split; controls validation cadence, directly user-relevant. |
+| `validation_seed` | gap candidate | expose | Companion to validation_split; needed for reproducible validation splits. |
+| `validation_split` | gap candidate | expose | Clearly useful, user-facing feature (held-out validation-loss tracking) the current GUI never surfaces at all; promote out of Advanced. |
+| `weighting_scheme` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `zero3_init_flag` | gap candidate | exclude | distributed-internals: DeepSpeed ZeRO-3 flag. |
+| `zero3_save_16bit_model` | gap candidate | exclude | distributed-internals: DeepSpeed ZeRO-3 flag. |
+| `zero_stage` | gap candidate | exclude | distributed-internals: DeepSpeed ZeRO stage selector. |
+| `zero_terminal_snr` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+
+## Architecture: lumina (`lumina_train_network.py`, 217 args)
+
+Port: 137 &middot; Defect/dead: 3 &middot; Gap candidates: 80
+
+| arg name | category | disposition | note |
+|---|---|---|---|
+| `adaptive_noise_scale` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `ae` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `async_upload` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `blocks_to_swap` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `bucket_no_upscale` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `bucket_reso_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `cache_latents` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `cache_latents_to_disk` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `cache_text_encoder_outputs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `cache_text_encoder_outputs_to_disk` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `caption_dropout_every_n_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `caption_dropout_rate` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `caption_extension` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `color_aug` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `dataset_config` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `debiased_estimation_loss` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `dim_from_weights` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `discrete_flow_shift` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `dynamo_backend` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `enable_bucket` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `flip_aug` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `fp8_base` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `full_bf16` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `full_fp16` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `gemma2` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `gemma2_max_token_length` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `gradient_accumulation_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `gradient_checkpointing` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `highvram` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huber_c` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huber_scale` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huber_schedule` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_path_in_repo` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_repo_id` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_repo_type` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_repo_visibility` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `huggingface_token` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `ip_noise_gamma` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `ip_noise_gamma_random_strength` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `keep_tokens` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `learning_rate` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `log_config` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `log_tracker_config` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `log_tracker_name` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `log_with` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `logging_dir` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `loss_type` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler_args` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler_num_cycles` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler_power` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_scheduler_type` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `lr_warmup_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `masked_loss` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_bucket_reso` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_data_loader_n_workers` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_grad_norm` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_timestep` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_train_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `max_train_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `mem_eff_attn` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_author` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_description` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_license` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_tags` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `metadata_title` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `min_bucket_reso` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `min_snr_gamma` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `min_timestep` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `mixed_precision` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `model_prediction_type` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `multires_noise_discount` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `multires_noise_iterations` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_alpha` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_args` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_dim` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_dropout` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_module` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_train_text_encoder_only` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_train_unet_only` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `network_weights` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `noise_offset` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `noise_offset_random_strength` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `optimizer_args` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `optimizer_type` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `output_dir` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `output_name` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `persistent_data_loader_workers` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `pretrained_model_name_or_path` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `prior_loss_weight` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `random_crop` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `reg_data_dir` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `resolution` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `resume` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `resume_from_huggingface` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sample_every_n_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sample_every_n_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sample_prompts` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sample_sampler` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_every_n_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_every_n_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_last_n_epochs` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_last_n_epochs_state` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_last_n_steps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_last_n_steps_state` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_model_as` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_precision` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_state` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_state_on_train_end` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `save_state_to_huggingface` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `scale_v_pred_loss_like_noise_pred` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `scale_weight_norms` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sdpa` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `seed` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `show_timesteps` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `show_timesteps_resolution` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `shuffle_caption` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `sigmoid_scale` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `skip_cache_check` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `system_prompt` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `text_encoder_lr` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `timestep_sampling` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `train_batch_size` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `train_data_dir` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `training_comment` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `unet_lr` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `use_flash_attn` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `use_sage_attn` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `v2` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `v_parameterization` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `v_pred_like_loss` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `vae` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `vae_batch_size` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `wandb_api_key` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `wandb_run_name` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `weighted_captions` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `xformers` | port | n/a | GUI already emits this key and it is accepted by the parser. |
+| `epoch` | defect/dead | n/a | GUI emits this (arch-matrix-lora.md line 82) but `lumina_train_network.py` does not declare it. Only `max_train_epochs` exists in this parser family; likely a leftover/renamed-in-place widget -- do not port `epoch` as a distinct field. |
+| `noise_offset_type` | defect/dead | n/a | GUI emits this (arch-matrix-lora.md line 145) but `lumina_train_network.py` does not declare it. Likely intended to pair with `noise_offset`/`noise_offset_random_strength` but no LoRA-family parser ever added the arg. |
+| `stop_text_encoder_training` | defect/dead | n/a | GUI emits this (arch-matrix-lora.md line 179) but `lumina_train_network.py` does not declare it. This arg exists only on `train_db.py` (DreamBooth); none of the seven LoRA-family scripts (train_network.py and its six arch-specific variants) declare it -- copy-paste dead widget from the DreamBooth field set. |
+| `alpha_mask` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `base_weights` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `base_weights_multiplier` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `cache_info` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `caption_extention` | gap candidate | exclude | deprecated misspelled alias of caption_extension (already ported). |
+| `caption_prefix` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `caption_separator` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `caption_suffix` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `caption_tag_dropout_rate` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `clip_skip` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `conditioning_data_dir` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `config_file` | gap candidate | exclude | meta-arg: identifies the TOML file itself; not a field. |
+| `console_log_file` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `console_log_level` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `console_log_simple` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `cpu_offload_checkpointing` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `dataset_class` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `dataset_repeats` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `ddp_gradient_as_bucket_view` | gap candidate | exclude | distributed-internals: DDP tuning flag. |
+| `ddp_static_graph` | gap candidate | exclude | distributed-internals: DDP tuning flag. |
+| `ddp_timeout` | gap candidate | exclude | distributed-internals: DDP tuning flag. |
+| `debug_dataset` | gap candidate | exclude | meta/debug: dumps dataset info and exits without training; not a training field. |
+| `deepspeed` | gap candidate | exclude | distributed-internals: DeepSpeed launcher toggle, out of BackendSpec's subprocess-launch scope for now. |
+| `disable_mmap_load_safetensors` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `enable_wildcard` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `face_crop_aug_range` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `fp16_master_weights_and_gradients` | gap candidate | exclude | distributed-internals: DeepSpeed fp16 master-weights flag. |
+| `fp8_base_unet` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `fused_backward_pass` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `in_json` | gap candidate | exclude | deprecated legacy caption-metadata JSON format, superseded by caption_extension/dataset_config. |
+| `initial_epoch` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `initial_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `keep_tokens_separator` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `log_prefix` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `logit_mean` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `logit_std` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `lowram` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `lr_decay_steps` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `lr_scheduler_min_lr_ratio` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `lr_scheduler_timescale` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `max_token_length` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `max_validation_steps` | gap candidate | expose | Companion to validation_split; caps validation run length, directly user-relevant. |
+| `metadata_is_negative_embedding` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_merged_from` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_preprocessor` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_thumbnail` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_trigger_phrase` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_usage_hint` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `mode_scale` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `no_half_vae` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `no_metadata` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `offload_optimizer_device` | gap candidate | exclude | distributed-internals: DeepSpeed offload target. |
+| `offload_optimizer_nvme_path` | gap candidate | exclude | distributed-internals: DeepSpeed NVMe offload path. |
+| `offload_param_device` | gap candidate | exclude | distributed-internals: DeepSpeed offload target. |
+| `offload_param_nvme_path` | gap candidate | exclude | distributed-internals: DeepSpeed NVMe offload path. |
+| `output_config` | gap candidate | exclude | meta-arg: dumps current args to TOML; not a training field. |
+| `resize_interpolation` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `sample_at_first` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `sample_batch_size` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `save_n_epoch_ratio` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `secondary_separator` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `skip_image_resolution` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `skip_until_initial_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `text_encoder_batch_size` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `token_warmup_min` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `token_warmup_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `tokenizer_cache_dir` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `torch_compile` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `train_inpainting` | gap candidate | defer | ambiguous cross-architecture behavior (inpainting-mode training) for this architecture -- GUI forces this False here (never user-controllable), needs maintainer confirmation whether inpainting is meaningful/tested for this architecture before exposing. |
+| `use_8bit_adam` | gap candidate | exclude | deprecated alias superseded by optimizer_type=bitsandbytes.optim.AdamW8bit. |
+| `use_lion_optimizer` | gap candidate | exclude | deprecated alias superseded by optimizer_type=Lion. |
+| `validate_every_n_epochs` | gap candidate | expose | Companion to validation_split; controls validation cadence, directly user-relevant. |
+| `validate_every_n_steps` | gap candidate | expose | Companion to validation_split; controls validation cadence, directly user-relevant. |
+| `validation_seed` | gap candidate | expose | Companion to validation_split; needed for reproducible validation splits. |
+| `validation_split` | gap candidate | expose | Clearly useful, user-facing feature (held-out validation-loss tracking) the current GUI never surfaces at all; promote out of Advanced. |
+| `weighting_scheme` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `zero3_init_flag` | gap candidate | exclude | distributed-internals: DeepSpeed ZeRO-3 flag. |
+| `zero3_save_16bit_model` | gap candidate | exclude | distributed-internals: DeepSpeed ZeRO-3 flag. |
+| `zero_stage` | gap candidate | exclude | distributed-internals: DeepSpeed ZeRO stage selector. |
+| `zero_terminal_snr` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+
+## Summary across all 8 architectures
+
+- Total gap candidates: **610**
+- `expose`: 40
+- `expose-advanced`: 413
+- `exclude`: 152
+- `defer`: 5
+
+### Confirmed defect/dead keys (GUI-emits but parser does not accept), by architecture
+
+| key | affected architectures | matrix citation |
+|---|---|---|
+| `double_blocks_to_swap` | flux1 | arch-matrix-lora.md line 221 |
+| `epoch` | sd15, sd2, sdxl, flux1, sd3, hunyuan_image, anima, lumina | arch-matrix-lora.md line 82 |
+| `mem_eff_save` | flux1 | arch-matrix-lora.md line 216 |
+| `noise_offset_type` | sd15, sd2, sdxl, flux1, sd3, hunyuan_image, anima, lumina | arch-matrix-lora.md line 145 |
+| `single_blocks_to_swap` | flux1 | arch-matrix-lora.md line 220 |
+| `stop_text_encoder_training` | sd15, sd2, sdxl, flux1, sd3, hunyuan_image, anima, lumina | arch-matrix-lora.md line 179 |

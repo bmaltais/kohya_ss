@@ -1,0 +1,156 @@
+"""Opt-in headless-browser tests for the v2 GUI (``kohya_gui_v2.py``).
+
+Everything under ``tests/browser`` carries the ``browser`` marker and is
+deselected unless the run asks for it (``pytest -m browser tests/browser``), so
+``pytest tests/`` stays free of a browser.
+
+One GUI process serves a whole module (``gui_url``); each test gets a fresh
+page. The GUI and the browser are killed by PID when the module is done.
+"""
+
+import os
+import socket
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+import pytest
+
+BROWSER_DIR = Path(__file__).resolve().parent
+REPO_ROOT = BROWSER_DIR.parents[1]
+STARTUP_TIMEOUT_S = 90
+# Text in the GUI's own log that fails the module. With no display, any native
+# dialog attempt (Tk) raises TclError "no display name".
+SERVER_LOG_ERRORS = ("Traceback", "TclError", "no display name")
+
+
+def pytest_configure(config):
+    config.addinivalue_line(
+        "markers",
+        "browser: headless-browser test of the v2 GUI "
+        "(opt-in: pytest -m browser tests/browser)",
+    )
+
+
+def _in_browser(item) -> bool:
+    return BROWSER_DIR in Path(str(item.path)).parents
+
+
+def pytest_collection_modifyitems(config, items):
+    browser = [i for i in items if _in_browser(i)]
+    for item in browser:
+        item.add_marker(pytest.mark.browser)
+    if "browser" in (config.getoption("markexpr") or ""):
+        return
+    config.hook.pytest_deselected(items=browser)
+    items[:] = [i for i in items if not _in_browser(i)]
+
+
+def _free_port() -> int:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def _wait_until_serving(url: str, proc: subprocess.Popen, log: Path) -> None:
+    deadline = time.monotonic() + STARTUP_TIMEOUT_S
+    while time.monotonic() < deadline:
+        if proc.poll() is not None:
+            pytest.fail(
+                f"GUI exited with {proc.returncode}:\n{log.read_text()[-2000:]}"
+            )
+        try:
+            with urllib.request.urlopen(url, timeout=2):
+                return
+        except (urllib.error.URLError, OSError):
+            time.sleep(0.25)
+    pytest.fail(
+        f"GUI not serving {url} after {STARTUP_TIMEOUT_S}s:\n{log.read_text()[-2000:]}"
+    )
+
+
+@pytest.fixture(scope="module")
+def gui_url(tmp_path_factory):
+    """Launch ``kohya_gui_v2.py --headless`` on a free port; kill it by PID."""
+    work = tmp_path_factory.mktemp("gui_v2")
+    log = work / "gui.log"
+    port = _free_port()
+    env = dict(os.environ, GRADIO_ANALYTICS_ENABLED="False")
+    # The Open / Save / Browse buttons raise a native file dialog (Tk) when no
+    # path is given. A test must never reach the owner's screen, so the GUI
+    # gets no display: a dialog attempt (a regression) raises TclError "no
+    # display name" instead, which the log check below fails on.
+    for display_var in ("DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY"):
+        env.pop(display_var, None)
+    with open(log, "wb") as log_file:
+        proc = subprocess.Popen(
+            [
+                sys.executable,
+                str(REPO_ROOT / "kohya_gui_v2.py"),
+                "--headless",
+                "--server_port",
+                str(port),
+                # A path that does not exist: never read the user's config.toml.
+                "--config",
+                str(work / "no-config.toml"),
+            ],
+            cwd=REPO_ROOT,
+            env=env,
+            stdout=log_file,
+            stderr=subprocess.STDOUT,
+        )
+        try:
+            url = f"http://127.0.0.1:{port}/"
+            _wait_until_serving(url, proc, log)
+            yield url
+        finally:
+            proc.terminate()
+            try:
+                proc.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
+    # A server-side error (a rejected value, a failed event, a native dialog
+    # that found no display) never reaches the browser's console, so read it
+    # from the server's own log.
+    text = log.read_text()
+    found = [marker for marker in SERVER_LOG_ERRORS if marker in text]
+    assert not found, f"GUI log has {found}:\n{text[-3000:]}"
+
+
+@pytest.fixture(scope="module")
+def browser():
+    from playwright.sync_api import Error, sync_playwright
+
+    with sync_playwright() as pw:
+        try:
+            chromium = pw.chromium.launch(headless=True)
+        except Error as exc:  # browser binary missing
+            pytest.fail(f"{exc}\nInstall it with: uv run playwright install chromium")
+        try:
+            yield chromium
+        finally:
+            chromium.close()
+
+
+@pytest.fixture
+def page(browser, gui_url):
+    """A fresh page on the GUI. A console error or uncaught page error fails
+    the test at teardown, so no test has to remember to check for them."""
+    context = browser.new_context(viewport={"width": 1400, "height": 1000})
+    page = context.new_page()
+    problems: list = []
+    page.on(
+        "console",
+        lambda m: problems.append(f"console: {m.text}") if m.type == "error" else None,
+    )
+    page.on("pageerror", lambda e: problems.append(f"page error: {e}"))
+    page.browser_errors = problems
+    page.goto(gui_url, wait_until="domcontentloaded")
+    page.wait_for_selector("#v2_lora_filter")
+    yield page
+    context.close()
+    assert not problems, "browser errors:\n" + "\n".join(problems)
