@@ -6,6 +6,7 @@ import gradio as gr
 
 from kohya_gui.class_gui_config import KohyaSSGUIConfig
 from kohya_gui.custom_logging import setup_logging
+from kohya_gui.offline_assets import build_offline_theme
 
 from kohya_gui_v2.placeholder_tab import placeholder_tab
 from kohya_gui_v2.tabs.anima_lllite_tab import anima_lllite_tab
@@ -68,12 +69,13 @@ document.addEventListener("mouseover", function (e) {
         f'<script type="text/javascript">{path_browse_tooltip_js}</script>'
     )
 
+    # Gradio 6 moved app-level shell params (css/head/theme) from Blocks() to
+    # launch(); return them so UI() passes them there, as kohya_gui.py does.
+    shell_params = {"css": css, "head": head, "theme": build_offline_theme()}
     ui_interface = gr.Blocks(
-        css=css,
-        head=head,
         title=f"Kohya_ss GUI v2 (preview) {release_info}",
-        theme=gr.themes.Default(),
         elem_classes=["v2-app"],
+        analytics_enabled=False,
     )
     with ui_interface:
         with gr.Tab("LoRA"):
@@ -101,7 +103,7 @@ document.addEventListener("mouseover", function (e) {
             f"<div class='ver-class'>kohya_gui_v2 preview - {release_info}</div>"
         )
 
-    return ui_interface
+    return ui_interface, shell_params
 
 
 def UI(**kwargs):
@@ -114,7 +116,7 @@ def UI(**kwargs):
     if config.is_config_loaded():
         log.info(f"Loaded default GUI values from '{config_file_path}'...")
 
-    ui_interface = initialize_ui_interface(
+    ui_interface, shell_params = initialize_ui_interface(
         config, release_info, headless=kwargs.get("headless", False)
     )
 
@@ -127,6 +129,7 @@ def UI(**kwargs):
         "share": kwargs.get("share", False),
         "debug": kwargs.get("debug", False),
         "allowed_paths": config.allowed_paths,
+        **shell_params,
     }
     launch_params = {k: v for k, v in launch_params.items() if v is not None}
 
