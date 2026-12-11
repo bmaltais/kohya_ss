@@ -34,6 +34,7 @@ Opt-in headless-Chromium checks of the v2 GUI (`kohya_gui_v2.py`): `uv run pytes
 - `conftest.py` registers the `browser` marker and holds the fixtures. `gui_url` (module scope) launches `kohya_gui_v2.py --headless` on a free localhost port with `GRADIO_ANALYTICS_ENABLED=False` and a config path that does not exist (never the user's `config.toml`), and kills it by PID at teardown. `page` is a fresh page per test; a console error or uncaught page error fails the test.
 - Playwright for Python (a dev dependency, pinned to a release whose Chromium build is the one already cached: `uv run playwright install chromium` fetches it). One GUI launch per module; keep the file near 20 s by sharing a page across steps of one scenario, not by raising timeouts.
 - Gradio renders a closed accordion's fields only when it is opened, and a hidden component not at all. Open the sections (`open_sections`) before listing visible fields, and poll for a state (`eventually`) after an action rather than sleeping.
+- The first-view rules (Essentials table, scheduler knobs, one VAE field, hidden fields, the single-choice architecture, tab descriptions, no Preview tab) are unit-tested in `test_v2_first_view.py`; the browser tests cover what shows on load, the sticky action bar and a scheduler switch.
 - Visibility rules that need no browser (`kohya_gui_v2/visibility.py`, the per-architecture LoRA types, the `v2` scoping) are unit-tested in `test_v2_visibility.py`.
 
 ## Work Guidance

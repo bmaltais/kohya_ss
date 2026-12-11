@@ -103,8 +103,11 @@
 
         // Packed rows with no visible field left collapse.
         root.querySelectorAll(".v2-row-group").forEach((group) => {
-            const units = group.querySelectorAll(".v2-field, .v2-path-row");
-            const any = Array.from(units).some((u) => !u.classList.contains(HIDDEN));
+            // A path field hides through its Browse row, not through itself.
+            const units = group.querySelectorAll(".v2-field");
+            const any = Array.from(units).some(
+                (u) => !(u.closest(".v2-path-row") || u).classList.contains(HIDDEN)
+            );
             group.classList.toggle(HIDDEN, !any);
         });
 

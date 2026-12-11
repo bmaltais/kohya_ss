@@ -24,5 +24,6 @@ def finetune_tab(headless: bool = False, config=None):
         headless=headless,
         config=config,
         config_placeholder="./config_finetune_v2.toml",
+        description=("Train a custom model using kohya finetune python code."),
         default_arch="base",
     )

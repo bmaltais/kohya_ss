@@ -22,5 +22,8 @@ def anima_lllite_tab(headless: bool = False, config=None):
         headless=headless,
         config=config,
         config_placeholder="./config_anima_lllite_v2.toml",
+        description=(
+            "Train an Anima ControlNet-LLLite adapter (anima_train_control_net_lllite.py). Requires a ControlNet-format dataset: a training image plus a conditioning image with the same file name. See sd-scripts/docs/anima_train_control_net_lllite.md."
+        ),
         default_arch="anima_lllite",
     )

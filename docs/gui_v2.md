@@ -32,7 +32,7 @@ the same flags with the same meaning (`--config`, `--listen`, `--username`,
 same startup (offline asset patches, headless recommendation, proxy bypass for
 the local startup check) and the same warning when `--listen` binds a
 non-local address or `--share` is used without `--username` and `--password`.
-All six training tabs render, plus a "Preview" placeholder tab and v1's own
+All six training tabs render, plus v1's own
 Settings and About tabs.
 
 Secrets (Hugging Face token, W&B key) go through `kohya_gui/redaction.py`
@@ -50,6 +50,20 @@ the LoRA type dropdown offers only the types that architecture can train.
 scoped to the architectures sd-scripts reads them for in each tab's
 `*_fields.py` (`arch_scope.py`), so regenerating `*_fields_generated.py` does
 not undo it.
+
+## What a tab shows first
+
+Each tab opens on a one-line description and an open **Essentials** section: the
+fields a person must set or usually sets, model first (the table is
+`ESSENTIALS` in `kohya_gui_v2/essentials.py`, one list per tab; a field there
+leaves its old section). Required task fields sit in it with a line of help
+shown under the label: LeCo's prompts file, Anima LLLite's conditioning data
+dir. Every other section starts closed. Scheduler knobs (cycles, power, min LR
+ratio, timescale, decay steps) show only for the schedulers that read them
+(`scheduler_scope.py`). Flux and Lumina show one "AE path" field and the other
+architectures one "VAE path" (both keys still round-trip). An architecture
+dropdown with one choice (Anima LLLite) is hidden, and the Start, Stop, Print
+and Save config buttons stay at the bottom of the window on a long page.
 
 "Filter parameters" matches a setting's name, label and help as you type, shows
 only those, and opens their sections. The clear button, Esc, or deleting the

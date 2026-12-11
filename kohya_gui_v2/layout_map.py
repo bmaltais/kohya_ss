@@ -18,6 +18,7 @@ class FieldLayout(NamedTuple):
 
 
 SECTION_ORDER = [
+    "essentials",
     "model",
     "folders",
     "dataset",
@@ -31,6 +32,7 @@ SECTION_ORDER = [
 ]
 
 SECTION_TITLES = {
+    "essentials": "Essentials",
     "model": "Model",
     "folders": "Folders",
     "dataset": "Dataset",
@@ -45,9 +47,7 @@ SECTION_TITLES = {
 
 OPEN_BY_DEFAULT = frozenset(
     {
-        "basic",
-        "folders",
-        "model",
+        "essentials",
     }
 )
 

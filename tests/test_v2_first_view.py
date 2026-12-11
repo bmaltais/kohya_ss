@@ -3,7 +3,7 @@
 Essentials first, required task fields up front, scheduler knobs only for the
 schedulers that read them, one VAE field per architecture, a single-choice
 architecture dropdown hidden, a one-line description, no Preview tab. The DOM
-these produce is checked in ``tests/browser/test_v2_first_view.py``.
+these produce is checked in ``tests/browser/test_v2_gui_browser.py``.
 """
 
 import importlib.util
@@ -12,6 +12,7 @@ import os
 import gradio as gr
 import pytest
 
+from kohya_gui.class_gui_config import KohyaSSGUIConfig
 from kohya_gui_v2.config_io import build_run_config, load_config, save_config
 from kohya_gui_v2.essentials import ESSENTIALS
 from kohya_gui_v2.tabs.anima_lllite_fields import ANIMA_LLLITE_REGISTRY
@@ -251,18 +252,21 @@ def test_single_choice_architecture_dropdown_is_hidden():
     assert lora_arch.visible is True
 
 
-def _launcher_ui():
+def _launcher_ui(tmp_path):
     spec = importlib.util.spec_from_file_location(
         "kohya_gui_launcher_v2_w7a", os.path.join(_REPO_ROOT, "kohya_gui_v2.py")
     )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    ui, _ = module.initialize_ui_interface(None, "", headless=True)
+    config = KohyaSSGUIConfig(config_file_path=str(tmp_path / "no-config.toml"))
+    ui, _ = module.initialize_ui_interface(config, "", headless=True)
     return ui
 
 
-def test_no_preview_tab():
-    labels = [b.label for b in _launcher_ui().blocks.values() if isinstance(b, gr.Tab)]
+def test_no_preview_tab(tmp_path):
+    labels = [
+        b.label for b in _launcher_ui(tmp_path).blocks.values() if isinstance(b, gr.Tab)
+    ]
     assert "Preview" not in labels
     assert labels[:6] == [
         "LoRA",
@@ -277,10 +281,10 @@ def test_no_preview_tab():
     )
 
 
-def test_every_training_tab_opens_with_a_one_line_description():
+def test_every_training_tab_opens_with_a_one_line_description(tmp_path):
     texts = [
         b.value
-        for b in _launcher_ui().blocks.values()
+        for b in _launcher_ui(tmp_path).blocks.values()
         if isinstance(b, gr.Markdown) and "v2-tab-description" in (b.elem_classes or [])
     ]
     assert len(texts) == 6
@@ -301,6 +305,7 @@ def test_start_comes_before_print_in_the_action_bar():
     buttons = [
         b.value
         for b in demo.blocks.values()
-        if isinstance(b, gr.Button) and b.value in ("Start training", "Print training command")
+        if isinstance(b, gr.Button)
+        and b.value in ("Start training", "Print training command")
     ]
     assert buttons == ["Start training", "Print training command"]
