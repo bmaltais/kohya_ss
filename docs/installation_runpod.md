@@ -4,7 +4,7 @@
 
 To install `kohya_ss` on a Runpod pod yourself, follow these steps:
 
-1. Pick a pod with a recent NVIDIA driver (CUDA 12.8 or newer). Any PyTorch or Ubuntu template works: `uv` installs its own Python and PyTorch.
+1. Pick a pod with a recent NVIDIA driver (R570 or newer, CUDA 12.8). Any PyTorch or Ubuntu template works: `uv` installs its own Python and PyTorch.
 
 2. SSH into the Runpod.
 

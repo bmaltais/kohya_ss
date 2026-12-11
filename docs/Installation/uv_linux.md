@@ -17,8 +17,8 @@
 - **Git** – required for cloning the repository and its submodule.
 - **[uv](https://astral.sh/uv)** – `gui-uv.sh` offers to install it for you on first run.
 - **Python** – not needed. `uv` downloads Python 3.11 (the version in `.python-version`) by itself.
-- **NVIDIA:** a driver that supports CUDA 12.8. PyTorch ships its own CUDA libraries, so the CUDA Toolkit is optional. **(Optional)** cuDNN improves training speed and batch size.
-- **AMD:** ROCm 6.3 installed on the host (see [AMD's guide](https://rocm.docs.amd.com/projects/install-on-linux/en/latest/)).
+- **NVIDIA:** a driver R570 or newer (CUDA 12.8) and a GPU of the Turing generation or newer (RTX 20 series and later, Blackwell included). PyTorch ships its own CUDA libraries, so the CUDA Toolkit is optional. **(Optional)** cuDNN improves training speed and batch size.
+- **AMD:** ROCm 7.2 installed on the host (see [AMD's guide](https://rocm.docs.amd.com/projects/install-on-linux/en/latest/)).
 - **Intel Arc:** the Intel GPU drivers and oneAPI runtime for your distribution.
 
 ## Clone the Repository
@@ -56,8 +56,8 @@ NVIDIA is the default. For other GPUs add one flag. It selects a different `uv` 
 
 | GPU | Command | PyTorch build |
 |-----|---------|---------------|
-| AMD (ROCm 6.3) | `./gui-uv.sh --use-rocm` | `torch 2.7.1+rocm6.3` |
-| Intel Arc (native XPU) | `./gui-uv.sh --use-ipex` | `torch 2.7.1+xpu` |
+| AMD (ROCm 7.2) | `./gui-uv.sh --use-rocm` | `torch 2.14.1+rocm7.2` |
+| Intel Arc (native XPU) | `./gui-uv.sh --use-ipex` | `torch 2.14.1+xpu` |
 
 Pass the flag on every launch. Switching between GPU types makes `uv` reinstall PyTorch. These two groups do not include `xformers` or `bitsandbytes` and cannot be mixed with the CUDA one.
 

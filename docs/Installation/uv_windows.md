@@ -16,7 +16,7 @@ Recommended for most Windows users.
 - **Python** – not needed. `uv` downloads Python 3.11 (the version in `.python-version`) by itself.
 - [Git for Windows](https://git-scm.com/download/win)
 - [CUDA Toolkit 12.8](https://developer.nvidia.com/cuda-12-8-0-download-archive?target_os=Windows&target_arch=x86_64)
-- **NVIDIA GPU** – Required for training; VRAM needs vary
+- **NVIDIA GPU** – Required for training; VRAM needs vary. Needs a driver R570 or newer and a Turing generation GPU or newer (RTX 20 series and later, Blackwell included)
 - **(Optional) NVIDIA cuDNN** – Improves training speed and batch size
 - (Optional) Visual Studio Redistributables: [vc_redist.x64.exe](https://aka.ms/vs/17/release/vc_redist.x64.exe)
 

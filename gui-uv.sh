@@ -27,7 +27,7 @@ cd "$SCRIPT_DIR" || exit 1
 
 # Script-only flags (not passed to kohya_gui.py):
 #   --quiet      run uv quietly
-#   --use-rocm   AMD ROCm 6.3 build of PyTorch (Linux x86_64), instead of CUDA
+#   --use-rocm   AMD ROCm 7.2 build of PyTorch (Linux x86_64), instead of CUDA
 #   --use-ipex   Intel Arc (native PyTorch XPU) build of PyTorch (Linux x86_64)
 # ROCm and XPU are separate uv dependency groups; see docs/Installation/uv_linux.md.
 uv_quiet=""
