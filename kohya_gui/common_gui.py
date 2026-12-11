@@ -1807,5 +1807,8 @@ def setup_environment():
 
     if os.name == "nt":
         env["XFORMERS_FORCE_DISABLE_TRITON"] = "1"
+        # Windows torch builds without libuv fail the distributed store setup
+        # ("use_libuv was requested but PyTorch was built without libuv", #3295).
+        env.setdefault("USE_LIBUV", "0")
 
     return env
