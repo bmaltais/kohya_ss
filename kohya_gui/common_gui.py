@@ -5,6 +5,7 @@ except ImportError:
 from easygui import msgbox, ynbox
 from typing import Mapping, Optional
 from .custom_logging import setup_logging
+from .redaction import is_secret_key, redact_toml_text
 from .sd_modeltype import SDModelType
 
 import os
@@ -1446,10 +1447,11 @@ def SaveConfigFile(
         exclusion (list): List of keys to exclude from saving. Defaults to ["file_path", "save_as", "headless", "print_only"].
     """
     # Return the values of the variables as a dictionary
+    # Secrets (HF token, wandb key, ...) are never written to a saved config.
     variables = {
         name: value
         for name, value in sorted(parameters, key=lambda x: x[0])
-        if name not in exclusion
+        if name not in exclusion and not is_secret_key(name)
     }
 
     # Check if the folder path for the file_path is valid
@@ -1770,7 +1772,7 @@ def print_command_and_toml(run_cmd, tmpfilename):
     log.info(f"Showing toml config file: {tmpfilename}")
     print("")
     with open(tmpfilename, "r", encoding="utf-8") as toml_file:
-        log.info(toml_file.read())
+        log.info(redact_toml_text(toml_file.read()))
     log.info(f"end of toml config file: {tmpfilename}")
 
     save_to_file(command_to_run)

@@ -1,6 +1,7 @@
 import toml
 from .common_gui import scriptdir
 from .custom_logging import setup_logging
+from .redaction import redact_value
 
 # Set up logging
 log = setup_logging()
@@ -78,8 +79,8 @@ class KohyaSSGUIConfig:
             # Update `data` to the value associated with the current key
             data = data.get(k)
 
-        # Return the final value
-        log.debug(f"Returned {data}")
+        # Return the final value (secrets are never written to the log)
+        log.debug(f"Returned {redact_value(keys[-1], data)}")
         return data
 
     def get_allowed_paths(self) -> list:
