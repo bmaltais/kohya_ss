@@ -7,7 +7,8 @@ from .common_gui import (
     get_file_path,
     scriptdir,
     list_files,
-    create_refresh_button, setup_environment
+    create_refresh_button,
+    setup_environment,
 )
 
 from .custom_logging import setup_logging
@@ -18,7 +19,7 @@ log = setup_logging()
 folder_symbol = "\U0001f4c2"  # 📂
 refresh_symbol = "\U0001f504"  # 🔄
 save_style_symbol = "\U0001f4be"  # 💾
-document_symbol = "\U0001F4C4"  # 📄
+document_symbol = "\U0001f4c4"  # 📄
 
 PYTHON = sys.executable
 
@@ -57,6 +58,11 @@ def resize_lora(
                 f"Dynamic parameter for {dynamic_method} need to be between 0 and 1..."
             )
             return
+
+    save_to = (save_to or "").strip()
+    if not save_to:
+        log.info("Please provide a save-to path")
+        return
 
     # Check if save_to end with one of the defines extension. If not add .safetensors.
     if not save_to.endswith((".pt", ".safetensors")):
@@ -102,7 +108,11 @@ def resize_lora(
     log.info(f"Executing command: {command_to_run}")
 
     # Run the command in the sd-scripts folder context
-    subprocess.run(run_cmd, env=env)
+    result = subprocess.run(run_cmd, env=env)
+
+    if result.returncode != 0:
+        log.error(f"Resizing failed (exit code {result.returncode}), see the console")
+        return
 
     log.info("Done resizing...")
 
