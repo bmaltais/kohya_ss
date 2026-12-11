@@ -77,9 +77,6 @@ KNOWN_MISMATCHES: dict[tuple[str, str], str] = {
         "sdxl_train/sd3_train/flux_train have no prior_loss_weight (only train_db "
         "does): the GUI value is silently ignored"
     ),
-    ("toml-key", "train_text_encoder"): (
-        "flux/anima/lumina fine-tune trainers have no train_text_encoder: silently ignored"
-    ),
 }
 
 # tab name -> (kohya_gui module, name of its *_tab function, preset subfolder)

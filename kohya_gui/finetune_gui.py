@@ -1284,7 +1284,12 @@ def train_model(
         "train_batch_size": train_batch_size,
         "train_data_dir": image_folder,
         "train_inpainting": train_inpainting,
-        "train_text_encoder": train_text_encoder,
+        # flux_train, anima_train and lumina_train never train a text encoder
+        "train_text_encoder": (
+            train_text_encoder
+            if not (flux1_checkbox or anima_checkbox or lumina_checkbox)
+            else None
+        ),
         "log_with": log_with,
         "v2": v2,
         "v_parameterization": v_parameterization,
