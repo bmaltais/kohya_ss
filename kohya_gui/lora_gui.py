@@ -2199,7 +2199,6 @@ def train_model(
         "dim_from_weights": dim_from_weights,
         "disable_mmap_load_safetensors": disable_mmap_load_safetensors_value,
         "enable_bucket": enable_bucket,
-        "epoch": int(epoch),
         "flip_aug": flip_aug,
         "fp8_base": fp8_base,
         "fp8_base_unet": fp8_base_unet if flux1_checkbox else None,
@@ -2289,7 +2288,6 @@ def train_model(
         "noise_offset_random_strength": (
             noise_offset_random_strength if noise_offset_type == "Original" else None
         ),
-        "noise_offset_type": noise_offset_type,
         "optimizer_type": optimizer,
         "optimizer_args": (
             str(optimizer_args).replace('"', "").split()

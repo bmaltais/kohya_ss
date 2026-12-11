@@ -963,7 +963,6 @@ def train_model(
         "disable_mmap_load_safetensors": disable_mmap_load_safetensors,
         "dynamo_backend": dynamo_backend if dynamo_backend != "no" else None,
         "enable_bucket": enable_bucket,
-        "epoch": int(epoch),
         "flip_aug": flip_aug,
         "fp8_base": fp8_base,
         "full_bf16": full_bf16,
@@ -1032,7 +1031,6 @@ def train_model(
         "no_token_padding": no_token_padding,
         "noise_offset": noise_offset if noise_offset != 0 else None,
         "noise_offset_random_strength": noise_offset_random_strength,
-        "noise_offset_type": noise_offset_type,
         "optimizer_args": (
             str(optimizer_args).replace('"', "").split()
             if optimizer_args != ""

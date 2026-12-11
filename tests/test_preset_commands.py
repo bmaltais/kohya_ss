@@ -73,13 +73,6 @@ class Problem:
 # (kind, key) -> reason. Real mismatches found on the pinned sd-scripts, shown
 # as strict xfails: each is a bug to triage, not something to hide.
 KNOWN_MISMATCHES: dict[tuple[str, str], str] = {
-    ("toml-key", "epoch"): (
-        "GUI-only value (it computes max_train_steps from it) is also written to "
-        "the TOML; sd-scripts has max_train_epochs and silently ignores epoch"
-    ),
-    ("toml-key", "noise_offset_type"): (
-        "GUI-only selector (Original/Multires) is written to the TOML; ignored"
-    ),
     ("toml-key", "learning_rate_te"): (
         "flux/sd3/anima/lumina trainers have no learning_rate_te: the GUI's text "
         "encoder LR is silently ignored there"
