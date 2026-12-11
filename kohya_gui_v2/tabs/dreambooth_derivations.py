@@ -16,6 +16,8 @@ flux1 -- see dreambooth_fields.py's ARCHITECTURE_CHOICES.
 import math
 import os
 
+from kohya_gui.common_gui import resolve_max_train_epochs
+
 BASE_ARCHS = {"sd15", "sd2"}
 NO_HALF_VAE_ARCHS = {"sdxl"}
 TRAIN_INPAINTING_SUPPORTED_ARCHS = {"sd15", "sd2", "sdxl"}
@@ -35,6 +37,7 @@ ZERO_TO_NONE_FIELDS = (
     "ip_noise_gamma",
     "max_timestep",
     "max_train_epochs",
+    "max_train_steps",
     "min_snr_gamma",
     "min_timestep",
     "multires_noise_iterations",
@@ -92,19 +95,23 @@ def _count_dataset_steps(train_data_dir: str) -> int:
 def derive(values: dict, arch_key: str) -> dict:
     out = {}
 
-    # max_train_steps: only recomputed from the dataset folder when no
-    # external dataset_config is set and the raw widget value is 0
-    # (dreambooth_gui.py:746-832). reg_data_dir doubles the step count.
-    raw_max_train_steps = values.get("max_train_steps")
-    if not values.get("dataset_config") and raw_max_train_steps in (None, "", 0):
-        train_data_dir = values.get("train_data_dir") or ""
-        total_steps = _count_dataset_steps(train_data_dir)
-        train_batch_size = int(values.get("train_batch_size") or 1)
-        grad_accum = int(values.get("gradient_accumulation_steps") or 1)
-        epoch = int(values.get("epoch") or 0)
-        reg_factor = 2 if values.get("reg_data_dir") else 1
-        if total_steps and epoch:
-            out["max_train_steps"] = int(
+    # Step budget, as v1 (dreambooth_gui.py, #2965/#3636). Without a
+    # dataset_config and with steps and epochs both 0, Epoch is sent as
+    # max_train_epochs so sd-scripts counts the steps per epoch itself
+    # (buckets included); v1's helper does it. The one case that still needs
+    # a step count is Stop TE > 0: train_db.py counts it in absolute steps, so
+    # max_train_steps is estimated from the folders (reg_data_dir doubles it;
+    # the estimate ignores bucketing).
+    max_train_steps = int(values.get("max_train_steps") or 0)
+    stop_te = int(values.get("stop_text_encoder_training") or 0)
+    if not values.get("dataset_config"):
+        if max_train_steps == 0 and stop_te > 0:
+            total_steps = _count_dataset_steps(values.get("train_data_dir") or "")
+            train_batch_size = int(values.get("train_batch_size") or 1)
+            grad_accum = int(values.get("gradient_accumulation_steps") or 1)
+            epoch = int(values.get("epoch") or 0)
+            reg_factor = 2 if values.get("reg_data_dir") else 1
+            max_train_steps = int(
                 math.ceil(
                     float(total_steps)
                     / train_batch_size
@@ -113,6 +120,19 @@ def derive(values: dict, arch_key: str) -> dict:
                     * reg_factor
                 )
             )
+            out["max_train_steps"] = max_train_steps
+        else:
+            out["max_train_epochs"] = resolve_max_train_epochs(
+                values.get("max_train_steps"),
+                values.get("max_train_epochs"),
+                values.get("epoch"),
+            )
+    # Stop TE is a percent of the total steps in the GUI, an absolute step in
+    # train_db.py.
+    if stop_te > 0 and max_train_steps > 0:
+        out["stop_text_encoder_training"] = math.ceil(
+            float(max_train_steps) / 100 * stop_te
+        )
 
     # lr_warmup_steps: prefer the direct step count if given; otherwise
     # treat lr_warmup as a raw percentage divided by 100 -- this tab's

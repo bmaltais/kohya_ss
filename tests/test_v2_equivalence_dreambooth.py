@@ -180,16 +180,59 @@ def _architecture_for(kwargs: dict) -> str:
     return "sd15"
 
 
+# The two shipped presets set max_train_steps, so they never reach v1's
+# step-budget logic (#2965/#3636). These variants force it, on an SD1.5 base
+# (the only family whose parser has stop_text_encoder_training).
+SD15_ARCH = {"sdxl": False, "sd3_checkbox": False, "flux1_checkbox": False}
+BUDGET_VARIANTS = {
+    "epochs-sent-when-steps-and-epochs-are-0": {
+        "max_train_steps": 0,
+        "max_train_epochs": 0,
+        "stop_text_encoder_training": 0,
+    },
+    "user-epochs-pass-through": {
+        "max_train_steps": 0,
+        "max_train_epochs": 3,
+        "stop_text_encoder_training": 0,
+    },
+    "user-steps-pass-through": {
+        "max_train_steps": 100,
+        "max_train_epochs": 0,
+        "stop_text_encoder_training": 0,
+    },
+    "stop-te-percent-estimates-steps": {
+        "max_train_steps": 0,
+        "max_train_epochs": 0,
+        "stop_text_encoder_training": 50,
+    },
+    "stop-te-percent-of-user-steps": {
+        "max_train_steps": 100,
+        "max_train_epochs": 0,
+        "stop_text_encoder_training": 50,
+    },
+}
+
+
 @pytest.mark.parametrize(
     "preset_path", PRESETS, ids=[os.path.basename(p) for p in PRESETS]
 )
 def test_dreambooth_equivalence(preset_path):
+    _check_equivalence(preset_path, {})
+
+
+@pytest.mark.parametrize("variant", sorted(BUDGET_VARIANTS))
+def test_dreambooth_step_budget_equivalence(variant):
+    _check_equivalence(PRESETS[0], {**SD15_ARCH, **BUDGET_VARIANTS[variant]})
+
+
+def _check_equivalence(preset_path, overrides):
     kwargs = build_train_model_kwargs(
         dreambooth_gui.train_model,
         preset_path,
         numeric_fixups=NUMERIC_FIXUPS,
         string_overrides=STRING_OVERRIDES,
     )
+    kwargs.update(overrides)
     for key, value in list(kwargs.items()):
         if isinstance(value, str):
             try:
