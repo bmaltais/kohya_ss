@@ -1226,7 +1226,6 @@ def train_model(
         "no_half_vae": no_half_vae,
         "noise_offset": noise_offset if noise_offset != 0 else None,
         "noise_offset_random_strength": noise_offset_random_strength,
-        "noise_offset_type": noise_offset_type,
         "optimizer_type": optimizer,
         "optimizer_args": str(optimizer_args).replace('"', "").split(),
         "output_dir": output_dir,
