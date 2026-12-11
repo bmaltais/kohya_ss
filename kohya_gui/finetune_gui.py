@@ -1366,9 +1366,8 @@ def train_model(
             if lumina_checkbox
             else float(anima_sigmoid_scale) if anima_checkbox else None
         ),
-        "attn_mode": (
-            anima_attn_mode if anima_checkbox and anima_attn_mode != "torch" else None
-        ),
+        # Always emitted for Anima: anima_train.py has no None -> "torch" fallback.
+        "attn_mode": anima_attn_mode if anima_checkbox else None,
         "split_attn": anima_split_attn if anima_checkbox else None,
         "vae_chunk_size": (
             int(anima_vae_chunk_size)
