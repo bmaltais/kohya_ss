@@ -10,12 +10,10 @@ Recommended for most Windows users.
 - [Start the GUI](#start-the-gui)
     - [Available CLI Options](#available-cli-options)
 - [Upgrade Instructions](#upgrade-instructions)
-- 
+
 ## Prerequisites
 
-- [Python 3.11.9](https://www.python.org/ftp/python/3.11.9/python-3.11.9-amd64.exe) – enable "Add to PATH"
-> [!NOTE]
-> The `uv` environment will use the Python version specified in the `.python-version` file at the root of the repository. You can edit this file to change the Python version used by `uv`.
+- **Python** – not needed. `uv` downloads Python 3.11 (the version in `.python-version`) by itself.
 - [Git for Windows](https://git-scm.com/download/win)
 - [CUDA Toolkit 12.8](https://developer.nvidia.com/cuda-12-8-0-download-archive?target_os=Windows&target_arch=x86_64)
 - **NVIDIA GPU** – Required for training; VRAM needs vary
@@ -24,14 +22,13 @@ Recommended for most Windows users.
 
 ## Installation Steps
 
-1. Install [Python 3.11.9](https://www.python.org/ftp/python/3.11.9/python-3.11.9-amd64.exe)  
-   ✅ Enable the "Add to PATH" option during setup
+1. Install [CUDA 12.8 Toolkit](https://developer.nvidia.com/cuda-12-8-0-download-archive?target_os=Windows&target_arch=x86_64)
 
-2. Install [CUDA 12.8 Toolkit](https://developer.nvidia.com/cuda-12-8-0-download-archive?target_os=Windows&target_arch=x86_64)
+2. Install [Git](https://git-scm.com/download/win)
 
-3. Install [Git](https://git-scm.com/download/win)
+3. Install [Visual Studio Redistributables](https://aka.ms/vs/17/release/vc_redist.x64.exe)
 
-4. Install [Visual Studio Redistributables](https://aka.ms/vs/17/release/vc_redist.x64.exe)
+`gui-uv.bat` offers to install `uv` for you the first time you run it.
 
 
 ## Clone the Repository
@@ -77,15 +74,10 @@ This script utilizes the `uv` managed environment and handles dependencies and u
   --share               Share the gradio UI
   --headless            Remote/SSH: hide local file pickers; skip overwrite dialog
   --language LANGUAGE   Set custom language
-  --use-ipex            Use native PyTorch XPU for Intel Arc GPUs (legacy flag name; Linux-oriented)
-  --use-rocm            Use ROCm environment
   --do_not_use_shell    Enforce not to use shell=True when running external commands
   --do_not_share        Do not share the gradio UI
-  --requirements REQUIREMENTS
-                        requirements file to use for validation
   --root_path ROOT_PATH
                         `root_path` for Gradio to enable reverse proxy support. e.g. /kohya_ss
-  --noverify            Disable requirements verification
 ```
 
 This script utilizes the `uv` managed environment and automatically handles dependencies and updates.

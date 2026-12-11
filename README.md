@@ -18,13 +18,12 @@ Key features of this GUI include:
 *   Support for a wide range of base models: Stable Diffusion 1.5/2.x, SDXL, SD3, Flux.1, Lumina Image 2.0, Anima, and HunyuanImage-2.1.
 *   LECO (concept erasure/editing) training.
 
-Support for Linux and macOS is also available. While Linux support is actively maintained through community contributions, macOS compatibility may vary.
+Windows and Linux (NVIDIA CUDA, AMD ROCm, Intel Arc) are supported. macOS on Apple Silicon is available too, but compatibility may vary. Everything installs and runs through [`uv`](https://astral.sh/uv).
 
 ## Table of Contents
 
 - [Installation Options](#installation-options)
   - [Local Installation Overview](#local-installation-overview)
-    - [`uv` vs `pip` – What's the Difference?](#uv-vs-pip--whats-the-difference)
   - [Cloud Installation Overview](#cloud-installation-overview)
     - [Colab](#-colab)
     - [Runpod, Novita, Docker](#runpod-novita-docker)
@@ -57,7 +56,7 @@ Support for Linux and macOS is also available. While Linux support is actively m
 
 You can run `kohya_ss` either **locally on your machine** or via **cloud-based solutions** like Colab or Runpod.
 
-- If you have a GPU-equipped PC and want full control: install it locally using `uv` or `pip`.
+- If you have a GPU-equipped PC and want full control: install it locally with `uv`.
 - If your system doesn’t meet requirements or you prefer a browser-based setup: use Colab or a paid GPU provider like Runpod or Novita.
 - If you are a developer or DevOps user, Docker is also supported.
 
@@ -65,20 +64,17 @@ You can run `kohya_ss` either **locally on your machine** or via **cloud-based s
 
 ### Local Installation Overview
 
-You can install `kohya_ss` locally using either the `uv` or `pip` method. Choose one depending on your platform and preferences:
+`kohya_ss` installs and runs with [`uv`](https://astral.sh/uv), which downloads the right Python (3.11) and PyTorch for you. Start the GUI with `gui-uv.bat` (Windows) or `./gui-uv.sh` (Linux and macOS). The first run creates `.venv` and installs everything from `uv.lock`; later runs update it automatically.
 
-| Platform     | Recommended Method | Instructions                                |
-|--------------|----------------|---------------------------------------------|
-| Linux        | `uv`           | [uv_linux.md](./docs/Installation/uv_linux.md) |
-| Linux or Mac | `pip`              | [pip_linux.md](./docs/Installation/pip_linux.md)               |
-| Windows      | `uv`           | [uv_windows.md](./docs/Installation/uv_windows.md)             |
-| Windows      | `pip`          | [pip_windows.md](./docs/Installation/pip_windows.md)           |
+| Platform                         | Launch command                | Instructions                                      |
+|----------------------------------|-------------------------------|---------------------------------------------------|
+| Windows (NVIDIA)                 | `gui-uv.bat`                  | [uv_windows.md](./docs/Installation/uv_windows.md) |
+| Linux x86_64 (NVIDIA)            | `./gui-uv.sh`                 | [uv_linux.md](./docs/Installation/uv_linux.md)     |
+| Linux x86_64 (AMD ROCm)          | `./gui-uv.sh --use-rocm`      | [uv_linux.md](./docs/Installation/uv_linux.md)     |
+| Linux x86_64 (Intel Arc)         | `./gui-uv.sh --use-ipex`      | [uv_linux.md](./docs/Installation/uv_linux.md)     |
+| macOS (Apple Silicon)            | `./gui-uv.sh`                 | [uv_macos.md](./docs/Installation/uv_macos.md)     |
 
-#### `uv` vs `pip` – What's the Difference?
-
-- `uv` is faster and isolates dependencies more cleanly, ideal if you want minimal setup hassle.
-- `pip` is more traditional, easier to debug if issues arise, and works better with some IDEs or Python tooling.
-- If unsure: try `uv`. If it doesn't work for you, fall back to `pip`.
+Linux ARM64 and Intel Macs are not supported.
 
 ### Cloud Installation Overview
 
@@ -190,8 +186,8 @@ lc_dataset_dir = "C:/ai_stuff/datasets/my_lora_project"
 
 If you prefer to name your configuration file differently or store it in another location, you can specify its path using the `--config` command-line argument when launching the GUI:
 
-*   On Windows: `gui.bat --config D:/my_configs/kohya_settings.toml`
-*   On Linux/macOS: `./gui.sh --config /home/user/my_configs/kohya_settings.toml`
+*   On Windows: `gui-uv.bat --config D:/my_configs/kohya_settings.toml`
+*   On Linux/macOS: `./gui-uv.sh --config /home/user/my_configs/kohya_settings.toml`
 
 By effectively using `config.toml`, you can significantly speed up your training setup process. Always refer to the `config example.toml` for the most up-to-date list of configurable paths.
 
@@ -225,10 +221,10 @@ Examples:
 
 ```bash
 # Linux / macOS
-./gui.sh --listen 0.0.0.0 --server_port 7860 --headless
+./gui-uv.sh --listen 0.0.0.0 --server_port 7860 --headless
 
 # Windows
-gui.bat --listen 0.0.0.0 --server_port 7860 --headless
+gui-uv.bat --listen 0.0.0.0 --server_port 7860 --headless
 ```
 
 If you start without `--headless` over SSH or without a display, the process logs a warning recommending `--headless`. There is no separate `--skip_overwrite` flag; use `--headless` for that behavior on train start.
@@ -276,7 +272,7 @@ If you encounter an X error related to the page file, you may need to increase t
 
 ### No module called tkinter
 
-If you encounter an error indicating that the module `tkinter` is not found, try reinstalling Python 3.10 on your system.
+If you encounter an error indicating that the module `tkinter` is not found, delete the `.venv` folder and run `gui-uv.sh` / `gui-uv.bat` again.
 
 ### LORA Training on TESLA V100 - GPU Utilization Issue
 
@@ -311,7 +307,7 @@ The following are guides extracted from issues discussions
 #### Running Multiple Instances (linux)
 
 - For tracking multiple processes, use separate kohya GUI instances on different ports (e.g., 7860, 7861).
-- Start instances using `nohup ./gui.sh --listen 0.0.0.0 --server_port <port> --headless > log.log 2>&1 &`.
+- Start instances using `nohup ./gui-uv.sh --listen 0.0.0.0 --server_port <port> --headless > log.log 2>&1 &`.
 
 #### Monitoring Processes
 
@@ -340,6 +336,12 @@ This project is licensed under the Apache License 2.0. See the [LICENSE.md](LICE
 Only the upcoming release is detailed here. For the full history of published releases, see [GitHub Releases](https://github.com/bmaltais/kohya_ss/releases).
 
 ### v26.0.0
+
+**Removed**
+- The pip-based install and launch path: `setup.sh`, `setup.bat`, `setup.ps1`, `setup-3.10.bat`, `setup-runpod.sh`, `gui.sh`, `gui.bat`, `gui.ps1`, the `setup/` menu scripts and every `requirements*.txt`. `uv` (`gui-uv.sh`, `gui-uv.bat`, `pyproject.toml`, `uv.lock`) is the only supported path. Update shortcuts and scripts that call `gui.sh`/`gui.bat` to `gui-uv.sh`/`gui-uv.bat`.
+- Python 3.10 support: Python 3.11 is required (`uv` fetches it automatically).
+- The `--noverify`, `--requirements`, `--use-ipex` and `--use-rocm` flags of `kohya_gui.py`. `gui-uv.sh` still accepts `--use-ipex` and `--use-rocm` to pick the Intel or AMD PyTorch build.
+- Intel macOS and Linux ARM64 installs (the uv lock covers Linux x86_64, Windows and macOS Apple Silicon).
 
 **Added**
 - Lumina Image 2.0 LoRA (#3553) and full fine-tune (#3521, #3554) training support.
