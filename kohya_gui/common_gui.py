@@ -1871,5 +1871,9 @@ def setup_environment():
         # Windows torch builds without libuv fail the distributed store setup
         # ("use_libuv was requested but PyTorch was built without libuv", #3295).
         env.setdefault("USE_LIBUV", "0")
+        # The trainers print Japanese messages; with stdout piped, Windows Python falls back
+        # to the ANSI code page and dies with UnicodeEncodeError (gui-uv.bat sets this only
+        # for the GUI itself, #3598).
+        env.setdefault("PYTHONUTF8", "1")
 
     return env
