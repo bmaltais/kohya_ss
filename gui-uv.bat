@@ -1,5 +1,7 @@
 @echo off
 set VIRTUAL_ENV=.venv
+:: Force UTF-8 so Python does not fall back to the Windows ANSI code page (#3598)
+set PYTHONUTF8=1
 echo VIRTUAL_ENV is set to %VIRTUAL_ENV%
 
 :: Check if uv is installed
