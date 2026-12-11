@@ -74,6 +74,11 @@ def drain_stream_to_buffer(
         *lines, pending = (pending + text).split("\n")
         for line in lines:
             buffer.append(line.rstrip("\r").rsplit("\r", 1)[-1])
+        # A long-lived tqdm bar sends many \r frames and no \n: keep only the
+        # last frame (and any trailing \r, so a \r\n split across reads works).
+        cut = pending.rstrip("\r").rfind("\r")
+        if cut >= 0:
+            pending = pending[cut + 1 :]
 
     try:
         while chunk := stream.read1(_READ_CHUNK_BYTES):

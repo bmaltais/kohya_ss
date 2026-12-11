@@ -9,6 +9,7 @@ import io
 import os
 import sys
 import tempfile
+import time
 import unittest
 from unittest.mock import MagicMock, patch
 
@@ -49,6 +50,32 @@ class TestDrainStreamToBuffer(unittest.TestCase):
         ce.drain_stream_to_buffer(stream, buf, dest=dest)
         self.assertEqual(dest.getvalue(), "\rsteps 0/3\rsteps 1/3\rsteps 2/3\ndone\r\n")
         self.assertEqual(list(buf), ["steps 2/3", "done"])
+
+    def test_many_progress_frames_without_newline_stay_fast(self):
+        # One long-lived bar: thousands of \r frames, no \n, in small chunks.
+        frames = b"".join(b"\rstep %d/50000" % i for i in range(50000))
+
+        class SmallChunks(io.BytesIO):
+            def read1(self, size=-1):
+                return super().read1(16)
+
+        stream = SmallChunks(frames + b"\n")
+        buf = collections.deque(maxlen=10)
+        start = time.monotonic()
+        ce.drain_stream_to_buffer(stream, buf, dest=io.StringIO(newline=""))
+        self.assertLess(time.monotonic() - start, 1.0)
+        self.assertEqual(list(buf), ["step 49999/50000"])
+
+    def test_crlf_split_across_chunks_keeps_the_frame(self):
+        class Chunks(io.BytesIO):
+            parts = [b"\rframe 1\rframe 2\r", b"\nnext\n"]
+
+            def read1(self, size=-1):
+                return self.parts.pop(0) if self.parts else b""
+
+        buf = collections.deque(maxlen=10)
+        ce.drain_stream_to_buffer(Chunks(), buf)
+        self.assertEqual(list(buf), ["frame 2", "next"])
 
     def test_unterminated_last_line_is_kept(self):
         stream = io.BytesIO(b"a\nPartial")
