@@ -16,6 +16,7 @@ from kohya_gui import (
     merge_lycoris_gui,
     svd_merge_lora_gui,
 )
+from kohya_gui.class_tool_runner import ToolRunner
 
 
 def ratio_sliders(build):
@@ -64,7 +65,7 @@ class MergeTestCase(unittest.TestCase):
 
 class TestSvdMergeRatios(MergeTestCase):
     def _run(self, ratio_a, ratio_b, ratio_c=0.0, ratio_d=0.0):
-        with patch.object(svd_merge_lora_gui.subprocess, "run") as mock_run:
+        with patch.object(ToolRunner, "run", return_value=0) as mock_run:
             svd_merge_lora_gui.svd_merge_lora(
                 self.files[0],
                 self.files[1],
@@ -111,7 +112,10 @@ class TestSvdMergeRatios(MergeTestCase):
 
 class TestZeroRatioWarning(MergeTestCase):
     def _warnings(self, call):
-        with patch.object(common_gui, "log") as mock_log, patch("subprocess.run"):
+        with (
+            patch.object(common_gui, "log") as mock_log,
+            patch.object(ToolRunner, "run", return_value=0),
+        ):
             call()
         return [c.args[0] for c in mock_log.warning.call_args_list]
 

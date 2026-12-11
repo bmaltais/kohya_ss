@@ -5,9 +5,10 @@ Resize LoRA tab.
 import os
 import tempfile
 import unittest
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 
 from kohya_gui import resize_lora_gui
+from kohya_gui.class_tool_runner import ToolRunner
 
 
 class TestResizeLoraSvdLowrankNiter(unittest.TestCase):
@@ -19,7 +20,7 @@ class TestResizeLoraSvdLowrankNiter(unittest.TestCase):
         self.addCleanup(os.unlink, self.model_file.name)
 
     def _run_and_capture_cmd(self, svd_lowrank_niter):
-        with patch.object(resize_lora_gui.subprocess, "run") as mock_run:
+        with patch.object(ToolRunner, "run", return_value=0) as mock_run:
             resize_lora_gui.resize_lora(
                 model=self.model_file.name,
                 new_rank=4,
@@ -63,10 +64,9 @@ class TestResizeLoraSaveToAndExitCode(unittest.TestCase):
 
     def _resize(self, save_to, returncode=0):
         with (
-            patch.object(resize_lora_gui.subprocess, "run") as mock_run,
+            patch.object(ToolRunner, "run", return_value=returncode) as mock_run,
             patch.object(resize_lora_gui, "log") as mock_log,
         ):
-            mock_run.return_value = MagicMock(returncode=returncode)
             resize_lora_gui.resize_lora(
                 model=self.model_file.name,
                 new_rank=4,
