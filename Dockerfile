@@ -77,8 +77,6 @@ RUN --mount=type=cache,id=uv-$TARGETARCH$TARGETVARIANT,sharing=locked,target=/ro
     torch==2.7.0+cu128 \ 
     # triton (149.3MiB)
     triton>=3.1.0 \
-    # tensorflow (615.0MiB)
-    tensorflow>=2.16.1 \
     # onnxruntime-gpu (215.7MiB)
     onnxruntime-gpu==1.19.2
 
