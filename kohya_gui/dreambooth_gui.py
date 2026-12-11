@@ -3,8 +3,6 @@ import json
 import math
 import os
 import time
-import sys
-import toml
 from datetime import datetime
 from .common_gui import (
     check_if_model_exist,
@@ -698,13 +696,13 @@ def train_model(
         log.error("Training is already running. Can't start another training session.")
         return TRAIN_BUTTON_VISIBLE
 
-    log.info(f"Start training Dreambooth...")
+    log.info("Start training Dreambooth...")
 
-    log.info(f"Validating lr scheduler arguments...")
+    log.info("Validating lr scheduler arguments...")
     if not validate_args_setting(lr_scheduler_args):
         return
 
-    log.info(f"Validating optimizer arguments...")
+    log.info("Validating optimizer arguments...")
     if not validate_args_setting(optimizer_args):
         return TRAIN_BUTTON_VISIBLE
 
@@ -768,7 +766,7 @@ def train_model(
         )
 
         if max_train_steps == 0:
-            max_train_steps_info = f"Max train steps: 0. sd-scripts will therefore default to 1600. Please specify a different value if required."
+            max_train_steps_info = "Max train steps: 0. sd-scripts will therefore default to 1600. Please specify a different value if required."
         else:
             max_train_steps_info = f"Max train steps: {max_train_steps}"
     else:
@@ -1188,7 +1186,7 @@ def train_model(
     if not write_toml_config(tmpfilename, config_toml_data, headless=headless):
         return TRAIN_BUTTON_VISIBLE
 
-    run_cmd.append(f"--config_file")
+    run_cmd.append("--config_file")
     run_cmd.append(rf"{tmpfilename}")
 
     # Initialize a dictionary with always-included keyword arguments

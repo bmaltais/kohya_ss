@@ -3,7 +3,6 @@ import json
 import math
 import os
 import time
-import toml
 
 from datetime import datetime
 from .common_gui import (
@@ -1453,16 +1452,16 @@ def train_model(
 
     log.info(f"Start training LoRA {LoRA_type} ...")
 
-    log.info(f"Validating lr scheduler arguments...")
+    log.info("Validating lr scheduler arguments...")
     if not validate_args_setting(lr_scheduler_args):
         return TRAIN_BUTTON_VISIBLE
 
-    log.info(f"Validating optimizer arguments...")
+    log.info("Validating optimizer arguments...")
     if not validate_args_setting(optimizer_args):
         return TRAIN_BUTTON_VISIBLE
 
     if flux1_checkbox:
-        log.info(f"Validating lora type is Flux1 if flux1 checkbox is checked...")
+        log.info("Validating lora type is Flux1 if flux1 checkbox is checked...")
         if (
             (LoRA_type != "Flux1")
             and (LoRA_type != "Flux1 OFT")
@@ -1657,7 +1656,7 @@ def train_model(
             lr_warmup_steps = 0
 
         if max_train_steps == 0:
-            max_train_steps_info = f"Max train steps: 0. sd-scripts will therefore default to 1600. Please specify a different value if required."
+            max_train_steps_info = "Max train steps: 0. sd-scripts will therefore default to 1600. Please specify a different value if required."
         else:
             max_train_steps_info = f"Max train steps: {max_train_steps}"
 
@@ -2569,7 +2568,7 @@ def lora_tab(
     global use_shell
     use_shell = use_shell_flag
 
-    with gr.Tab("Training"), gr.Column(variant="compact") as tab:
+    with gr.Tab("Training"), gr.Column(variant="compact"):
         gr.Markdown(
             "Train a custom model using kohya train network LoRA python code..."
         )
@@ -4084,7 +4083,7 @@ def lora_tab(
         )
 
     with gr.Tab("Tools"):
-        lora_tools = LoRATools(headless=headless)
+        LoRATools(headless=headless)
 
     with gr.Tab("Guides"):
         gr.Markdown("This section provide Various LoRA guides and information...")

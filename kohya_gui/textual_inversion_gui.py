@@ -1,7 +1,6 @@
 import gradio as gr
 import json
 import os
-import toml
 import time
 from datetime import datetime
 from .common_gui import (
@@ -550,13 +549,13 @@ def train_model(
         log.error("Training is already running. Can't start another training session.")
         return TRAIN_BUTTON_VISIBLE
 
-    log.info(f"Start training TI...")
+    log.info("Start training TI...")
 
-    log.info(f"Validating lr scheduler arguments...")
+    log.info("Validating lr scheduler arguments...")
     if not validate_args_setting(lr_scheduler_args):
         return
 
-    log.info(f"Validating optimizer arguments...")
+    log.info("Validating optimizer arguments...")
     if not validate_args_setting(optimizer_args):
         return
 
@@ -630,7 +629,7 @@ def train_model(
             lr_warmup_steps = 0
 
         if max_train_steps == 0:
-            max_train_steps_info = f"Max train steps: 0. sd-scripts will therefore default to 1600. Please specify a different value if required."
+            max_train_steps_info = "Max train steps: 0. sd-scripts will therefore default to 1600. Please specify a different value if required."
         else:
             max_train_steps_info = f"Max train steps: {max_train_steps}"
 
