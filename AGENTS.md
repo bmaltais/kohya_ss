@@ -55,7 +55,7 @@ Run these before calling work done. CI runs the same tests.
 - `uv run black --check <changed files>` checks formatting.
 - `uv lock --check` checks the lock file after a pin change.
 - `uvx typos` checks spelling, as `.github/workflows/typos.yaml` does.
-- No GPU test runs in CI. For a change that alters a training command, also launch the tab (`./gui-uv.sh` or `gui-uv.bat`) and press the print-command button.
+- No GPU test runs in CI. CI (ubuntu and windows) runs the suite and the CPU smoke case: `uv run pytest -q -m "smoke and cpu" tests/smoke` (a real `accelerate launch` of 4 SD1.5 LoRA steps on random weights, then load-back). For a change that alters a training command, also launch the tab (`./gui-uv.sh` or `gui-uv.bat`) and press the print-command button.
 
 ## Skills
 
