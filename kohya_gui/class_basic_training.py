@@ -262,12 +262,21 @@ class BasicTraining:
                 else "Learning rate"
             )
             # Initialize the learning rate number input
+            # sd-scripts: `learning_rate` is the base rate; the U-Net and the
+            # text encoder use it unless they have their own (unet_lr,
+            # text_encoder_lr). Fine-tuning and DreamBooth have a rate per part.
+            lr_info = (
+                "Learning rate of the U-Net (the text encoders have their own below)"
+                if self.finetuning or self.dreambooth
+                else "Base learning rate. The U-Net and the text encoder use it "
+                "unless they have their own rate"
+            )
             self.learning_rate = gr.Number(
                 label=lr_label,
                 value=self.config.get("basic.learning_rate", self.learning_rate_value),
                 minimum=-1,
                 maximum=1,
-                info="Set to 0 to not train the Unet",
+                info=lr_info,
             )
             # Initialize the learning rate TE number input
             self.learning_rate_te = gr.Number(

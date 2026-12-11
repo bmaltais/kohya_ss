@@ -15,7 +15,7 @@ import pytest
 
 from kohya_gui_v2.fields import FieldSpec, Widget
 from kohya_gui_v2.layout_map import LAYOUT, FieldLayout
-from kohya_gui_v2.tab_builder import _pack_rows, _sort_specs_for_rows
+from kohya_gui_v2.row_packing import pack_rows, sort_specs_for_rows
 from kohya_gui_v2.tabs.lora_fields import LORA_REGISTRY
 from kohya_gui_v2.tabs.lora_tab import lora_tab
 
@@ -88,11 +88,12 @@ def test_pack_rows_groups_non_adjacent_shared_row_keys():
         ]
         # Alphabetical-ish input order (as registry would give)
         specs_alpha = sorted(specs, key=lambda s: s.name)
-        packed = _pack_rows(_sort_specs_for_rows(specs_alpha))
+        packed = pack_rows(sort_specs_for_rows(specs_alpha))
         multi = [row for row in packed if len(row) > 1]
         assert multi, "expected at least one multi-field row after sort+pack"
         multi_names = {s.name for s in multi[0]}
-        assert multi_names == {
+        # a field with no row key may fill the rest of the row
+        assert multi_names >= {
             "adaptive_noise_scale",
             "noise_offset",
             "noise_offset_random_strength",

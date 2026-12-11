@@ -17,9 +17,14 @@ class Widget(Enum):
     NUMBER = "number"
     CHECKBOX = "checkbox"
     DROPDOWN = "dropdown"
+    RADIO = "radio"
     SLIDER = "slider"
     FILE = "file"
     FOLDER = "folder"
+
+
+# Widgets that pick one of `FieldSpec.choices`.
+CHOICE_WIDGETS = (Widget.DROPDOWN, Widget.RADIO)
 
 
 @dataclass(frozen=True)
@@ -91,6 +96,12 @@ class FieldSpec:
     # still at the previously picked architecture's value, so an edit survives
     # (see ready_defaults.py and tab_builder.input_set_updates).
     on_input_set: Optional[dict] = None
+    # Example text shown in an empty textbox (v1's "(Optional) eg: ...").
+    placeholder: Optional[str] = None
+    # A bounded number shown as a slider with a visible range (Widget.SLIDER).
+    minimum: Optional[float] = None
+    maximum: Optional[float] = None
+    step: Optional[float] = None
 
     def supports_arch(self, arch_key: Optional[str]) -> bool:
         return self.archs is None or arch_key is None or arch_key in self.archs
@@ -143,7 +154,7 @@ class FieldSpec:
         except (TypeError, ValueError):
             return self.default
 
-        if self.widget is Widget.DROPDOWN and self.choices is not None:
+        if self.widget in CHOICE_WIDGETS and self.choices is not None:
             if value in self.choices:
                 return value
             # Soft match so \"75\" lands on int 75, etc.

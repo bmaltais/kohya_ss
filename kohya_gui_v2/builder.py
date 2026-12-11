@@ -11,7 +11,7 @@ from typing import Optional
 
 import gradio as gr
 
-from .fields import FieldRegistry, Widget
+from .fields import CHOICE_WIDGETS, FieldRegistry, Widget
 
 try:
     from .layout_map import CURATED_ALLOW_CUSTOM
@@ -23,6 +23,7 @@ _WIDGET_FACTORIES = {
     Widget.NUMBER: gr.Number,
     Widget.CHECKBOX: gr.Checkbox,
     Widget.DROPDOWN: gr.Dropdown,
+    Widget.RADIO: gr.Radio,
     Widget.SLIDER: gr.Slider,
     Widget.FILE: gr.Textbox,  # path textbox + browse button is wired by callers, same as existing GUI
     Widget.FOLDER: gr.Textbox,
@@ -88,13 +89,21 @@ def build_components(
         }
         if spec.info:
             kwargs["info"] = spec.info
-        if spec.widget in (Widget.DROPDOWN,) and spec.choices is not None:
-            kwargs["choices"] = spec.choices_for(arch_key)
+        if spec.widget in CHOICE_WIDGETS and spec.choices is not None:
+            choices = spec.choices_for(arch_key)
+            if spec.widget is Widget.RADIO:
+                # A radio needs a label for every option; blank means "not set".
+                choices = [("default", c) if c == "" else c for c in choices]
+            kwargs["choices"] = choices
             if spec.name in CURATED_ALLOW_CUSTOM:
                 kwargs["allow_custom_value"] = True
         if spec.widget is Widget.SLIDER:
-            kwargs.setdefault("minimum", 0)
-            kwargs.setdefault("maximum", 1)
+            kwargs["minimum"] = 0 if spec.minimum is None else spec.minimum
+            kwargs["maximum"] = 1 if spec.maximum is None else spec.maximum
+            if spec.step:
+                kwargs["step"] = spec.step
+        if spec.placeholder and spec.widget is Widget.TEXTBOX:
+            kwargs["placeholder"] = spec.placeholder
         if elem_id_prefix:
             kwargs["elem_id"] = f"{elem_id_prefix}_{spec.name}"
         if elem_classes:

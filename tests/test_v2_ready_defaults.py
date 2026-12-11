@@ -30,7 +30,7 @@ from test_preset_commands import (
 from test_v2_v1_parity import TABS
 
 from kohya_gui_v2.config_io import build_run_config
-from kohya_gui_v2.fields import Widget
+from kohya_gui_v2.fields import CHOICE_WIDGETS, Widget
 from kohya_gui_v2.legacy_import import RENAME_MAPS
 from kohya_gui_v2.tab_builder import input_set_updates
 from kohya_gui_v2.tabs.anima_lllite_tab import ARCHITECTURE_SCRIPTS as LLLITE_SCRIPTS
@@ -194,7 +194,7 @@ def test_every_shared_field_matches_v1(tab):
 def test_dropdown_defaults_are_choices_and_ranks_are_not_zero(tab):
     registry = TABS[tab][0]
     for spec in registry:
-        if spec.widget is Widget.DROPDOWN and spec.choices:
+        if spec.widget in CHOICE_WIDGETS and spec.choices:
             assert spec.default in spec.choices, spec.name
     for name in ("network_dim", "network_alpha"):
         if name in registry.names():

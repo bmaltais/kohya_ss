@@ -55,20 +55,24 @@ def initialize_ui_interface(
     info_tooltip_js = read_file_content("./assets/js/info_tooltip.js")
     # Live parameter filter (typing, the clear button, Esc), browser-side only.
     filter_js = read_file_content("./assets/js/v2_filter.js")
-    # Native browser tooltip for the path-field Browse buttons (Gradio's
-    # Button has no info= slot). Delegated on mouseover -- like
-    # info_tooltip.js -- rather than a DOMContentLoaded pass, since these
-    # buttons exist inside Gradio's client-rendered tree, not the static
-    # head-injected HTML.
+    # Tooltip and aria-label for the path-field Browse buttons (Gradio's
+    # Button has no info= slot; the button's own text is its name). Delegated on
+    # mouseover and focus -- like info_tooltip.js -- rather than a
+    # DOMContentLoaded pass, since these buttons exist inside Gradio's
+    # client-rendered tree, not the static head-injected HTML.
     path_browse_tooltip_js = """
-document.addEventListener("mouseover", function (e) {
+function labelBrowseButton(e) {
     const btn = e.target.closest && e.target.closest(".v2-path-browse");
     if (btn && !btn.title) {
-        btn.title = btn.classList.contains("v2-path-browse-folder")
+        const text = btn.classList.contains("v2-path-browse-folder")
             ? "Browse for a folder"
             : "Browse for a file";
+        btn.title = text;
+        btn.setAttribute("aria-label", text);
     }
-}, true);
+}
+document.addEventListener("mouseover", labelBrowseButton, true);
+document.addEventListener("focusin", labelBrowseButton, true);
 """
     head = (
         f'<script type="text/javascript">'

@@ -344,6 +344,9 @@ def test_filter_shows_matches_and_every_way_of_clearing_restores_the_page(page):
 
 
 def field_value(page, training_type, name):
+    checked = page.locator(f"#v2_{training_type}_{name} input[type=radio]:checked")
+    if checked.count():
+        return checked.evaluate("e => e.value")
     box = page.locator(
         f"#v2_{training_type}_{name} input, #v2_{training_type}_{name} textarea"
     ).first
@@ -518,4 +521,164 @@ def test_required_task_fields_show_their_help_without_a_hover(page):
     help_line = page.locator("#v2_anima_lllite_conditioning_data_dir .info-text")
     help_line.wait_for(state="visible")
     assert "same file names" in help_line.inner_text()
+    assert not page.browser_errors
+
+
+# ── W7b: density, narrow viewport, radios, aligned buttons ─────────────────
+
+# v1's default LoRA page is 1,370 px tall in the same harness (measured at
+# 1400 px wide, kohya_gui.py --headless, LoRA tab); v2 may be 1.3 times that.
+V1_DEFAULT_LORA_HEIGHT = 1370
+MAX_DEFAULT_LORA_HEIGHT = int(V1_DEFAULT_LORA_HEIGHT * 1.3)
+
+
+def page_height(page):
+    return page.evaluate("document.documentElement.scrollHeight")
+
+
+def box_of(page, selector):
+    return page.locator(selector).first.bounding_box()
+
+
+def test_default_lora_page_is_about_as_tall_as_v1s(page):
+    """Nothing opened: Essentials packed by width, the other sections closed."""
+    page.wait_for_function(
+        "document.querySelectorAll('#v2_lora_section_essentials .v2-field').length > 8"
+    )
+    assert page_height(page) <= MAX_DEFAULT_LORA_HEIGHT, page_height(page)
+    # bounded numbers are sliders with a visible range, as in v1
+    assert page.locator("#v2_lora_network_dim input[type=range]").count() == 1
+    assert page.locator("#v2_lora_train_batch_size input[type=range]").count() == 1
+    # the filter placeholder text and the clear button do not push the toolbar
+    assert box_of(page, "#v2_lora_filter")["height"] < 120
+    assert not page.browser_errors
+
+
+def test_essentials_is_set_apart_from_the_other_sections(page):
+    def look(section):
+        return page.evaluate(
+            """(id) => { const s = getComputedStyle(document.getElementById(id));
+                return [s.backgroundColor, s.borderLeftWidth, s.borderLeftColor].join("|"); }""",
+            f"v2_lora_section_{section}",
+        )
+
+    assert look("essentials") != look("model")
+    assert not page.browser_errors
+
+
+def max_gap_between_rows(page, training_type):
+    """Largest vertical gap (px) between consecutive visible rows of fields
+    within a section: a hidden field's leftover band shows up here."""
+    return page.evaluate(
+        """(tt) => {
+            let gap = 0;
+            document.querySelectorAll(`[id^="v2_${tt}_section_"]`).forEach((section) => {
+                const rows = [...section.querySelectorAll(".v2-row-group")]
+                    .filter((g) => g.getClientRects().length)
+                    .map((g) => g.getBoundingClientRect())
+                    .sort((a, b) => a.top - b.top);
+                for (let i = 1; i < rows.length; i++)
+                    gap = Math.max(gap, rows[i].top - rows[i - 1].bottom);
+            });
+            return gap;
+        }""",
+        training_type,
+    )
+
+
+def test_sdxl_has_no_empty_bands(page):
+    choose_architecture(page, "lora", "sdxl")
+    expected = expected_visible("lora", LORA_REGISTRY, "sdxl")
+    open_sections(page, "lora")
+    seen = eventually(lambda: visible_fields(page, "lora"), expected)
+    assert seen == expected, sorted(seen ^ expected)
+    assert blank_row_groups(page, "lora") == 0
+    assert max_gap_between_rows(page, "lora") <= 40
+    assert not page.browser_errors
+
+
+def test_paths_stay_readable_at_800_px(page):
+    page.set_viewport_size({"width": 800, "height": 1000})
+    open_sections(page, "lora")
+    widths = page.evaluate(
+        """() => [...document.querySelectorAll(
+                ".v2-field input[type=text], .v2-field textarea")]
+            .filter((e) => e.getClientRects().length)
+            .map((e) => [e.closest(".v2-field").id, Math.round(e.getBoundingClientRect().width)])"""
+    )
+    assert len(widths) >= 20, widths
+    narrow = [w for w in widths if w[1] < 250]
+    assert not narrow, narrow
+    assert page.evaluate(
+        "document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1"
+    )
+    assert not page.browser_errors
+
+
+def test_filter_clear_button_sits_inside_the_filter_box(page):
+    box = box_of(page, "#v2_lora_filter")
+    button = box_of(page, "#v2_lora_filter_clear")
+    assert box and button
+    assert (
+        box["x"] <= button["x"]
+        and button["x"] + button["width"] <= box["x"] + box["width"] + 1
+    )
+    assert (
+        box["y"] <= button["y"]
+        and button["y"] + button["height"] <= box["y"] + box["height"] + 1
+    )
+    assert not page.browser_errors
+
+
+def test_short_choices_are_radios(page):
+    open_sections(page, "lora")
+    radios = page.locator("#v2_lora_save_precision input[type=radio]")
+    assert radios.count() == 4
+    assert (
+        page.locator("#v2_lora_save_precision input[type=radio]:checked").evaluate(
+            "e => e.value"
+        )
+        == "fp16"
+    )
+    assert (
+        page.locator(
+            "#v2_lora_save_precision select, #v2_lora_save_precision input[role=listbox]"
+        ).count()
+        == 0
+    )
+    # picking another one is a real change of value
+    page.locator("#v2_lora_save_precision label", has_text="bf16").click()
+    assert (
+        eventually(
+            lambda: page.locator(
+                "#v2_lora_save_precision input[type=radio]:checked"
+            ).evaluate("e => e.value"),
+            "bf16",
+        )
+        == "bf16"
+    )
+    assert not page.browser_errors
+
+
+def test_browse_buttons_are_input_height_icon_buttons_with_a_label(desktop_page):
+    page = desktop_page
+    page.wait_for_function("document.querySelectorAll('.v2-path-browse').length > 2")
+    rows = page.evaluate("""() => [...document.querySelectorAll(".v2-path-row")]
+            .filter((r) => r.getClientRects().length)
+            .map((r) => {
+                const input = r.querySelector("input, textarea").getBoundingClientRect();
+                const btn = r.querySelector(".v2-path-browse");
+                const b = btn.getBoundingClientRect();
+                return { id: r.querySelector(".v2-field").id, dh: Math.abs(b.height - input.height),
+                    dbottom: Math.abs(b.bottom - input.bottom), width: b.width,
+                    label: btn.getAttribute("aria-label") || btn.textContent.trim() };
+            })""")
+    assert rows
+    for row in rows:
+        assert row["dh"] <= 2 and row["dbottom"] <= 2, row
+        assert 24 <= row["width"] <= 60, row
+        assert row["label"].lower().startswith("browse"), row
+    page.locator(".v2-path-browse").first.hover()
+    assert page.locator(".v2-path-browse").first.get_attribute("title")
+    assert page.locator(".v2-path-browse").first.get_attribute("aria-label")
     assert not page.browser_errors

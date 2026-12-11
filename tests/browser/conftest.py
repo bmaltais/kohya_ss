@@ -72,10 +72,8 @@ def _wait_until_serving(url: str, proc: subprocess.Popen, log: Path) -> None:
     )
 
 
-@pytest.fixture(scope="module")
-def gui_url(tmp_path_factory):
-    """Launch ``kohya_gui_v2.py --headless`` on a free port; kill it by PID."""
-    work = tmp_path_factory.mktemp("gui_v2")
+def _launch_gui(work: Path, headless: bool):
+    """Run ``kohya_gui_v2.py`` on a free port (yield its URL); kill it by PID."""
     log = work / "gui.log"
     port = _free_port()
     env = dict(os.environ, GRADIO_ANALYTICS_ENABLED="False")
@@ -85,18 +83,20 @@ def gui_url(tmp_path_factory):
     # display name" instead, which the log check below fails on.
     for display_var in ("DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY"):
         env.pop(display_var, None)
+    command = [
+        sys.executable,
+        str(REPO_ROOT / "kohya_gui_v2.py"),
+        "--server_port",
+        str(port),
+        # A path that does not exist: never read the user's config.toml.
+        "--config",
+        str(work / "no-config.toml"),
+    ]
+    if headless:
+        command.append("--headless")
     with open(log, "wb") as log_file:
         proc = subprocess.Popen(
-            [
-                sys.executable,
-                str(REPO_ROOT / "kohya_gui_v2.py"),
-                "--headless",
-                "--server_port",
-                str(port),
-                # A path that does not exist: never read the user's config.toml.
-                "--config",
-                str(work / "no-config.toml"),
-            ],
+            command,
             cwd=REPO_ROOT,
             env=env,
             stdout=log_file,
@@ -122,6 +122,19 @@ def gui_url(tmp_path_factory):
 
 
 @pytest.fixture(scope="module")
+def gui_url(tmp_path_factory):
+    """The GUI as ``--headless`` runs it (no Browse buttons)."""
+    yield from _launch_gui(tmp_path_factory.mktemp("gui_v2"), headless=True)
+
+
+@pytest.fixture(scope="module")
+def desktop_gui_url(tmp_path_factory):
+    """The GUI as a person at the machine runs it: Browse buttons shown. Started
+    only by the tests that ask for it."""
+    yield from _launch_gui(tmp_path_factory.mktemp("gui_v2_desktop"), headless=False)
+
+
+@pytest.fixture(scope="module")
 def browser():
     from playwright.sync_api import Error, sync_playwright
 
@@ -136,10 +149,9 @@ def browser():
             chromium.close()
 
 
-@pytest.fixture
-def page(browser, gui_url):
-    """A fresh page on the GUI. A console error or uncaught page error fails
-    the test at teardown, so no test has to remember to check for them."""
+def _fresh_page(browser, url):
+    """A fresh page on the GUI at `url`. A console error or uncaught page error
+    fails the test at teardown, so no test has to remember to check for them."""
     context = browser.new_context(viewport={"width": 1400, "height": 1000})
     page = context.new_page()
     problems: list = []
@@ -149,8 +161,18 @@ def page(browser, gui_url):
     )
     page.on("pageerror", lambda e: problems.append(f"page error: {e}"))
     page.browser_errors = problems
-    page.goto(gui_url, wait_until="domcontentloaded")
+    page.goto(url, wait_until="domcontentloaded")
     page.wait_for_selector("#v2_lora_filter")
     yield page
     context.close()
     assert not problems, "browser errors:\n" + "\n".join(problems)
+
+
+@pytest.fixture
+def page(browser, gui_url):
+    yield from _fresh_page(browser, gui_url)
+
+
+@pytest.fixture
+def desktop_page(browser, desktop_gui_url):
+    yield from _fresh_page(browser, desktop_gui_url)
