@@ -120,7 +120,9 @@ class TestExecuteCommandTee(unittest.TestCase):
             executor.execute_command([sys.executable, "-c", code])
             executor.process.wait(timeout=30)
             executor._join_tee(timeout=10)
-        self.assertEqual(out.getvalue(), "\rsteps 0/3\rsteps 1/3\rsteps 2/3\n")
+        # A Windows child writes its final newline as \r\n; the \r frames stay as sent.
+        echoed = out.getvalue().replace("\r\n", "\n")
+        self.assertEqual(echoed, "\rsteps 0/3\rsteps 1/3\rsteps 2/3\n")
         self.assertEqual(list(executor._output_lines), ["steps 2/3"])
 
 
