@@ -35,15 +35,18 @@ class TestInfoTooltipGradio6(unittest.TestCase):
         assets = (
             Path(gradio.__file__).resolve().parent / "templates" / "frontend" / "assets"
         )
-        info_js = sorted(assets.glob("Info-*.js"))
-        self.assertTrue(info_js, f"no Info-*.js under {assets}")
-        body = info_js[0].read_text(encoding="utf-8", errors="replace")
-        self.assertRegex(
-            body,
-            r'class="info-text',
-            'Gradio Info component must render class="info-text" '
+        # Older Gradio builds shipped Info-*.js; newer ones bundle it into src-*.js.
+        bundles = [
+            js
+            for js in sorted(assets.glob("*.js"))
+            if 'class="info-text' in js.read_text(encoding="utf-8", errors="replace")
+        ]
+        self.assertTrue(
+            bundles,
+            f'no frontend bundle under {assets} renders class="info-text" '
             "(required by assets/js/info_tooltip.js)",
         )
+        body = bundles[0].read_text(encoding="utf-8", errors="replace")
         # Sanity: no longer the old prose-wrapper pattern as the only selector.
         self.assertIsNotNone(re.search(r"info-text", body))
 
