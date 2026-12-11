@@ -41,20 +41,23 @@ class TestEnsureLocalBypassesProxy(unittest.TestCase):
             for key in ("NO_PROXY", "no_proxy"):
                 self.assertEqual(_entries(env, key), LOCAL, proxy_var)
 
-    def test_existing_entries_are_kept_and_not_duplicated(self):
+    def test_existing_entries_of_both_names_are_merged_into_both(self):
         env = {
             "HTTPS_PROXY": "http://proxy:3128",
             "NO_PROXY": "corp.example,localhost",
             "no_proxy": "10.0.0.0/8",
         }
         ensure_local_bypasses_proxy(environ=env)
-        self.assertEqual(
-            _entries(env, "NO_PROXY"), ["corp.example", "localhost", "127.0.0.1", "::1"]
-        )
-        self.assertEqual(
-            _entries(env, "no_proxy"),
-            ["10.0.0.0/8", "localhost", "127.0.0.1", "::1"],
-        )
+        expected = ["corp.example", "localhost", "10.0.0.0/8", "127.0.0.1", "::1"]
+        self.assertEqual(_entries(env, "NO_PROXY"), expected)
+        self.assertEqual(_entries(env, "no_proxy"), expected)
+
+    def test_only_upper_case_no_proxy_is_kept_in_lower_case(self):
+        # The lowercase name wins in urllib/httpx, so it must not drop these.
+        env = {"HTTP_PROXY": "http://proxy:3128", "NO_PROXY": "internal.corp"}
+        ensure_local_bypasses_proxy(environ=env)
+        self.assertEqual(_entries(env, "no_proxy"), ["internal.corp"] + LOCAL)
+        self.assertEqual(env["NO_PROXY"], env["no_proxy"])
 
     def test_specific_listen_host_is_added(self):
         env = {"HTTP_PROXY": "http://proxy:3128"}

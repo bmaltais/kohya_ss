@@ -197,9 +197,14 @@ def ensure_local_bypasses_proxy(
     hosts = list(_LOCAL_HOSTS)
     if listen and listen not in ("0.0.0.0", "::", *_LOCAL_HOSTS):
         hosts.append(listen)
+    # urllib/httpx prefer the lowercase name when both exist, so both must carry
+    # the union of the user's entries or one of them would hide the other's.
+    merged = []
     for key in ("NO_PROXY", "no_proxy"):
-        have = [h.strip() for h in env.get(key, "").split(",") if h.strip()]
-        env[key] = ",".join(have + [h for h in hosts if h not in have])
+        merged += [h.strip() for h in env.get(key, "").split(",") if h.strip()]
+    merged += hosts
+    value = ",".join(dict.fromkeys(merged))
+    env["NO_PROXY"] = env["no_proxy"] = value
 
 
 HEADLESS_RECOMMENDATION_MESSAGE = (
