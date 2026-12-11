@@ -73,15 +73,6 @@ class Problem:
 # (kind, key) -> reason. Real mismatches found on the pinned sd-scripts, shown
 # as strict xfails: each is a bug to triage, not something to hide.
 KNOWN_MISMATCHES: dict[tuple[str, str], str] = {
-    ("cli", "train_leco"): (
-        "train_leco.py declares --prompts_file required=True, argparse checks it "
-        "before read_config_from_file, and the GUI only writes it to the TOML: "
-        "the LeCo tab cannot start a run"
-    ),
-    (
-        "cli",
-        "sdxl_train_leco",
-    ): "same as train_leco: --prompts_file is only in the TOML",
     ("toml-key", "epoch"): (
         "GUI-only value (it computes max_train_steps from it) is also written to "
         "the TOML; sd-scripts has max_train_epochs and silently ignores epoch"

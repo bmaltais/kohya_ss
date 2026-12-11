@@ -542,6 +542,11 @@ def train_model(
     run_cmd.append("--config_file")
     run_cmd.append(rf"{tmpfilename}")
 
+    # argparse checks the required --prompts_file before it reads the TOML, so it
+    # also has to be on the command line.
+    run_cmd.append("--prompts_file")
+    run_cmd.append(rf"{prompts_file}")
+
     run_cmd = run_cmd_advanced_training(run_cmd=run_cmd)
 
     if print_only:

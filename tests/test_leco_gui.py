@@ -136,6 +136,8 @@ class TestLecoGuiCommandGeneration(unittest.TestCase):
     def test_prompts_file_is_required_argument(self):
         run_cmd, config = _run_and_load_toml({})
         self.assertEqual(config.get("prompts_file"), "test/config/leco_prompts.toml")
+        i = run_cmd.index("--prompts_file")
+        self.assertEqual(run_cmd[i + 1], "test/config/leco_prompts.toml")
 
     def test_missing_prompts_file_aborts_training(self):
         mock_executor(leco_gui)
