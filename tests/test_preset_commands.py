@@ -73,10 +73,6 @@ class Problem:
 # (kind, key) -> reason. Real mismatches found on the pinned sd-scripts, shown
 # as strict xfails: each is a bug to triage, not something to hide.
 KNOWN_MISMATCHES: dict[tuple[str, str], str] = {
-    ("toml-key", "learning_rate_te"): (
-        "flux/sd3/anima/lumina trainers have no learning_rate_te: the GUI's text "
-        "encoder LR is silently ignored there"
-    ),
     ("toml-key", "prior_loss_weight"): (
         "sdxl_train/sd3_train/flux_train have no prior_loss_weight (only train_db "
         "does): the GUI value is silently ignored"

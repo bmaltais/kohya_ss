@@ -1179,15 +1179,29 @@ def train_model(
         "ip_noise_gamma_random_strength": ip_noise_gamma_random_strength,
         "keep_tokens": int(keep_tokens),
         "learning_rate": learning_rate,  # both for sd1.5 and sdxl
+        # only fine_tune.py has learning_rate_te; sdxl_train has te1/te2, sd3_train has
+        # te1/te2/te3 (CLIP-L, CLIP-G, T5; T5 stays frozen), the others none
         "learning_rate_te": (
-            learning_rate_te if not sdxl_checkbox else None
-        ),  # only for sd1.5
+            learning_rate_te
+            if not (
+                sdxl_checkbox
+                or sd3_checkbox
+                or flux1_checkbox
+                or anima_checkbox
+                or lumina_checkbox
+            )
+            else None
+        ),
         "learning_rate_te1": (
-            learning_rate_te1 if sdxl_checkbox else None
-        ),  # only for sdxl
+            learning_rate_te1
+            if sdxl_checkbox
+            else learning_rate_te if sd3_checkbox else None
+        ),
         "learning_rate_te2": (
-            learning_rate_te2 if sdxl_checkbox else None
-        ),  # only for sdxl
+            learning_rate_te2
+            if sdxl_checkbox
+            else learning_rate_te if sd3_checkbox else None
+        ),
         "logging_dir": logging_dir,
         "log_config": log_config,
         "log_tracker_name": log_tracker_name,

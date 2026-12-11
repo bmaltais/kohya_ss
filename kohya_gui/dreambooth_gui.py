@@ -985,7 +985,10 @@ def train_model(
         "ip_noise_gamma_random_strength": ip_noise_gamma_random_strength,
         "keep_tokens": int(keep_tokens),
         "learning_rate": learning_rate,  # both for sd1.5 and sdxl
-        "learning_rate_te": learning_rate_te if not sdxl else None,  # only for sd1.5
+        # only train_db.py has learning_rate_te; sdxl has te1/te2, flux_train has none
+        "learning_rate_te": (
+            learning_rate_te if not (sdxl or sd3_checkbox or flux1_checkbox) else None
+        ),
         "learning_rate_te1": learning_rate_te1 if sdxl else None,  # only for sdxl
         "learning_rate_te2": learning_rate_te2 if sdxl else None,  # only for sdxl
         "logging_dir": logging_dir,
