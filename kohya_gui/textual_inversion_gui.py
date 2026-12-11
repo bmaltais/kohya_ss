@@ -1,6 +1,5 @@
 import gradio as gr
 import json
-import math
 import os
 import toml
 import time
@@ -18,7 +17,9 @@ from .common_gui import (
     output_message,
     print_command_and_toml,
     require_writable_directory,
+    describe_max_train,
     resolve_lr_warmup_steps,
+    resolve_max_train_epochs,
     run_cmd_advanced_training,
     SaveConfigFile,
     scriptdir,
@@ -638,79 +639,10 @@ def train_model(
             log.error("Train data dir is empty")
             return TRAIN_BUTTON_VISIBLE
 
-        # Get a list of all subfolders in train_data_dir
-        subfolders = [
-            f
-            for f in os.listdir(train_data_dir)
-            if os.path.isdir(os.path.join(train_data_dir, f))
-        ]
-
-        total_steps = 0
-
-        # Loop through each subfolder and extract the number of repeats
-        for folder in subfolders:
-            try:
-                # Extract the number of repeats from the folder name
-                repeats = int(folder.split("_")[0])
-                log.info(f"Folder {folder}: {repeats} repeats found")
-
-                # Count the number of images in the folder
-                num_images = len(
-                    [
-                        f
-                        for f, lower_f in (
-                            (file, file.lower())
-                            for file in os.listdir(os.path.join(train_data_dir, folder))
-                        )
-                        if lower_f.endswith((".jpg", ".jpeg", ".png", ".webp"))
-                    ]
-                )
-
-                log.info(f"Folder {folder}: {num_images} images found")
-
-                # Calculate the total number of steps for this folder
-                steps = repeats * num_images
-
-                # log.info the result
-                log.info(f"Folder {folder}: {num_images} * {repeats} = {steps} steps")
-
-                total_steps += steps
-
-            except ValueError:
-                # Handle the case where the folder name does not contain an underscore
-                log.info(
-                    f"Error: '{folder}' does not contain an underscore, skipping..."
-                )
-
-        if reg_data_dir == "":
-            reg_factor = 1
-        else:
-            log.warning(
-                "Regularization images are used... Will double the number of steps required..."
-            )
-            reg_factor = 2
-
-        log.info(f"Regularization factor: {reg_factor}")
-
-        if max_train_steps == 0:
-            # calculate max_train_steps
-            max_train_steps = int(
-                math.ceil(
-                    float(total_steps)
-                    / int(train_batch_size)
-                    / int(gradient_accumulation_steps)
-                    * int(epoch)
-                    * int(reg_factor)
-                )
-            )
-            max_train_steps_info = f"max_train_steps ({total_steps} / {train_batch_size} / {gradient_accumulation_steps} * {epoch} * {reg_factor}) = {max_train_steps}"
-        else:
-            if max_train_steps == 0:
-                max_train_steps_info = f"Max train steps: 0. sd-scripts will therefore default to 1600. Please specify a different value if required."
-            else:
-                max_train_steps_info = f"Max train steps: {max_train_steps}"
-
-        log.info(f"Total steps: {total_steps}")
+        max_train_epochs = resolve_max_train_epochs(
+            max_train_steps, max_train_epochs, epoch
+        )
+        max_train_steps_info = describe_max_train(max_train_steps, max_train_epochs)
 
     # Calculate lr_warmup_steps (coerce str/None from Gradio/config — GH #3455)
     lr_warmup_steps = resolve_lr_warmup_steps(lr_warmup, lr_warmup_steps)

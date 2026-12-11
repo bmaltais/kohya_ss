@@ -16,7 +16,9 @@ from .common_gui import (
     join_config_path,
     print_command_and_toml,
     require_writable_directory,
+    describe_max_train,
     resolve_lr_warmup_steps,
+    resolve_max_train_epochs,
     run_cmd_advanced_training,
     SaveConfigFile,
     scriptdir,
@@ -828,8 +830,10 @@ def train_model(
 
         log.info(f"Regularization factor: {reg_factor}")
 
-        if max_train_steps == 0:
-            # calculate max_train_steps
+        if max_train_steps == 0 and stop_text_encoder_training > 0:
+            # train_db.py counts stop_text_encoder_training in absolute steps, so
+            # the percent needs a step count. This estimate ignores bucketing: it
+            # is the only case where the GUI still computes max_train_steps.
             max_train_steps = int(
                 math.ceil(
                     float(total_steps)
@@ -839,14 +843,20 @@ def train_model(
                     * int(reg_factor)
                 )
             )
-            max_train_steps_info = f"max_train_steps ({total_steps} / {train_batch_size} / {gradient_accumulation_steps} * {epoch} * {reg_factor}) = {max_train_steps}"
+            max_train_steps_info = f"max_train_steps ({total_steps} / {train_batch_size} / {gradient_accumulation_steps} * {epoch} * {reg_factor}) = {max_train_steps} (estimate for Stop TE, ignores bucketing)"
         else:
-            if max_train_steps == 0:
-                max_train_steps_info = f"Max train steps: 0. sd-scripts will therefore default to 1600. Please specify a different value if required."
-            else:
-                max_train_steps_info = f"Max train steps: {max_train_steps}"
+            max_train_epochs = resolve_max_train_epochs(
+                max_train_steps, max_train_epochs, epoch
+            )
+            max_train_steps_info = describe_max_train(max_train_steps, max_train_epochs)
 
         log.info(f"Total steps: {total_steps}")
+
+    # Stop TE is a percent of the total steps in the GUI, an absolute step in train_db.py
+    if stop_text_encoder_training > 0 and max_train_steps > 0:
+        stop_text_encoder_training = math.ceil(
+            float(max_train_steps) / 100 * int(stop_text_encoder_training)
+        )
 
     # Calculate lr_warmup_steps (coerce str/None from Gradio/config — GH #3455)
     lr_warmup_steps = resolve_lr_warmup_steps(lr_warmup, lr_warmup_steps)

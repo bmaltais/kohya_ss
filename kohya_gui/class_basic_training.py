@@ -100,7 +100,7 @@ class BasicTraining:
             # Initialize the maximum train epochs input
             self.max_train_epochs = gr.Number(
                 label="Max train epoch",
-                info="training epochs (overrides max_train_steps). 0 = no override",
+                info="training epochs (overrides max_train_steps). 0 = no override; with steps also 0, Epoch is used",
                 step=1,
                 # precision=0,
                 minimum=0,
@@ -109,7 +109,7 @@ class BasicTraining:
             # Initialize the maximum train steps input
             self.max_train_steps = gr.Number(
                 label="Max train steps",
-                info="Overrides # training steps. 0 = no override",
+                info="Overrides # training steps. 0 = no override; with epochs also 0, Epoch is used",
                 step=1,
                 # precision=0,
                 value=self.config.get("basic.max_train_steps", 1600),

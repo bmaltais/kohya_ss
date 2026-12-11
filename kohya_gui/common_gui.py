@@ -14,7 +14,6 @@ import gradio as gr
 import sys
 import shlex
 import json
-import math
 import shutil
 import toml
 
@@ -102,22 +101,31 @@ def get_executable_path(executable_name: str = None) -> str:
     return ""
 
 
-def calculate_max_train_steps(
-    total_steps: int,
-    train_batch_size: int,
-    gradient_accumulation_steps: int,
-    epoch: int,
-    reg_factor: int,
-):
-    return int(
-        math.ceil(
-            float(total_steps)
-            / int(train_batch_size)
-            / int(gradient_accumulation_steps)
-            * int(epoch)
-            * int(reg_factor)
+def resolve_max_train_epochs(max_train_steps, max_train_epochs, epoch) -> int:
+    """Return the ``max_train_epochs`` value to send to sd-scripts.
+
+    A user-set Max train steps or Max train epoch wins and passes through. With
+    both at 0 the Epoch field is sent as ``max_train_epochs`` so sd-scripts counts
+    the steps per epoch itself: it knows the buckets, so a step count computed
+    here from image counts stops short of the requested epochs (#2965).
+    """
+    steps = int(max_train_steps or 0)
+    epochs = int(max_train_epochs or 0)
+    if steps == 0 and epochs == 0:
+        return int(epoch or 0)
+    return epochs
+
+
+def describe_max_train(max_train_steps, max_train_epochs) -> str:
+    """One log line saying which limit sd-scripts will train to."""
+    if int(max_train_steps or 0) > 0:
+        return f"Max train steps: {max_train_steps}"
+    if int(max_train_epochs or 0) > 0:
+        return (
+            f"Max train epochs: {max_train_epochs} (sd-scripts counts the steps "
+            "per epoch, buckets included)"
         )
-    )
+    return "Max train steps: 0. sd-scripts will therefore default to 1600. Please specify a different value if required."
 
 
 def should_recommend_headless(
