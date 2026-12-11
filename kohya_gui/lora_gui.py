@@ -2729,7 +2729,6 @@ def lora_tab(
                             "Kohya LoKr",
                             "LoRA-FA",
                             "Lumina",
-                            "LyCORIS/iA3",
                             "LyCORIS/BOFT",
                             "LyCORIS/Diag-OFT",
                             "LyCORIS/DyLoRA",
