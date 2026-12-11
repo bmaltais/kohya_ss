@@ -3,7 +3,7 @@ try:
 except ImportError:
     pass
 from easygui import msgbox, ynbox
-from typing import Mapping, MutableMapping, Optional
+from typing import Callable, Mapping, MutableMapping, Optional, Tuple
 from .custom_logging import setup_logging
 from .redaction import is_secret_key, redact_command, redact_toml_text
 from .sd_modeltype import SDModelType
@@ -179,30 +179,86 @@ _PROXY_VARS = (
 _LOCAL_HOSTS = ("localhost", "127.0.0.1", "::1")
 
 
+_REGISTRY_PROXY_VARS = {
+    "http": "HTTP_PROXY",
+    "https": "HTTPS_PROXY",
+    "all": "ALL_PROXY",
+}
+
+
+def _read_windows_proxy_registry() -> Tuple[Mapping[str, str], str]:
+    """Return the Windows system proxies and the ProxyOverride string (empty elsewhere)."""
+    if sys.platform != "win32":
+        return {}, ""
+    import urllib.request
+    import winreg
+
+    proxies = urllib.request.getproxies_registry()
+    try:
+        with winreg.OpenKey(
+            winreg.HKEY_CURRENT_USER,
+            r"Software\Microsoft\Windows\CurrentVersion\Internet Settings",
+        ) as key:
+            override = str(winreg.QueryValueEx(key, "ProxyOverride")[0])
+    except OSError:
+        override = ""
+    return proxies, override
+
+
+def _registry_override_to_no_proxy(override: str) -> list:
+    """Translate a ProxyOverride list (';'-separated) into NO_PROXY entries.
+
+    "<local>" (hosts without a dot) is already covered by the local hosts, and a
+    wildcard such as "*.corp" becomes the suffix ".corp". Patterns NO_PROXY cannot
+    express (a "*" anywhere but the start) are dropped.
+    """
+    entries = []
+    for item in override.split(";"):
+        item = item.strip().lstrip("*")
+        if item and "*" not in item and item != "<local>":
+            entries.append(item)
+    return entries
+
+
 def ensure_local_bypasses_proxy(
     listen: Optional[str] = None,
     *,
     environ: Optional[MutableMapping[str, str]] = None,
+    registry: Optional[Callable[[], Tuple[Mapping[str, str], str]]] = None,
 ) -> None:
     """
-    Keep Gradio's local startup check off the HTTP proxy (#2399).
+    Keep Gradio's local startup check off the HTTP proxy (#2399, #3655).
 
     Gradio probes its own URL with httpx, which honours HTTP(S)_PROXY; without a
     localhost exclusion the probe fails and launch() demands a share link. This
     appends the local hosts, plus a specific --listen host, to NO_PROXY/no_proxy.
 
-    It acts only when a proxy variable is already set: a lone NO_PROXY makes
-    urllib ignore the Windows registry proxy for the whole process.
+    A lone NO_PROXY makes urllib ignore the Windows registry proxy for the whole
+    process, and httpx ignores the registry's ProxyOverride. So with no proxy
+    variable set, the registry proxies and ProxyOverride entries are exported to
+    the environment first: downloads keep the same proxy and the same exclusions.
+    With no proxy at all, nothing changes.
 
     Parameters:
         listen: The --listen host (a wildcard or local address adds nothing new).
         environ: Environment to edit (defaults to os.environ; injectable for tests).
+        registry: Returns (proxies, ProxyOverride) of the Windows system settings
+            (defaults to the real registry on Windows; injectable for tests).
     """
     env = os.environ if environ is None else environ
-    if not any(env.get(key) for key in _PROXY_VARS):
-        return
-
     hosts = list(_LOCAL_HOSTS)
+    if not any(env.get(key) for key in _PROXY_VARS):
+        proxies, override = (registry or _read_windows_proxy_registry)()
+        exported = {
+            var: proxies[name]
+            for name, var in _REGISTRY_PROXY_VARS.items()
+            if proxies.get(name)
+        }
+        if not exported:
+            return
+        env.update(exported)
+        hosts += _registry_override_to_no_proxy(override)
+
     if listen and listen not in ("0.0.0.0", "::", *_LOCAL_HOSTS):
         hosts.append(listen)
     # urllib/httpx prefer the lowercase name when both exist, so both must carry
