@@ -122,6 +122,30 @@ def summarize_training_end(
     return "error", msg
 
 
+def kill_process_tree(pid: int) -> bool:
+    """Kill the process ``pid`` and all its children. True if it was killed.
+
+    Shared by the training tabs (``CommandExecutor``) and the tool tabs
+    (``ToolRunner``).
+    """
+    try:
+        parent = psutil.Process(pid)
+        for child in parent.children(recursive=True):
+            child.kill()
+        parent.kill()
+        log.info("The running process has been terminated.")
+        return True
+    except psutil.NoSuchProcess:
+        # Explicitly handle the case where the process does not exist
+        log.info(
+            "The process does not exist. It might have terminated before the kill command was issued."
+        )
+    except Exception as e:
+        # General exception handling for any other errors
+        log.info(f"Error when terminating process: {e}")
+    return False
+
+
 class CommandExecutor:
     """
     A class to execute and manage commands.
@@ -196,22 +220,8 @@ class CommandExecutor:
         Kill the currently running command and its child processes.
         """
         if self.is_running():
-            try:
-                # Get the parent process and kill all its children
-                parent = psutil.Process(self.process.pid)
-                for child in parent.children(recursive=True):
-                    child.kill()
-                parent.kill()
+            if kill_process_tree(self.process.pid):
                 self._stopped_by_user = True
-                log.info("The running process has been terminated.")
-            except psutil.NoSuchProcess:
-                # Explicitly handle the case where the process does not exist
-                log.info(
-                    "The process does not exist. It might have terminated before the kill command was issued."
-                )
-            except Exception as e:
-                # General exception handling for any other errors
-                log.info(f"Error when terminating process: {e}")
         else:
             self.process = None
             log.info("There is no running process to kill.")

@@ -1,5 +1,4 @@
 import gradio as gr
-import subprocess
 import os
 import sys
 from .common_gui import (
@@ -12,6 +11,7 @@ from .common_gui import (
     warn_zero_ratio_loras,
 )
 
+from .class_tool_runner import ToolRunner
 from .custom_logging import setup_logging
 
 # Set up logging
@@ -22,6 +22,8 @@ refresh_symbol = "\U0001f504"  # 🔄
 save_style_symbol = "\U0001f4be"  # 💾
 document_symbol = "\U0001f4c4"  # 📄
 PYTHON = sys.executable
+
+runner = ToolRunner()
 
 
 def svd_merge_lora(
@@ -116,7 +118,8 @@ def svd_merge_lora(
     env = setup_environment()
 
     # Run the command
-    subprocess.run(run_cmd, env=env)
+    returncode = runner.run(run_cmd, env=env)
+    runner.report(log, returncode, "merging")
 
 
 ###
@@ -400,7 +403,9 @@ def gradio_svd_merge_lora_tab(headless=False):
                 interactive=True,
             )
 
-        convert_button = gr.Button("Merge model")
+        with gr.Row():
+            convert_button = gr.Button("Merge model")
+            runner.stop_button()
 
         convert_button.click(
             svd_merge_lora,

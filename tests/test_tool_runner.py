@@ -218,11 +218,16 @@ class TestStopWhileHandlerBlocks(unittest.TestCase):
         model = os.path.join(scripts, "in.safetensors")
         open(model, "w").close()
 
-        with (
+        # The handler runs later on the server's thread: keep the patches
+        # until the test ends.
+        for patcher in (
             patch.object(resize_lora_gui, "scriptdir", scripts),
             patch.object(resize_lora_gui, "PYTHON", sys.executable),
-            gr.Blocks() as blocks,
+            patch.dict(os.environ, {"GRADIO_ANALYTICS_ENABLED": "False"}),
         ):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        with gr.Blocks() as blocks:
             resize_lora_gui.gradio_resize_lora_tab(headless=True)
         run_fn = next(
             i for i, f in blocks.fns.items() if f.fn is resize_lora_gui.resize_lora
@@ -231,9 +236,7 @@ class TestStopWhileHandlerBlocks(unittest.TestCase):
             i for i, f in blocks.fns.items() if f.fn == resize_lora_gui.runner.stop
         )
         blocks.queue()
-        blocks.launch(
-            prevent_thread_lock=True, server_name="127.0.0.1", quiet=True, show_api=True
-        )
+        blocks.launch(prevent_thread_lock=True, server_name="127.0.0.1", quiet=True)
         self.addCleanup(blocks.close)
 
         client = Client(blocks.local_url, verbose=False)
@@ -260,6 +263,8 @@ class TestStopWhileHandlerBlocks(unittest.TestCase):
 
         self.assertLess(time.monotonic() - started, 15)
         self.assertTrue(resize_lora_gui.runner.stopped)
+        # The runner is module state: leave it as other tests expect it.
+        self.addCleanup(setattr, resize_lora_gui.runner, "stopped", False)
         self.assertFalse(psutil.pid_exists(pid) and psutil.Process(pid).is_running())
 
 
