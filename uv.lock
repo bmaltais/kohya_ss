@@ -39,7 +39,7 @@ wheels = [
 
 [[package]]
 name = "accelerate"
-version = "1.8.1"
+version = "1.15.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "huggingface-hub" },
@@ -48,15 +48,15 @@ dependencies = [
     { name = "psutil" },
     { name = "pyyaml" },
     { name = "safetensors" },
-    { name = "torch", version = "2.7.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'group-8-kohya-ss-rocm' or sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
+    { name = "torch", version = "2.7.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "torch", version = "2.7.0+cu128", source = { registry = "https://download.pytorch.org/whl/cu128" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'group-8-kohya-ss-cuda' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "torch", version = "2.7.1+rocm6.3", source = { registry = "https://download.pytorch.org/whl/rocm6.3" }, marker = "sys_platform == 'linux' and extra == 'group-8-kohya-ss-rocm' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "torch", version = "2.7.1+xpu", source = { registry = "https://download.pytorch.org/whl/xpu" }, marker = "(sys_platform == 'linux' or extra == 'group-8-kohya-ss-rocm') and extra == 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu')" },
-    { name = "torch", version = "2.8.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra != 'group-8-kohya-ss-rocm' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
+    { name = "torch", version = "2.8.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/bd/c2/b9e33ad13232606dded4c546e654fb06a15f1dbcbd95d81c9f9dd3ccc771/accelerate-1.8.1.tar.gz", hash = "sha256:f60df931671bc4e75077b852990469d4991ce8bd3a58e72375c3c95132034db9", size = 380872, upload-time = "2025-06-20T15:36:14.618Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/f5/b5/1d3ed029ac71d3f2961346829a268da923698e9fd63f218f78841f216bfd/accelerate-1.15.0.tar.gz", hash = "sha256:5654f8c5eaa0d4fa68b33e287a97765da6849bf6d51dcac874e73fbbddfb6134", size = 422615, upload-time = "2026-09-09T13:04:49.078Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/91/d9/e044c9d42d8ad9afa96533b46ecc9b7aea893d362b3c52bd78fb9fe4d7b3/accelerate-1.8.1-py3-none-any.whl", hash = "sha256:c47b8994498875a2b1286e945bd4d20e476956056c7941d512334f4eb44ff991", size = 365338, upload-time = "2025-06-20T15:36:12.71Z" },
+    { url = "https://files.pythonhosted.org/packages/8a/4c/34f0450479d01195027260da68d8a3880683f1640c3ca5adf64acb3185f1/accelerate-1.15.0-py3-none-any.whl", hash = "sha256:97eacca0b73e45cb867dbf8c5d5d4dc32219544300e0c8992c7334dc2ef33cec", size = 394295, upload-time = "2026-09-09T13:04:47.331Z" },
 ]
 
 [[package]]
@@ -207,14 +207,11 @@ wheels = [
 
 [[package]]
 name = "click"
-version = "8.2.1"
+version = "8.5.1"
 source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "colorama", marker = "sys_platform == 'win32'" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/60/6c/8ca2efa64cf75a977a0d7fac081354553ebe483345c734fb6b6515d96bbc/click-8.2.1.tar.gz", hash = "sha256:27c491cc05d968d271d5a1db13e3b5a184636d9d930f148c50b038f0d0646202", size = 286342, upload-time = "2025-05-20T23:19:49.832Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/45/37/edbf1b0707709013c0cf2e8317e03d97ed29bf4cac709fe328904ae92a38/click-8.5.1.tar.gz", hash = "sha256:9bbfada76703fd1d784b83eea012e3e8c6a001a876543ef104fa56aaaeb072b4", size = 399151, upload-time = "2026-11-06T17:37:01.021Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/85/32/10bb5764d90a8eee674e9dc6f4db6a0ab47c8c4d0d83c27f7c39ac415a4d/click-8.2.1-py3-none-any.whl", hash = "sha256:61a3265b914e850b85317d0b3109c7f8cd35a670f963866005d6ef1d5175a12b", size = 102215, upload-time = "2025-05-20T23:19:47.796Z" },
+    { url = "https://files.pythonhosted.org/packages/31/7d/164b7ffc8624fe9efb4221bf9af485d5c1e41b9ae118045d2b6dc5457d8b/click-8.5.1-py3-none-any.whl", hash = "sha256:8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37", size = 126163, upload-time = "2026-11-06T17:36:59.287Z" },
 ]
 
 [[package]]
@@ -246,10 +243,11 @@ sdist = { url = "https://files.pythonhosted.org/packages/d6/46/d6fb2546c58a1abdd
 
 [[package]]
 name = "diffusers"
-version = "0.32.2"
+version = "0.40.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "filelock" },
+    { name = "httpx" },
     { name = "huggingface-hub" },
     { name = "importlib-metadata" },
     { name = "numpy" },
@@ -258,19 +256,19 @@ dependencies = [
     { name = "requests" },
     { name = "safetensors" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ee/72/d3f715e71a77f14a48f1ac081cea5bb6c6e6cd41c55b1291f401b1504679/diffusers-0.32.2.tar.gz", hash = "sha256:eb1e36b326aabb0675729af7c626caf7a76ce7ced3a126e879331790b1eaa230", size = 2614622, upload-time = "2025-01-15T15:45:22.383Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/59/32/b9c6a198812e2a7d2c2828a850dba384306f9af285eac23e35e89d5b008a/diffusers-0.40.0.tar.gz", hash = "sha256:49f112ce52ff6d332ab68afec01f79a53e6489b42cb69104444c98b4a2f64af8", size = 4886420, upload-time = "2026-08-20T14:30:40.923Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/88/c9/2b2e822d871b06605363e52555be5d7ff0996f4eeaf0f7e5fda15adedfbe/diffusers-0.32.2-py3-none-any.whl", hash = "sha256:d7f182b49c7f428737ee3bf6397d463ec03b85f4f3b2c9470bd1d73292b609ff", size = 3226075, upload-time = "2025-01-15T15:45:20.188Z" },
+    { url = "https://files.pythonhosted.org/packages/db/df/ffb593ebed2a068d2d6be44261283f39a6b809c0fcdfdcafbd448cbeec77/diffusers-0.40.0-py3-none-any.whl", hash = "sha256:5b5da7c3ddb62152fa4afc577f02e050af688c797375c34fb2d01006da3f3541", size = 5911654, upload-time = "2026-08-20T14:30:38.422Z" },
 ]
 
 [package.optional-dependencies]
 torch = [
     { name = "accelerate" },
-    { name = "torch", version = "2.7.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'group-8-kohya-ss-rocm' or sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
+    { name = "torch", version = "2.7.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "torch", version = "2.7.0+cu128", source = { registry = "https://download.pytorch.org/whl/cu128" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'group-8-kohya-ss-cuda' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "torch", version = "2.7.1+rocm6.3", source = { registry = "https://download.pytorch.org/whl/rocm6.3" }, marker = "sys_platform == 'linux' and extra == 'group-8-kohya-ss-rocm' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "torch", version = "2.7.1+xpu", source = { registry = "https://download.pytorch.org/whl/xpu" }, marker = "(sys_platform == 'linux' or extra == 'group-8-kohya-ss-rocm') and extra == 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu')" },
-    { name = "torch", version = "2.8.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra != 'group-8-kohya-ss-rocm' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
+    { name = "torch", version = "2.8.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32'" },
 ]
 
 [[package]]
@@ -318,11 +316,11 @@ version = "0.4.13"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "numpy" },
-    { name = "torch", version = "2.7.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'group-8-kohya-ss-rocm' or sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
+    { name = "torch", version = "2.7.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "torch", version = "2.7.0+cu128", source = { registry = "https://download.pytorch.org/whl/cu128" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'group-8-kohya-ss-cuda' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "torch", version = "2.7.1+rocm6.3", source = { registry = "https://download.pytorch.org/whl/rocm6.3" }, marker = "sys_platform == 'linux' and extra == 'group-8-kohya-ss-rocm' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "torch", version = "2.7.1+xpu", source = { registry = "https://download.pytorch.org/whl/xpu" }, marker = "(sys_platform == 'linux' or extra == 'group-8-kohya-ss-rocm') and extra == 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu')" },
-    { name = "torch", version = "2.8.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra != 'group-8-kohya-ss-rocm' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
+    { name = "torch", version = "2.8.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/c1/08/b3334d7b543ac10dcb129cef4f84723ab696725512f18d69ab3a784b0bf5/fairscale-0.4.13.tar.gz", hash = "sha256:1b797825c427f5dba92253fd0d8daa574e8bd651a2423497775fab1b30cfb768", size = 266261, upload-time = "2022-12-11T18:09:16.892Z" }
 
@@ -505,15 +503,15 @@ wheels = [
 
 [[package]]
 name = "hf-xet"
-version = "1.5.1"
+version = "1.8.2"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/4b/2d/57fd21d84d93efb4bd0b962383790e19dd1bc053501b4264c97903b4e83e/hf_xet-1.5.1.tar.gz", hash = "sha256:51ef4500dab3764b41135ee1381a4b62ce56fc54d4c92b719b59e597d6df5bf6", size = 876636, upload-time = "2026-06-08T23:02:53.897Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/57/16/670f8c1f11c6ffe28390804cb8e0164fb1db17b263e4a898633b21ef8d8b/hf_xet-1.8.2.tar.gz", hash = "sha256:bc5440eace7757dd6353bc93e55f8b22e3c3903f26373440fb70032758f0887f", size = 1024680, upload-time = "2026-12-08T15:25:57.89Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/35/94/4b2ecfbad8f8b04701a23aefb62f540b9137d058b7e1dbef16a32676f0e9/hf_xet-1.5.1-cp37-abi3-macosx_11_0_arm64.whl", hash = "sha256:94e761bbd266bf4c03cee73753916062665ce8365aa40ed321f45afcb934b41e", size = 3845354, upload-time = "2026-06-08T23:02:42.702Z" },
-    { url = "https://files.pythonhosted.org/packages/de/cc/f99f4bc7295023d7bd9ebbfd51f75cc530ca262c1227666268b8208f4b77/hf_xet-1.5.1-cp37-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:892e3a3a3aecc12aded8b93cf4f9cd059282c7de0732f7d55026f3abdf474350", size = 4514864, upload-time = "2026-06-08T23:02:44.497Z" },
-    { url = "https://files.pythonhosted.org/packages/fb/d1/90a498d05447980b977b1669246eeeeae4cfb0ea3e7a286eaba627f91bf9/hf_xet-1.5.1-cp37-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:6208adb15d192b90e4c2ad2a27ed864359b2cb0f2494eb6d7c7f3699ac02e2bf", size = 4719498, upload-time = "2026-06-08T23:02:49.268Z" },
-    { url = "https://files.pythonhosted.org/packages/6d/b6/20f99cfe97cc663a711f7b33cc21d4793e51968e9a26125b4afcd77315ba/hf_xet-1.5.1-cp37-abi3-win_amd64.whl", hash = "sha256:f7b3002f95d1c13e24bcb4537baa8f0eb3838957067c91bb4959bc004a6435f5", size = 4026419, upload-time = "2026-06-08T23:02:50.829Z" },
-    { url = "https://files.pythonhosted.org/packages/f9/fa/77453694888f03e5a8c8852d1514a0894d8e81c622d39edbaf308ea0dcf4/hf_xet-1.5.1-cp37-abi3-win_arm64.whl", hash = "sha256:93d090b57b211133f6c0dab0205ef5cb6d89162979ba75a74845045cc3063b8e", size = 3855178, upload-time = "2026-06-08T23:02:52.452Z" },
+    { url = "https://files.pythonhosted.org/packages/9a/81/e58d9a7790b05d6a8cbcc542780ebef1683595b67a7be077454693d609e8/hf_xet-1.8.2-cp38-abi3-macosx_11_0_arm64.whl", hash = "sha256:64917f32e5e92494afec745d5cdaddf0cd9a3dbb7939eeb1b223c5a5e108457e", size = 3721200, upload-time = "2026-12-08T15:25:47.156Z" },
+    { url = "https://files.pythonhosted.org/packages/5c/10/512cf2d89ed1c9bd559ad6d7c44ef79f956d0ef44cb3817977244c201332/hf_xet-1.8.2-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:37ca99065226ae1795d51108603d3b7822e2f95b6e643aa10a10ab59d0704802", size = 4416444, upload-time = "2026-12-08T15:25:48.658Z" },
+    { url = "https://files.pythonhosted.org/packages/ad/21/756f67e93ca52a9829d1ab9d865ff2660f11e6cdb16770d2679127f63ed0/hf_xet-1.8.2-cp38-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:30366e18f5d4e44ebaf229371014cb49e40dc96797671ee409ec8f2d9ce58dc3", size = 4629888, upload-time = "2026-12-08T15:25:53.342Z" },
+    { url = "https://files.pythonhosted.org/packages/1c/6a/4339ce338aac94277456b0e9fd6dde4c5673fce39980c23c62847777b704/hf_xet-1.8.2-cp38-abi3-win_amd64.whl", hash = "sha256:314b8ad7f03acfa754cbe42f4e3776da9b5f5e53ee833a5de529ed098cceaaa2", size = 4147924, upload-time = "2026-12-08T15:25:54.716Z" },
+    { url = "https://files.pythonhosted.org/packages/33/e6/e19427af0bb1ede1f4062c4a30868b97ef754228063d6c64a1bfaccd89af/hf_xet-1.8.2-cp38-abi3-win_arm64.whl", hash = "sha256:f0fda47ce4f11d968dfa6a89656fd46ca49309177578964136b32df517673219", size = 3981098, upload-time = "2026-12-08T15:25:56.171Z" },
 ]
 
 [[package]]
@@ -546,21 +544,22 @@ wheels = [
 
 [[package]]
 name = "huggingface-hub"
-version = "0.34.3"
+version = "1.32.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
+    { name = "click" },
     { name = "filelock" },
     { name = "fsspec" },
-    { name = "hf-xet", marker = "platform_machine == 'aarch64' or platform_machine == 'amd64' or platform_machine == 'arm64' or platform_machine == 'x86_64' or sys_platform != 'win32'" },
+    { name = "hf-xet", marker = "platform_machine == 'AMD64' or platform_machine == 'aarch64' or platform_machine == 'amd64' or platform_machine == 'arm64' or platform_machine == 'x86_64' or sys_platform != 'win32'" },
+    { name = "httpx" },
     { name = "packaging" },
     { name = "pyyaml" },
-    { name = "requests" },
     { name = "tqdm" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/91/b4/e6b465eca5386b52cf23cb6df8644ad318a6b0e12b4b96a7e0be09cbfbcc/huggingface_hub-0.34.3.tar.gz", hash = "sha256:d58130fd5aa7408480681475491c0abd7e835442082fbc3ef4d45b6c39f83853", size = 456800, upload-time = "2025-07-29T08:38:53.885Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/fe/0f/e83fdd856da8fca26bf78d71709ebd120432a0ce535e72b9597cab1eb5bf/huggingface_hub-1.32.0.tar.gz", hash = "sha256:ed70a45498abe86039df7c2f4e5f7575de524be908d3840e8f828d5525eafd6a", size = 1038662, upload-time = "2026-09-17T10:27:48.049Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/59/a8/4677014e771ed1591a87b63a2392ce6923baf807193deef302dcfde17542/huggingface_hub-0.34.3-py3-none-any.whl", hash = "sha256:5444550099e2d86e68b2898b09e85878fbd788fc2957b506c6a79ce060e39492", size = 558847, upload-time = "2025-07-29T08:38:51.904Z" },
+    { url = "https://files.pythonhosted.org/packages/1b/cf/d98dd561d6d0d7b7d7a64d1563f8aaaa7c235daee41c1c9bcc3da62420ed/huggingface_hub-1.32.0-py3-none-any.whl", hash = "sha256:b0c7c80561969d9cdacdd55fce67ba9584cca0b9d4ea80957a3a5c1445fac5c8", size = 842906, upload-time = "2026-09-17T10:27:46.102Z" },
 ]
 
 [[package]]
@@ -676,11 +675,11 @@ dependencies = [
     { name = "opencv-python" },
     { name = "pillow" },
     { name = "pywavelets" },
-    { name = "torch", version = "2.7.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'group-8-kohya-ss-rocm' or sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
+    { name = "torch", version = "2.7.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "torch", version = "2.7.0+cu128", source = { registry = "https://download.pytorch.org/whl/cu128" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'group-8-kohya-ss-cuda' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "torch", version = "2.7.1+rocm6.3", source = { registry = "https://download.pytorch.org/whl/rocm6.3" }, marker = "sys_platform == 'linux' and extra == 'group-8-kohya-ss-rocm' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "torch", version = "2.7.1+xpu", source = { registry = "https://download.pytorch.org/whl/xpu" }, marker = "(sys_platform == 'linux' or extra == 'group-8-kohya-ss-rocm') and extra == 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu')" },
-    { name = "torch", version = "2.8.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra != 'group-8-kohya-ss-rocm' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
+    { name = "torch", version = "2.8.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32'" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/2b/57/18b5a914f6d7994dd349252873169e946dc824328e9a37fd15ed836deedc/invisible_watermark-0.2.0-py3-none-any.whl", hash = "sha256:644311beed9cfe4a9a5a4a46c740f47800cef184fe2e1297f3f4542e2d992f8b", size = 1633253, upload-time = "2023-07-06T13:56:28.715Z" },
@@ -806,18 +805,18 @@ xpu = [
 
 [package.metadata]
 requires-dist = [
-    { name = "accelerate", specifier = ">=1.7.0" },
+    { name = "accelerate", specifier = "==1.15.0" },
     { name = "aiofiles", specifier = "==23.2.1" },
     { name = "altair", specifier = "==4.2.2" },
     { name = "dadaptation", specifier = "==3.2" },
-    { name = "diffusers", extras = ["torch"], specifier = "==0.32.2" },
+    { name = "diffusers", extras = ["torch"], specifier = "==0.40.0" },
     { name = "easygui", specifier = "==0.98.3" },
     { name = "einops", specifier = "==0.7.0" },
     { name = "fairscale", specifier = "==0.4.13" },
     { name = "ftfy", specifier = "==6.3.1" },
     { name = "gradio", specifier = "==6.17.3" },
     { name = "gradio-client", specifier = "==2.5.0" },
-    { name = "huggingface-hub", specifier = "==0.34.3" },
+    { name = "huggingface-hub", specifier = "==1.32.0" },
     { name = "imagesize", specifier = "==1.4.1" },
     { name = "invisible-watermark", specifier = "==0.2.0" },
     { name = "library", directory = "sd-scripts" },
@@ -835,15 +834,15 @@ requires-dist = [
     { name = "py-cpuinfo" },
     { name = "pytorch-optimizer", specifier = "==3.10.0" },
     { name = "rich", specifier = ">=13.7.1" },
-    { name = "safetensors", specifier = "==0.4.5" },
-    { name = "schedulefree", specifier = "==1.4" },
+    { name = "safetensors", specifier = "==0.8.0" },
+    { name = "schedulefree", specifier = "==1.4.1" },
     { name = "scipy", specifier = "==1.11.4" },
     { name = "sentencepiece", specifier = "==0.2.1" },
     { name = "tensorboard", specifier = ">=2.18.0" },
     { name = "timm", specifier = ">=0.9.2" },
     { name = "tk", specifier = "==0.1.0" },
     { name = "toml", specifier = "==0.10.2" },
-    { name = "transformers", specifier = "==4.54.1" },
+    { name = "transformers", specifier = "==5.17.0" },
     { name = "voluptuous", specifier = "==0.15.2" },
     { name = "wandb", specifier = "==0.18.0" },
 ]
@@ -852,7 +851,7 @@ requires-dist = [
 cuda = [
     { name = "bitsandbytes", marker = "sys_platform != 'darwin'", specifier = ">=0.45.0" },
     { name = "onnxruntime-gpu", marker = "sys_platform != 'darwin'", specifier = "==1.19.2" },
-    { name = "torch", marker = "sys_platform != 'darwin'", specifier = ">=2.5.0", index = "https://download.pytorch.org/whl/cu128", conflict = { package = "kohya-ss", group = "cuda" } },
+    { name = "torch", marker = "sys_platform != 'darwin'", specifier = ">=2.6.0", index = "https://download.pytorch.org/whl/cu128", conflict = { package = "kohya-ss", group = "cuda" } },
     { name = "torchvision", marker = "sys_platform != 'darwin'", specifier = ">=0.20.0", index = "https://download.pytorch.org/whl/cu128", conflict = { package = "kohya-ss", group = "cuda" } },
     { name = "triton", marker = "sys_platform == 'linux'", specifier = ">=3.1.0" },
     { name = "xformers", marker = "sys_platform != 'darwin'", specifier = ">=0.0.30", index = "https://download.pytorch.org/whl/cu128", conflict = { package = "kohya-ss", group = "cuda" } },
@@ -889,11 +888,11 @@ name = "lion-pytorch"
 version = "0.2.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "torch", version = "2.7.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'group-8-kohya-ss-rocm' or sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
+    { name = "torch", version = "2.7.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "torch", version = "2.7.0+cu128", source = { registry = "https://download.pytorch.org/whl/cu128" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'group-8-kohya-ss-cuda' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "torch", version = "2.7.1+rocm6.3", source = { registry = "https://download.pytorch.org/whl/rocm6.3" }, marker = "sys_platform == 'linux' and extra == 'group-8-kohya-ss-rocm' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "torch", version = "2.7.1+xpu", source = { registry = "https://download.pytorch.org/whl/xpu" }, marker = "(sys_platform == 'linux' or extra == 'group-8-kohya-ss-rocm') and extra == 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu')" },
-    { name = "torch", version = "2.8.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra != 'group-8-kohya-ss-rocm' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
+    { name = "torch", version = "2.8.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/30/8b/b7afad06d3ace3eecf8d7b63f9f3bbab450039320fa63c7febaa5fe73765/lion_pytorch-0.2.3.tar.gz", hash = "sha256:42ba117ce857e9dd6c67c727e22e575671fd72e441900af137b05e7ee5c8fd88", size = 6990, upload-time = "2024-11-27T15:28:58.714Z" }
 wheels = [
@@ -907,11 +906,11 @@ source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "einops" },
     { name = "toml" },
-    { name = "torch", version = "2.7.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'group-8-kohya-ss-rocm' or sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
+    { name = "torch", version = "2.7.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "torch", version = "2.7.0+cu128", source = { registry = "https://download.pytorch.org/whl/cu128" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'group-8-kohya-ss-cuda' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "torch", version = "2.7.1+rocm6.3", source = { registry = "https://download.pytorch.org/whl/rocm6.3" }, marker = "sys_platform == 'linux' and extra == 'group-8-kohya-ss-rocm' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "torch", version = "2.7.1+xpu", source = { registry = "https://download.pytorch.org/whl/xpu" }, marker = "(sys_platform == 'linux' or extra == 'group-8-kohya-ss-rocm') and extra == 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu')" },
-    { name = "torch", version = "2.8.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra != 'group-8-kohya-ss-rocm' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
+    { name = "torch", version = "2.8.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32'" },
     { name = "tqdm" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/07/d8/095d4c0861bfc2fbfd7baf032cb21f337ea3a40e3637e7e581a17728cdd5/lycoris_lora-3.2.0.post2.tar.gz", hash = "sha256:b7ac3ab2a8260dae3051da7407855bd671055030fdd252b66d9df1735be96ee4", size = 53694, upload-time = "2025-04-25T15:39:20.722Z" }
@@ -1454,16 +1453,16 @@ dependencies = [
     { name = "regex" },
     { name = "safetensors" },
     { name = "timm" },
-    { name = "torch", version = "2.7.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'group-8-kohya-ss-rocm' or sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
+    { name = "torch", version = "2.7.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "torch", version = "2.7.0+cu128", source = { registry = "https://download.pytorch.org/whl/cu128" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'group-8-kohya-ss-cuda' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "torch", version = "2.7.1+rocm6.3", source = { registry = "https://download.pytorch.org/whl/rocm6.3" }, marker = "sys_platform == 'linux' and extra == 'group-8-kohya-ss-rocm' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "torch", version = "2.7.1+xpu", source = { registry = "https://download.pytorch.org/whl/xpu" }, marker = "(sys_platform == 'linux' or extra == 'group-8-kohya-ss-rocm') and extra == 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu')" },
-    { name = "torch", version = "2.8.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra != 'group-8-kohya-ss-rocm' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
-    { name = "torchvision", version = "0.22.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'group-8-kohya-ss-rocm' or sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
+    { name = "torch", version = "2.8.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32'" },
+    { name = "torchvision", version = "0.22.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "torchvision", version = "0.22.0+cu128", source = { registry = "https://download.pytorch.org/whl/cu128" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'group-8-kohya-ss-cuda' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "torchvision", version = "0.22.1+rocm6.3", source = { registry = "https://download.pytorch.org/whl/rocm6.3" }, marker = "sys_platform == 'linux' and extra == 'group-8-kohya-ss-rocm' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "torchvision", version = "0.22.1+xpu", source = { registry = "https://download.pytorch.org/whl/xpu" }, marker = "(sys_platform == 'linux' or extra == 'group-8-kohya-ss-rocm') and extra == 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu')" },
-    { name = "torchvision", version = "0.23.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra != 'group-8-kohya-ss-rocm' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
+    { name = "torchvision", version = "0.23.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32'" },
     { name = "tqdm" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/6d/7b/fd38dfd522968135dce71d0b543c2ae776f9c8e27df6ad46b63bab09eef7/open_clip_torch-2.32.0.tar.gz", hash = "sha256:0220bc111162527eb738c1fe20dbfd6ea45dfe44726b54a4de18d3945d8f2f00", size = 1491248, upload-time = "2025-04-05T21:55:24.51Z" }
@@ -1585,11 +1584,11 @@ name = "prodigy-plus-schedule-free"
 version = "1.9.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "torch", version = "2.7.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'group-8-kohya-ss-rocm' or sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
+    { name = "torch", version = "2.7.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "torch", version = "2.7.0+cu128", source = { registry = "https://download.pytorch.org/whl/cu128" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'group-8-kohya-ss-cuda' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "torch", version = "2.7.1+rocm6.3", source = { registry = "https://download.pytorch.org/whl/rocm6.3" }, marker = "sys_platform == 'linux' and extra == 'group-8-kohya-ss-rocm' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "torch", version = "2.7.1+xpu", source = { registry = "https://download.pytorch.org/whl/xpu" }, marker = "(sys_platform == 'linux' or extra == 'group-8-kohya-ss-rocm') and extra == 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu')" },
-    { name = "torch", version = "2.8.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra != 'group-8-kohya-ss-rocm' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
+    { name = "torch", version = "2.8.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/00/c1/7b728beb4bfbe1991ecc43b045d04c80a45b187354bfcd6f716ac4126388/prodigy_plus_schedule_free-1.9.2.tar.gz", hash = "sha256:8e1fbae768fcf4c89663ffbe0296dc889a6d3ea797b16cef167c2ce0928e0f88", size = 21370, upload-time = "2025-05-13T01:38:04.938Z" }
 wheels = [
@@ -1758,11 +1757,11 @@ version = "3.10.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "numpy" },
-    { name = "torch", version = "2.7.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'group-8-kohya-ss-rocm' or sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
+    { name = "torch", version = "2.7.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "torch", version = "2.7.0+cu128", source = { registry = "https://download.pytorch.org/whl/cu128" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'group-8-kohya-ss-cuda' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "torch", version = "2.7.1+rocm6.3", source = { registry = "https://download.pytorch.org/whl/rocm6.3" }, marker = "sys_platform == 'linux' and extra == 'group-8-kohya-ss-rocm' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "torch", version = "2.7.1+xpu", source = { registry = "https://download.pytorch.org/whl/xpu" }, marker = "(sys_platform == 'linux' or extra == 'group-8-kohya-ss-rocm') and extra == 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu')" },
-    { name = "torch", version = "2.8.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra != 'group-8-kohya-ss-rocm' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
+    { name = "torch", version = "2.8.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/89/fc/313e6ad458114f3b5ad982c72343f88ef686a238787bcc39cad866a39282/pytorch_optimizer-3.10.0.tar.gz", hash = "sha256:da50f3700e403ac0ce774cbbfdfe94a3f39162eca65eea79d67cfde28ead642b", size = 21314846, upload-time = "2026-03-01T06:20:11.622Z" }
 wheels = [
@@ -1846,16 +1845,18 @@ wheels = [
 
 [[package]]
 name = "regex"
-version = "2024.11.6"
+version = "2026.12.10"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/8e/5f/bd69653fbfb76cf8604468d3b4ec4c403197144c7bfe0e6a5fc9e02a07cb/regex-2024.11.6.tar.gz", hash = "sha256:7ab159b063c52a0333c884e4679f8d7a85112ee3078fe3d9004b2dd875585519", size = 399494, upload-time = "2024-11-06T20:12:31.635Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d0/26/2cd27250d7c1734919a02a3a4db7212e4ea3615ccf24109d9f5bc4258692/regex-2026.12.10.tar.gz", hash = "sha256:85c33bab61df950b78b0084d72bd1ef636da68aaab453bd7a9852d3cbdb98c0f", size = 428808, upload-time = "2026-12-10T19:45:10.053Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/58/58/7e4d9493a66c88a7da6d205768119f51af0f684fe7be7bac8328e217a52c/regex-2024.11.6-cp311-cp311-macosx_10_9_universal2.whl", hash = "sha256:5478c6962ad548b54a591778e93cd7c456a7a29f8eca9c49e4f9a806dcc5d638", size = 482669, upload-time = "2024-11-06T20:09:31.064Z" },
-    { url = "https://files.pythonhosted.org/packages/c5/1b/f0e4d13e6adf866ce9b069e191f303a30ab1277e037037a365c3aad5cc9c/regex-2024.11.6-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:94d87b689cdd831934fa3ce16cc15cd65748e6d689f5d2b8f4f4df2065c9fa20", size = 284589, upload-time = "2024-11-06T20:09:35.504Z" },
-    { url = "https://files.pythonhosted.org/packages/bf/ce/0d0e61429f603bac433910d99ef1a02ce45a8967ffbe3cbee48599e62d88/regex-2024.11.6-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:f2a19f302cd1ce5dd01a9099aaa19cae6173306d1302a43b627f62e21cf18ac0", size = 792727, upload-time = "2024-11-06T20:09:48.19Z" },
-    { url = "https://files.pythonhosted.org/packages/11/9b/5a05d2040297d2d254baf95eeeb6df83554e5e1df03bc1a6687fc4ba1f66/regex-2024.11.6-cp311-cp311-musllinux_1_2_x86_64.whl", hash = "sha256:ac10f2c4184420d881a3475fb2c6f4d95d53a8d50209a2500723d831036f7c45", size = 781213, upload-time = "2024-11-06T20:10:00.867Z" },
-    { url = "https://files.pythonhosted.org/packages/26/b7/b14e2440156ab39e0177506c08c18accaf2b8932e39fb092074de733d868/regex-2024.11.6-cp311-cp311-win32.whl", hash = "sha256:c36f9b6f5f8649bb251a5f3f66564438977b7ef8386a52460ae77e6070d309d9", size = 261734, upload-time = "2024-11-06T20:10:03.361Z" },
-    { url = "https://files.pythonhosted.org/packages/80/32/763a6cc01d21fb3819227a1cc3f60fd251c13c37c27a73b8ff4315433a8e/regex-2024.11.6-cp311-cp311-win_amd64.whl", hash = "sha256:02e28184be537f0e75c1f9b2f8847dc51e08e6e171c6bde130b2687e0c33cf60", size = 274052, upload-time = "2024-11-06T20:10:05.179Z" },
+    { url = "https://files.pythonhosted.org/packages/7c/c6/adce8e27d749e8f8dd41a5e8b6a916f8d71b17ed073c56fa215e72d2222e/regex-2026.12.10-cp311-cp311-macosx_10_9_universal2.whl", hash = "sha256:9c2df6b8411de799b2ad32a2b62f128e410a51936c6898ca535925100b569742", size = 502623, upload-time = "2026-12-10T19:42:46.084Z" },
+    { url = "https://files.pythonhosted.org/packages/1a/77/596d981d357a9a24458ac7db433f6605cb5f621e3cf4743d989baf1d5dbe/regex-2026.12.10-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:f724306582b33442d8d66f3cec26d22374d970f1704fec5a70a0e92834044b73", size = 299134, upload-time = "2026-12-10T19:42:50.683Z" },
+    { url = "https://files.pythonhosted.org/packages/78/1f/d861f903714517fbf245b4a7fbf8ef3a6ef3f29b331aab4fc713c2e11706/regex-2026.12.10-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:df5b6948bd7fe173fdb83f07a28906fa24bcd799f621b77f60d2540d0fb84cc5", size = 817042, upload-time = "2026-12-10T19:42:56.131Z" },
+    { url = "https://files.pythonhosted.org/packages/86/9c/9c6bc5554ced38ecd4f20300b70e5541f553cb3ac95b874c5db975e0da3f/regex-2026.12.10-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:113192f44b92db7db5e7256e904542cb7d4b238f359c82d9b3d2067ab320fcaa", size = 823211, upload-time = "2026-12-10T19:42:57.475Z" },
+    { url = "https://files.pythonhosted.org/packages/3e/9c/5a939a0d921136642698d08c011df14361fc3eb6cf2459d7dd23da9ae2ca/regex-2026.12.10-cp311-cp311-musllinux_1_2_x86_64.whl", hash = "sha256:5f2ca2a374a4f0a10fd2366210a0717068abcfe18cc51f57f0787178ef593e2e", size = 805809, upload-time = "2026-12-10T19:43:04.735Z" },
+    { url = "https://files.pythonhosted.org/packages/02/25/202ba30aff3b804dccd01bc1a88d60b8c64e1893150ed2633b7dd287a3b4/regex-2026.12.10-cp311-cp311-win32.whl", hash = "sha256:4f6e5f72dc323e24a7e13dace3afb0dfe136a9303e63d3fd7120464980245d08", size = 273977, upload-time = "2026-12-10T19:43:05.829Z" },
+    { url = "https://files.pythonhosted.org/packages/57/ff/f9b2aa94180145d6f07e67b233feeca9bd89ae6936f69daffe441f688fa8/regex-2026.12.10-cp311-cp311-win_amd64.whl", hash = "sha256:91ce8cbb0180e1a15bdeffa13e5161c1fdffb776c1de7c9e58e681d013816b02", size = 285667, upload-time = "2026-12-10T19:43:06.888Z" },
+    { url = "https://files.pythonhosted.org/packages/93/37/89140bf3deb740ce72ff7c5d2089a347b5534187c4265debeacdfbabf227/regex-2026.12.10-cp311-cp311-win_arm64.whl", hash = "sha256:690664e11486076a638b0921bdb0e0d6810d6416433efa5e04cafc0f929ea732", size = 285530, upload-time = "2026-12-10T19:43:08.044Z" },
 ]
 
 [[package]]
@@ -1917,22 +1918,34 @@ wheels = [
 
 [[package]]
 name = "safetensors"
-version = "0.4.5"
+version = "0.8.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/cb/46/a1c56ed856c6ac3b1a8b37abe5be0cac53219367af1331e721b04d122577/safetensors-0.4.5.tar.gz", hash = "sha256:d73de19682deabb02524b3d5d1f8b3aaba94c72f1bbfc7911b9b9d5d391c0310", size = 65702, upload-time = "2024-09-05T13:48:58.68Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/45/06/f955dbbb1859e3bd23c8ac6141af5106e7ad5fedec4a3a6e3d60f94b7001/safetensors-0.8.0.tar.gz", hash = "sha256:fabaf3e0f18a6618d9b36560682562157f77c2b71fcffc7b432be2baed9d753d", size = 325846, upload-time = "2026-06-09T07:52:25.563Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/08/8c/ece3bf8756506a890bd980eca02f47f9d98dfbf5ce16eda1368f53560f67/safetensors-0.4.5-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:bb07000b19d41e35eecef9a454f31a8b4718a185293f0d0b1c4b61d6e4487971", size = 381490, upload-time = "2024-09-05T13:46:40.256Z" },
-    { url = "https://files.pythonhosted.org/packages/e6/ee/69e498a892f208bd1da4104d4b9be887f8611bf4942144718b6738482250/safetensors-0.4.5-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:a6c19feda32b931cae0acd42748a670bdf56bee6476a046af20181ad3fee4090", size = 435013, upload-time = "2024-09-05T13:46:47.578Z" },
-    { url = "https://files.pythonhosted.org/packages/80/23/2a7a1be24258c0e44c1d356896fd63dc0545a98d2d0184925fa09cd3ec76/safetensors-0.4.5-cp311-cp311-musllinux_1_1_x86_64.whl", hash = "sha256:a3a315a6d0054bc6889a17f5668a73f94f7fe55121ff59e0a199e3519c08565f", size = 604841, upload-time = "2024-09-05T13:46:52.098Z" },
-    { url = "https://files.pythonhosted.org/packages/b4/5c/34d082ff1fffffd8545fb22cbae3285ab4236f1f0cfc64b7e58261c2363b/safetensors-0.4.5-cp311-none-win32.whl", hash = "sha256:a01e232e6d3d5cf8b1667bc3b657a77bdab73f0743c26c1d3c5dd7ce86bd3a92", size = 272602, upload-time = "2024-09-05T13:46:53.375Z" },
-    { url = "https://files.pythonhosted.org/packages/6d/41/948c96c8a7e9fef57c2e051f1871c108a6dbbc6d285598bdb1d89b98617c/safetensors-0.4.5-cp311-none-win_amd64.whl", hash = "sha256:cbd39cae1ad3e3ef6f63a6f07296b080c951f24cec60188378e43d3713000c04", size = 285973, upload-time = "2024-09-05T13:46:54.397Z" },
+    { url = "https://files.pythonhosted.org/packages/f5/b1/fa7c600e7dceae12e9606c7578cbc9ff1e1ed55844883ee5c92205e86226/safetensors-0.8.0-cp310-abi3-macosx_11_0_arm64.whl", hash = "sha256:c80201d22cbf405b80647a60ada77bba06c8fba2da2743ba1e89cdcc39a81f25", size = 484562, upload-time = "2026-06-09T07:52:17.518Z" },
+    { url = "https://files.pythonhosted.org/packages/28/50/f203ff3a3ddfe19308efc83c5a3a29ed02bf786732ec35e68bf9162f3365/safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:fd6f3f93c9a0a7cc2788ee63fb763353d4bd2e89b0751bc78fcf7dda00bea774", size = 516040, upload-time = "2026-06-09T07:52:16.29Z" },
+    { url = "https://files.pythonhosted.org/packages/27/43/41c1621732edd934d868a00d1b891584c892a7b62a9aab82ea5a0a5623ee/safetensors-0.8.0-cp310-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:8e080062fcde23be189565e1c3305d16751a218ecf9412c8601e64204eb6f846", size = 722361, upload-time = "2026-06-09T07:52:23.924Z" },
+    { url = "https://files.pythonhosted.org/packages/8e/3f/73ccf82579412b4a71c4ca673f10b5f1f888d7cf5af7fe24f27d30307be4/safetensors-0.8.0-cp310-abi3-win32.whl", hash = "sha256:2ddf52eac562eda224f99acfa7889d02968c1fd59a5b011ae7d8137c37e9c02d", size = 342401, upload-time = "2026-06-09T07:52:28.895Z" },
+    { url = "https://files.pythonhosted.org/packages/1b/6d/3fba214c1e5e0f69991677ec3bc17023f0421776975e1de0c682dca475e2/safetensors-0.8.0-cp310-abi3-win_amd64.whl", hash = "sha256:096ec1a98435df7beb08853bb5aa9081a84f23d0adc67ed1a0a10550f608373f", size = 355540, upload-time = "2026-06-09T07:52:27.832Z" },
+    { url = "https://files.pythonhosted.org/packages/8d/fc/7eedc3510d97878876e32774eebbeb61c43f148a96e915c84229a3e967aa/safetensors-0.8.0-cp310-abi3-win_arm64.whl", hash = "sha256:f7838e5135a406ad3e02efdcb8cf2e5397d368b0154537c4fec682dbc544d452", size = 340500, upload-time = "2026-06-09T07:52:26.745Z" },
 ]
 
 [[package]]
 name = "schedulefree"
-version = "1.4"
+version = "1.4.1"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/2d/8e/1952577f6c3ca6669383f1096891c5d14d9c35d5d454619d21c9d65b8116/schedulefree-1.4.tar.gz", hash = "sha256:59b7ec9ac0f714730cbcdde435b7d9b415d3fc3c5d2133e0f124e07aba4ba86a", size = 22815, upload-time = "2024-12-02T23:04:12.287Z" }
+dependencies = [
+    { name = "torch", version = "2.7.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
+    { name = "torch", version = "2.7.0+cu128", source = { registry = "https://download.pytorch.org/whl/cu128" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'group-8-kohya-ss-cuda' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
+    { name = "torch", version = "2.7.1+rocm6.3", source = { registry = "https://download.pytorch.org/whl/rocm6.3" }, marker = "sys_platform == 'linux' and extra == 'group-8-kohya-ss-rocm' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
+    { name = "torch", version = "2.7.1+xpu", source = { registry = "https://download.pytorch.org/whl/xpu" }, marker = "(sys_platform == 'linux' or extra == 'group-8-kohya-ss-rocm') and extra == 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu')" },
+    { name = "torch", version = "2.8.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32'" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/bd/51/d78369c32b0f3818ee7f5a04e77ed02a6bd0ba8642462f780623af0010f5/schedulefree-1.4.1.tar.gz", hash = "sha256:69ef25601d1fc0d8dd00cb36f9af78833f88b7846f1bb6ddecc9f144f3e9f7cb", size = 29281, upload-time = "2025-03-24T17:32:37.996Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/93/ef/aac74263f0252806b46f0fd5a52566ee06129744572d0958cd0a77d22b0a/schedulefree-1.4.1-py3-none-any.whl", hash = "sha256:21602d3a0d35ee190152e3d56f547ea725d316310bd198fa6108f8039386b242", size = 55068, upload-time = "2025-03-24T20:32:10.525Z" },
+]
 
 [[package]]
 name = "scipy"
@@ -2106,16 +2119,16 @@ dependencies = [
     { name = "huggingface-hub" },
     { name = "pyyaml" },
     { name = "safetensors" },
-    { name = "torch", version = "2.7.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'group-8-kohya-ss-rocm' or sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
+    { name = "torch", version = "2.7.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "torch", version = "2.7.0+cu128", source = { registry = "https://download.pytorch.org/whl/cu128" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'group-8-kohya-ss-cuda' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "torch", version = "2.7.1+rocm6.3", source = { registry = "https://download.pytorch.org/whl/rocm6.3" }, marker = "sys_platform == 'linux' and extra == 'group-8-kohya-ss-rocm' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "torch", version = "2.7.1+xpu", source = { registry = "https://download.pytorch.org/whl/xpu" }, marker = "(sys_platform == 'linux' or extra == 'group-8-kohya-ss-rocm') and extra == 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu')" },
-    { name = "torch", version = "2.8.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra != 'group-8-kohya-ss-rocm' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
-    { name = "torchvision", version = "0.22.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'group-8-kohya-ss-rocm' or sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
+    { name = "torch", version = "2.8.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32'" },
+    { name = "torchvision", version = "0.22.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "torchvision", version = "0.22.0+cu128", source = { registry = "https://download.pytorch.org/whl/cu128" }, marker = "(sys_platform == 'linux' or sys_platform == 'win32') and extra == 'group-8-kohya-ss-cuda' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "torchvision", version = "0.22.1+rocm6.3", source = { registry = "https://download.pytorch.org/whl/rocm6.3" }, marker = "sys_platform == 'linux' and extra == 'group-8-kohya-ss-rocm' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "torchvision", version = "0.22.1+xpu", source = { registry = "https://download.pytorch.org/whl/xpu" }, marker = "(sys_platform == 'linux' or extra == 'group-8-kohya-ss-rocm') and extra == 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu')" },
-    { name = "torchvision", version = "0.23.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra != 'group-8-kohya-ss-rocm' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
+    { name = "torchvision", version = "0.23.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/bc/0c/66b0f9b4a4cb9ffdac7b52b17b37c7d3c4f75623b469e388b0c6d89b4e88/timm-1.0.15.tar.gz", hash = "sha256:756a3bc30c96565f056e608a9b559daed904617eaadb6be536f96874879b1055", size = 2230258, upload-time = "2025-02-23T05:05:55.959Z" }
 wheels = [
@@ -2133,18 +2146,19 @@ wheels = [
 
 [[package]]
 name = "tokenizers"
-version = "0.21.4"
+version = "0.23.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "huggingface-hub" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c2/2f/402986d0823f8d7ca139d969af2917fefaa9b947d1fb32f6168c509f2492/tokenizers-0.21.4.tar.gz", hash = "sha256:fa23f85fbc9a02ec5c6978da172cdcbac23498c3ca9f3645c5c68740ac007880", size = 351253, upload-time = "2025-07-28T15:48:54.325Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e0/7c/2cabb2174e772636683008f2c5621949b645da7d303c596589e84516a184/tokenizers-0.23.3.tar.gz", hash = "sha256:cded33237c77caeef62944d32aa9a7ef42bdce2b3497e18d137e072a8c4be438", size = 385286, upload-time = "2026-10-09T10:16:55.759Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/8d/a6/28975479e35ddc751dc1ddc97b9b69bf7fcf074db31548aab37f8116674c/tokenizers-0.21.4-cp39-abi3-macosx_11_0_arm64.whl", hash = "sha256:5e2f601a8e0cd5be5cc7506b20a79112370b9b3e9cb5f13f68ab11acd6ca7d60", size = 2732457, upload-time = "2025-07-28T15:48:43.265Z" },
-    { url = "https://files.pythonhosted.org/packages/f2/90/273b6c7ec78af547694eddeea9e05de771278bd20476525ab930cecaf7d8/tokenizers-0.21.4-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:51b7eabb104f46c1c50b486520555715457ae833d5aee9ff6ae853d1130506ff", size = 3115426, upload-time = "2025-07-28T15:48:41.439Z" },
-    { url = "https://files.pythonhosted.org/packages/b7/0a/42348c995c67e2e6e5c89ffb9cfd68507cbaeb84ff39c49ee6e0a6dd0fd2/tokenizers-0.21.4-cp39-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:c212aa4e45ec0bb5274b16b6f31dd3f1c41944025c2358faaa5782c754e84c24", size = 9461980, upload-time = "2025-07-28T15:48:52.325Z" },
-    { url = "https://files.pythonhosted.org/packages/3d/d3/dacccd834404cd71b5c334882f3ba40331ad2120e69ded32cf5fda9a7436/tokenizers-0.21.4-cp39-abi3-win32.whl", hash = "sha256:6c42a930bc5f4c47f4ea775c91de47d27910881902b0f20e4990ebe045a415d0", size = 2329871, upload-time = "2025-07-28T15:48:56.841Z" },
-    { url = "https://files.pythonhosted.org/packages/41/f2/fd673d979185f5dcbac4be7d09461cbb99751554ffb6718d0013af8604cb/tokenizers-0.21.4-cp39-abi3-win_amd64.whl", hash = "sha256:475d807a5c3eb72c59ad9b5fcdb254f6e17f53dfcbb9903233b0dfa9c943b597", size = 2507568, upload-time = "2025-07-28T15:48:55.456Z" },
+    { url = "https://files.pythonhosted.org/packages/b2/72/01e49f032bb346e5aaf06c10c74fe8aeec847173adbadd66eb7c53054bf2/tokenizers-0.23.3-cp310-abi3-macosx_11_0_arm64.whl", hash = "sha256:68649e97d5b43c44c031d8d848874a6eecae8f8fe40ea989aa777a5a83aca716", size = 3101381, upload-time = "2026-10-09T10:00:54.063Z" },
+    { url = "https://files.pythonhosted.org/packages/3a/40/6706b82693715581457c6d5423eaa7faae576bb0526c5738a57085eb4449/tokenizers-0.23.3-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:376851d22bcf9d650a5c3090bb83e6cf9e895fbf0595369fa4cd43c1f69b5f87", size = 3396193, upload-time = "2026-10-09T10:01:05.48Z" },
+    { url = "https://files.pythonhosted.org/packages/26/e5/065625317690ea3548d834dad81f48ea1fd32e4964610e658e195d7fe28e/tokenizers-0.23.3-cp310-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:e05ab7baf7f47b406a95fea6f3b0a484b2ddcd9e1d14b68844c457eb755085a3", size = 10266026, upload-time = "2026-10-09T10:16:33.054Z" },
+    { url = "https://files.pythonhosted.org/packages/77/4e/babede85d0d19f5e3deeef0063e01848141329934d3d77c31b5cab5ac2b4/tokenizers-0.23.3-cp310-abi3-win32.whl", hash = "sha256:1ebf28794e7e4954e20a7f70fbea410b2d1f0418f7dbbca97ca384fcfef38c25", size = 2588086, upload-time = "2026-10-09T10:16:35.686Z" },
+    { url = "https://files.pythonhosted.org/packages/d1/6c/24f074c9a0efb98e61b20aafe6b2641922d5db24e447d5d6daffd9e17555/tokenizers-0.23.3-cp310-abi3-win_amd64.whl", hash = "sha256:1f0823bb00c5fdc98e487354d54dd55a03848d61a1a0bf29a68c77f24f3b26c3", size = 2872101, upload-time = "2026-10-09T10:16:37.533Z" },
+    { url = "https://files.pythonhosted.org/packages/53/77/a476b6f73a661c11d113a342d2326b91506cf2285f0995d1212a6bb2022d/tokenizers-0.23.3-cp310-abi3-win_arm64.whl", hash = "sha256:7e48734d2de9260d86f03ab056d2cfeeff3869f61dbd49aaa15a2793b5f3458b", size = 2742580, upload-time = "2026-10-09T10:16:39.244Z" },
 ]
 
 [[package]]
@@ -2181,13 +2195,12 @@ source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
     "platform_machine == 'x86_64' and sys_platform == 'linux'",
     "sys_platform == 'win32'",
-    "platform_machine == 'arm64' and sys_platform == 'darwin'",
 ]
 dependencies = [
-    { name = "filelock", marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'group-8-kohya-ss-rocm' or sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
-    { name = "fsspec", marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'group-8-kohya-ss-rocm' or sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
-    { name = "jinja2", marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'group-8-kohya-ss-rocm' or sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
-    { name = "networkx", marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'group-8-kohya-ss-rocm' or sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
+    { name = "filelock", marker = "sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
+    { name = "fsspec", marker = "sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
+    { name = "jinja2", marker = "sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
+    { name = "networkx", marker = "sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "nvidia-cublas-cu12", version = "12.6.4.1", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "nvidia-cuda-cupti-cu12", version = "12.6.80", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "nvidia-cuda-nvrtc-cu12", version = "12.6.77", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
@@ -2202,9 +2215,9 @@ dependencies = [
     { name = "nvidia-nccl-cu12", marker = "sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "nvidia-nvjitlink-cu12", version = "12.6.85", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "nvidia-nvtx-cu12", version = "12.6.77", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
-    { name = "sympy", marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'group-8-kohya-ss-rocm' or sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
+    { name = "sympy", marker = "sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
     { name = "triton", marker = "sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
-    { name = "typing-extensions", marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'group-8-kohya-ss-rocm' or sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
+    { name = "typing-extensions", marker = "sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/0e/6b/87fcddd34df9f53880fa1f0c23af7b6b96c935856473faf3914323588c40/torch-2.7.0-cp311-cp311-manylinux_2_28_x86_64.whl", hash = "sha256:fd5cfbb4c3bbadd57ad1b27d56a28008f8d8753733411a140fcfb84d7f933a25", size = 865183681, upload-time = "2025-04-23T14:34:21.802Z" },
@@ -2304,16 +2317,14 @@ resolution-markers = [
     "platform_machine == 'arm64' and sys_platform == 'darwin'",
 ]
 dependencies = [
-    { name = "filelock", marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra != 'group-8-kohya-ss-rocm' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
-    { name = "fsspec", marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra != 'group-8-kohya-ss-rocm' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
-    { name = "jinja2", marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra != 'group-8-kohya-ss-rocm' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
-    { name = "networkx", marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra != 'group-8-kohya-ss-rocm' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
-    { name = "sympy", marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra != 'group-8-kohya-ss-rocm' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
-    { name = "typing-extensions", marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra != 'group-8-kohya-ss-rocm' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
+    { name = "filelock" },
+    { name = "fsspec" },
+    { name = "jinja2" },
+    { name = "networkx" },
+    { name = "sympy" },
+    { name = "typing-extensions" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5a/63/4fdc45a0304536e75a5e1b1bbfb1b56dd0e2743c48ee83ca729f7ce44162/torch-2.8.0-cp311-cp311-manylinux_2_28_x86_64.whl", hash = "sha256:c12fa219f51a933d5f80eeb3a7a5d0cbe9168c0a14bbb4055f1979431660879b", size = 888063640, upload-time = "2025-08-06T14:55:05.325Z" },
-    { url = "https://files.pythonhosted.org/packages/84/57/2f64161769610cf6b1c5ed782bd8a780e18a3c9d48931319f2887fa9d0b1/torch-2.8.0-cp311-cp311-win_amd64.whl", hash = "sha256:8c7ef765e27551b2fbfc0f41bcf270e1292d9bf79f8e0724848b1682be6e80aa", size = 241366752, upload-time = "2025-08-06T14:53:38.692Z" },
     { url = "https://files.pythonhosted.org/packages/a4/5e/05a5c46085d9b97e928f3f037081d3d2b87fb4b4195030fc099aaec5effc/torch-2.8.0-cp311-none-macosx_11_0_arm64.whl", hash = "sha256:5ae0524688fb6707c57a530c2325e13bb0090b745ba7b4a2cd6a3ce262572916", size = 73621174, upload-time = "2025-08-06T14:53:25.44Z" },
 ]
 
@@ -2324,12 +2335,11 @@ source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
     "platform_machine == 'x86_64' and sys_platform == 'linux'",
     "sys_platform == 'win32'",
-    "platform_machine == 'arm64' and sys_platform == 'darwin'",
 ]
 dependencies = [
-    { name = "numpy", marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'group-8-kohya-ss-rocm' or sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
-    { name = "pillow", marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'group-8-kohya-ss-rocm' or sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
-    { name = "torch", version = "2.7.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra == 'group-8-kohya-ss-rocm' or sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
+    { name = "numpy", marker = "sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
+    { name = "pillow", marker = "sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
+    { name = "torch", version = "2.7.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform == 'win32' and extra != 'group-8-kohya-ss-cuda' or sys_platform == 'linux' and extra != 'group-8-kohya-ss-cuda' and extra != 'group-8-kohya-ss-rocm' and extra != 'group-8-kohya-ss-xpu' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/b1/43/28bc858b022f6337326d75f4027d2073aad5432328f01ee1236d847f1b82/torchvision-0.22.0-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:191ea28321fc262d8aa1a7fe79c41ff2848864bf382f9f6ea45c41dde8313792", size = 1947828, upload-time = "2025-04-23T14:42:00.439Z" },
@@ -2396,14 +2406,12 @@ resolution-markers = [
     "platform_machine == 'arm64' and sys_platform == 'darwin'",
 ]
 dependencies = [
-    { name = "numpy", marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra != 'group-8-kohya-ss-rocm' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
-    { name = "pillow", marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra != 'group-8-kohya-ss-rocm' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
-    { name = "torch", version = "2.8.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32' and extra != 'group-8-kohya-ss-rocm' or (extra == 'group-8-kohya-ss-cuda' or extra == 'group-8-kohya-ss-macos') and (extra == 'group-8-kohya-ss-rocm' or extra == 'group-8-kohya-ss-xpu') or extra == 'group-8-kohya-ss-rocm' and extra == 'group-8-kohya-ss-xpu'" },
+    { name = "numpy" },
+    { name = "pillow" },
+    { name = "torch", version = "2.8.0", source = { registry = "https://pypi.org/simple" } },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/f0/d7/15d3d7bd8d0239211b21673d1bac7bc345a4ad904a8e25bb3fd8a9cf1fbc/torchvision-0.23.0-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:49aa20e21f0c2bd458c71d7b449776cbd5f16693dd5807195a820612b8a229b7", size = 1856884, upload-time = "2025-08-06T14:58:00.237Z" },
-    { url = "https://files.pythonhosted.org/packages/79/9c/fcb09aff941c8147d9e6aa6c8f67412a05622b0c750bcf796be4c85a58d4/torchvision-0.23.0-cp311-cp311-manylinux_2_28_x86_64.whl", hash = "sha256:35c27941831b653f5101edfe62c03d196c13f32139310519e8228f35eae0e96a", size = 8628388, upload-time = "2025-08-06T14:58:07.802Z" },
-    { url = "https://files.pythonhosted.org/packages/93/40/3415d890eb357b25a8e0a215d32365a88ecc75a283f75c4e919024b22d97/torchvision-0.23.0-cp311-cp311-win_amd64.whl", hash = "sha256:09bfde260e7963a15b80c9e442faa9f021c7e7f877ac0a36ca6561b367185013", size = 1600741, upload-time = "2025-08-06T14:57:59.158Z" },
 ]
 
 [[package]]
@@ -2420,23 +2428,22 @@ wheels = [
 
 [[package]]
 name = "transformers"
-version = "4.54.1"
+version = "5.17.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "filelock" },
     { name = "huggingface-hub" },
     { name = "numpy" },
     { name = "packaging" },
     { name = "pyyaml" },
     { name = "regex" },
-    { name = "requests" },
     { name = "safetensors" },
     { name = "tokenizers" },
     { name = "tqdm" },
+    { name = "typer" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/21/6c/4caeb57926f91d943f309b062e22ad1eb24a9f530421c5a65c1d89378a7a/transformers-4.54.1.tar.gz", hash = "sha256:b2551bb97903f13bd90c9467d0a144d41ca4d142defc044a99502bb77c5c1052", size = 9514288, upload-time = "2025-07-29T15:57:22.826Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/0e/9e/750649904a065007a838981785b2bd8d9ff26154c6c341ac67d0b7f82c68/transformers-5.17.0.tar.gz", hash = "sha256:a153be279169b55b92d8000bf4af294aed684503d091cca7804da2dd8a9de000", size = 9817878, upload-time = "2026-09-09T15:39:56.886Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/cf/18/eb7578f84ef5a080d4e5ca9bc4f7c68e7aa9c1e464f1b3d3001e4c642fce/transformers-4.54.1-py3-none-any.whl", hash = "sha256:c89965a4f62a0d07009d45927a9c6372848a02ab9ead9c318c3d082708bab529", size = 11176397, upload-time = "2025-07-29T15:57:19.692Z" },
+    { url = "https://files.pythonhosted.org/packages/e8/d0/c502b60d684adbd98a8dc7d5bb866842772b816ac4354e4608be240041ae/transformers-5.17.0-py3-none-any.whl", hash = "sha256:78ec1ce21579b38dfb83950a0658cd119f87212a2fcfdff478096ce9d6c03801", size = 12295140, upload-time = "2026-09-09T15:39:53.746Z" },
 ]
 
 [[package]]
