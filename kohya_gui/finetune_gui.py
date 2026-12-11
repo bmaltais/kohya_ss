@@ -576,12 +576,10 @@ def open_configuration(
         log.info(f"Applying preset {training_preset}...")
         file_path = rf"{presets_dir}/finetune/{training_preset}.json"
     else:
-        # If not applying a preset, set the `training_preset` field to an empty string
-        # Find the index of the `training_preset` parameter using the `index()` method
+        # If not applying a preset, reset the `training_preset` field to "none"
+        # (a choice of the Presets dropdown; Gradio 6 rejects values outside its choices)
         training_preset_index = parameters.index(("training_preset", training_preset))
-
-        # Update the value of `training_preset` by directly assigning an empty string value
-        parameters[training_preset_index] = ("training_preset", "")
+        parameters[training_preset_index] = ("training_preset", "none")
 
     original_file_path = file_path
 
