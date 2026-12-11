@@ -7,7 +7,8 @@ from .common_gui import (
     get_file_path,
     scriptdir,
     list_files,
-    create_refresh_button, setup_environment
+    create_refresh_button,
+    setup_environment,
 )
 
 from .custom_logging import setup_logging
@@ -18,7 +19,7 @@ log = setup_logging()
 folder_symbol = "\U0001f4c2"  # 📂
 refresh_symbol = "\U0001f504"  # 🔄
 save_style_symbol = "\U0001f4be"  # 💾
-document_symbol = "\U0001F4C4"  # 📄
+document_symbol = "\U0001f4c4"  # 📄
 
 PYTHON = sys.executable
 
@@ -37,11 +38,11 @@ def merge_lycoris(
 
     # Build the command to run merge_lycoris.py using list format
     run_cmd = [
-        fr"{PYTHON}",
-        fr"{scriptdir}/tools/merge_lycoris.py",
-        fr"{base_model}",
-        fr"{lycoris_model}",
-        fr"{output_name}",
+        rf"{PYTHON}",
+        rf"{scriptdir}/tools/merge_lycoris.py",
+        rf"{base_model}",
+        rf"{lycoris_model}",
+        rf"{output_name}",
     ]
 
     # Add additional required arguments with their values
@@ -64,10 +65,9 @@ def merge_lycoris(
     # Reconstruct the safe command string for display
     command_to_run = " ".join(run_cmd)
     log.info(f"Executing command: {command_to_run}")
-            
+
     # Run the command in the sd-scripts folder context
     subprocess.run(run_cmd, env=env)
-
 
     log.info("Done merging...")
 
@@ -168,8 +168,8 @@ def gradio_merge_lycoris_tab(headless=False):
 
         with gr.Row():
             weight = gr.Slider(
-                label="Model A merge ratio (eg: 0.5 mean 50%)",
-                minimum=0,
+                label="Model A merge ratio (eg: 0.5 mean 50%, negative subtracts)",
+                minimum=-1,
                 maximum=1,
                 step=0.01,
                 value=1.0,

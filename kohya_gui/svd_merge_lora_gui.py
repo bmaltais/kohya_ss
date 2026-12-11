@@ -7,7 +7,9 @@ from .common_gui import (
     get_file_path,
     scriptdir,
     list_files,
-    create_refresh_button, setup_environment
+    create_refresh_button,
+    setup_environment,
+    warn_zero_ratio_loras,
 )
 
 from .custom_logging import setup_logging
@@ -18,7 +20,7 @@ log = setup_logging()
 folder_symbol = "\U0001f4c2"  # 📂
 refresh_symbol = "\U0001f504"  # 🔄
 save_style_symbol = "\U0001f4be"  # 💾
-document_symbol = "\U0001F4C4"  # 📄
+document_symbol = "\U0001f4c4"  # 📄
 PYTHON = sys.executable
 
 
@@ -43,9 +45,18 @@ def svd_merge_lora(
         log.info(f"Output file '{save_to}' already exists. Aborting.")
         return
 
-    # Check if the ratio total is equal to one. If not normalise to 1
-    total_ratio = ratio_a + ratio_b + ratio_c + ratio_d
-    if total_ratio != 1:
+    ratios_in = [ratio_a, ratio_b, ratio_c, ratio_d]
+    if all(r == 0 for r in ratios_in):
+        log.info("All merge ratios are 0. Nothing to merge. Aborting.")
+        return
+    warn_zero_ratio_loras(
+        [lora_a_model, lora_b_model, lora_c_model, lora_d_model], ratios_in
+    )
+
+    # Normalise positive ratios to sum to one. With a negative ratio (subtracting a
+    # LoRA) the sum can be zero, flip signs or scale the others up: pass them as is.
+    total_ratio = sum(ratios_in)
+    if min(ratios_in) >= 0 and total_ratio != 1:
         ratio_a /= total_ratio
         ratio_b /= total_ratio
         ratio_c /= total_ratio
@@ -71,7 +82,7 @@ def svd_merge_lora(
         if not os.path.isfile(model_path):
             log.info(f"The provided model at {model_path} is not a file")
             return False
-        models.append(fr"{model_path}")
+        models.append(rf"{model_path}")
         ratios.append(str(ratio))
         return True
 
@@ -89,7 +100,14 @@ def svd_merge_lora(
         run_cmd.extend(["--ratios"] + ratios)
 
     run_cmd.extend(
-        ["--device", device, "--new_rank", str(new_rank), "--new_conv_rank", str(new_conv_rank)]
+        [
+            "--device",
+            device,
+            "--new_rank",
+            str(new_rank),
+            "--new_conv_rank",
+            str(new_conv_rank),
+        ]
     )
 
     # Log the command
@@ -213,7 +231,7 @@ def gradio_svd_merge_lora_tab(headless=False):
         with gr.Row():
             ratio_a = gr.Slider(
                 label="Merge ratio model A",
-                minimum=0,
+                minimum=-1,
                 maximum=1,
                 step=0.01,
                 value=0.25,
@@ -221,7 +239,7 @@ def gradio_svd_merge_lora_tab(headless=False):
             )
             ratio_b = gr.Slider(
                 label="Merge ratio model B",
-                minimum=0,
+                minimum=-1,
                 maximum=1,
                 step=0.01,
                 value=0.25,
@@ -295,7 +313,7 @@ def gradio_svd_merge_lora_tab(headless=False):
         with gr.Row():
             ratio_c = gr.Slider(
                 label="Merge ratio model C",
-                minimum=0,
+                minimum=-1,
                 maximum=1,
                 step=0.01,
                 value=0.25,
@@ -303,7 +321,7 @@ def gradio_svd_merge_lora_tab(headless=False):
             )
             ratio_d = gr.Slider(
                 label="Merge ratio model D",
-                minimum=0,
+                minimum=-1,
                 maximum=1,
                 step=0.01,
                 value=0.25,
