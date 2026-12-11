@@ -35,7 +35,7 @@ from kohya_gui.common_gui import (
     setup_environment,
     validate_folder_path,
 )
-from kohya_gui.redaction import redact_command
+from kohya_gui.redaction import is_secret_key, redact_command
 
 from .builder import build_components, initial_value
 from .config_io import build_run_config, load_config, save_config
@@ -595,6 +595,11 @@ def build_training_tab(
         # as its value, so the value is always one of the choices on the page.
         updates = []
         for spec in ordered_specs:
+            # Saved configs never hold secrets (config_io.save_config), so a
+            # file without one must not blank what was typed into the field.
+            if is_secret_key(spec.name) and not values.get(spec.name):
+                updates.append(gr.update())
+                continue
             update = {"value": values.get(spec.name)}
             if spec.choices_for_arch is not None:
                 update["choices"] = spec.choices_for(arch_key)
@@ -646,7 +651,10 @@ def build_training_tab(
 
         if not check_run_directories(values, headless):
             return gr.Button(), gr.Button(), gr.Textbox()
-        toml_path = write_run_toml(run_config, values["output_dir"], training_type)
+        # require_writable_directory checked the stripped path; write to the same one.
+        toml_path = write_run_toml(
+            run_config, str(values["output_dir"]).strip(), training_type
+        )
 
         script = arch_scripts.get(arch_key, next(iter(arch_scripts.values())))
         run_cmd = (

@@ -158,7 +158,10 @@ def captured_launch(monkeypatch, tmp_path):
     )
     monkeypatch.setattr(launcher_common, "add_javascript", lambda language: None)
     monkeypatch.chdir(_repo_root)
-    v2.log = launcher_common.log
+    monkeypatch.setattr(v2, "log", launcher_common.log, raising=False)
+    # launch_ui edits these when a proxy variable is set; teardown restores them.
+    for var in ("NO_PROXY", "no_proxy"):
+        monkeypatch.setenv(var, os.environ.get(var, ""))
 
     def run(*argv):
         launched.clear()

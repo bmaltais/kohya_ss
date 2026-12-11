@@ -46,10 +46,11 @@ def redact_command(run_cmd) -> str:
     shown = []
     hide_next = False
     for arg in map(str, run_cmd):
-        if hide_next:
+        if hide_next and not arg.startswith("--"):
             shown.append(REDACTED)
             hide_next = False
         elif arg.startswith("--") and "=" in arg:
+            hide_next = False
             flag, _, value = arg.partition("=")
             shown.append(
                 f"{flag}={REDACTED}" if is_secret_key(flag[2:]) and value else arg

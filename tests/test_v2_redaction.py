@@ -19,6 +19,38 @@ WANDB_KEY = "wandb_FAKE_KEY_for_test_0123456789"
 
 
 @pytest.fixture
+def lora_open(tmp_path):
+    """The v2 LoRA tab's `do_open` and the index of its token field in the result."""
+    with gr.Blocks() as demo:
+        _, names, _ = lora_tab(headless=True)
+    do_open = next(
+        f.fn for f in demo.fns.values() if getattr(f.fn, "__name__", "") == "do_open"
+    )
+    # result = [path textbox] + one update per field + [architecture]
+    return do_open, names.index("huggingface_token") + 1, names.index("output_name") + 1
+
+
+def test_open_keeps_a_typed_token_when_the_file_has_none(lora_open, tmp_path):
+    do_open, token_at, name_at = lora_open
+    toml_file = tmp_path / "saved.toml"
+    toml_file.write_text('output_name = "from_file"\n', encoding="utf-8")
+    json_file = tmp_path / "legacy.json"
+    json_file.write_text('{"output_name": "from_json"}', encoding="utf-8")
+    for path, expected in ((toml_file, "from_file"), (json_file, "from_json")):
+        result = do_open(str(path))
+        # gr.update() with no "value" leaves the field as it is: the typed token stays.
+        assert "value" not in result[token_at]
+        assert result[name_at]["value"] == expected
+
+
+def test_open_loads_a_token_the_file_does_hold(lora_open, tmp_path):
+    do_open, token_at, _ = lora_open
+    toml_file = tmp_path / "with_token.toml"
+    toml_file.write_text(f'huggingface_token = "{HF_TOKEN}"\n', encoding="utf-8")
+    assert do_open(str(toml_file))[token_at]["value"] == HF_TOKEN
+
+
+@pytest.fixture
 def lora(tmp_path, monkeypatch):
     """The v2 LoRA tab's `do_train` and a helper that builds its argument list."""
     monkeypatch.chdir(tmp_path)
@@ -66,6 +98,13 @@ def test_printed_command_and_toml_are_redacted(lora, caplog, capsys):
     assert HF_TOKEN in run_toml and WANDB_KEY in run_toml
 
 
+def test_output_dir_with_trailing_space_is_checked_and_written_alike(lora):
+    train, tmp_path = lora
+    train(True, output_dir=str(tmp_path / "out") + " ")
+    assert (tmp_path / "out").is_dir()
+    assert _run_toml(tmp_path / "out")
+
+
 def test_save_config_never_writes_secrets(tmp_path):
     path = tmp_path / "saved.toml"
     save_config(
@@ -89,6 +128,11 @@ def test_redact_command_hides_secret_flag_values_only():
     shown = redact_command(argv)
     assert HF_TOKEN not in shown and WANDB_KEY not in shown
     assert "--max_token_length 75 --config_file a.toml" in shown
+    # A secret flag with no value must not swallow the next flag or its value.
+    assert redact_command(["--huggingface_token", "--config_file", "a.toml"]) == (
+        "--huggingface_token --config_file a.toml"
+    )
+    assert redact_command(["--api_key", "--x=1", "keep"]) == "--api_key --x=1 keep"
 
 
 def test_executor_logs_the_command_redacted(caplog, monkeypatch):
