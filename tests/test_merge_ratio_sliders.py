@@ -106,17 +106,27 @@ class TestSvdMergeRatios(MergeTestCase):
 
 class TestZeroRatioWarning(MergeTestCase):
     def _warnings(self, call):
-        with patch.object(common_gui, "log") as mock_log, patch(
-            "subprocess.run"
-        ):
+        with patch.object(common_gui, "log") as mock_log, patch("subprocess.run"):
             call()
         return [c.args[0] for c in mock_log.warning.call_args_list]
 
     def test_svd_warns_for_selected_lora_at_zero(self):
         def call():
             svd_merge_lora_gui.svd_merge_lora(
-                self.files[0], self.files[1], "", "", 0.0, 1.0, 0.0, 0.0,
-                self.save_to, "float", "float", 8, 8, "cpu",
+                self.files[0],
+                self.files[1],
+                "",
+                "",
+                0.0,
+                1.0,
+                0.0,
+                0.0,
+                self.save_to,
+                "float",
+                "float",
+                8,
+                8,
+                "cpu",
             )
 
         messages = self._warnings(call)
@@ -131,8 +141,19 @@ class TestZeroRatioWarning(MergeTestCase):
 
         def call():
             tab.merge_lora(
-                "", False, self.files[0], self.files[1], "", "", 0.5, 0.0, 0.0,
-                0.0, self.save_to, "float", "fp16",
+                "",
+                False,
+                self.files[0],
+                self.files[1],
+                "",
+                "",
+                0.5,
+                0.0,
+                0.0,
+                0.0,
+                self.save_to,
+                "float",
+                "fp16",
             )
 
         messages = self._warnings(call)
@@ -146,9 +167,24 @@ class TestZeroRatioWarning(MergeTestCase):
 
         def call():
             tab.merge_flux_lora(
-                "", self.files[0], self.files[1], "", "", 0.0, 0.5, 0.0, 0.0,
-                self.save_to, "float", "fp16", "cpu", "cpu", False, False,
-                False, False,
+                "",
+                self.files[0],
+                self.files[1],
+                "",
+                "",
+                0.0,
+                0.5,
+                0.0,
+                0.0,
+                self.save_to,
+                "float",
+                "fp16",
+                "cpu",
+                "cpu",
+                False,
+                False,
+                False,
+                False,
             )
 
         messages = self._warnings(call)
@@ -158,8 +194,20 @@ class TestZeroRatioWarning(MergeTestCase):
     def test_no_warning_when_ratio_set_or_lora_empty(self):
         def call():
             svd_merge_lora_gui.svd_merge_lora(
-                self.files[0], "", "", "", 1.0, 0.0, 0.0, 0.0,
-                self.save_to, "float", "float", 8, 8, "cpu",
+                self.files[0],
+                "",
+                "",
+                "",
+                1.0,
+                0.0,
+                0.0,
+                0.0,
+                self.save_to,
+                "float",
+                "float",
+                8,
+                8,
+                "cpu",
             )
 
         self.assertEqual(self._warnings(call), [])

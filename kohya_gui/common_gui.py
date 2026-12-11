@@ -1877,3 +1877,12 @@ def setup_environment():
         env.setdefault("PYTHONUTF8", "1")
 
     return env
+
+
+def warn_zero_ratio_loras(models, ratios, names="ABCD"):
+    """Log a warning for each selected LoRA whose merge ratio is 0 (it adds nothing)."""
+    for name, model, ratio in zip(names, models, ratios):
+        if model and ratio == 0:
+            log.warning(
+                f"LoRA {name} is selected but its merge ratio is 0: it will have no effect."
+            )
