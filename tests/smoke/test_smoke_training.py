@@ -8,28 +8,26 @@ real, then checks the exit code, the logged loss and the file it wrote.
 import os
 import re
 import subprocess
-import sys
 import time
 from pathlib import Path
 
 import pytest
 
-import checks
+from smoke import checks
 import test_preset_commands as layer1
 from kohya_gui import common_gui
-from matrix import CASES, FAMILIES, SMOKE_BASE, Case, Env
+from smoke.matrix import CASES, FAMILIES, SMOKE_BASE, Case, Env, Fixture
 
 pytestmark = pytest.mark.smoke
 
 DATA = Path(__file__).resolve().parent / "fixtures" / "img with spaces"
-ACCELERATE = Path(sys.executable).parent / "accelerate"
 TIMEOUT_S = 420
 # tqdm line of every sd-scripts trainer: "steps:  75%|..| 3/4 [..., avr_loss=0.05]" (TI prints loss=)
 PROGRESS = re.compile(r"(\d+)/(\d+) \[[^\]]*(?:avr_)?loss=([^\],\s]+)")
 
 
-def resolve_env(case: Case) -> dict:
-    """The case's fields with every Env filled in; skip when one is unset."""
+def resolve_env(case: Case, request) -> dict:
+    """The case's fields with every Env and Fixture filled in; skip when an Env is unset."""
     fields = {**FAMILIES.get(case.family, {}), **case.fields}
     missing = [
         v.name
@@ -38,9 +36,14 @@ def resolve_env(case: Case) -> dict:
     ]
     if missing:
         pytest.skip(f"{', '.join(missing)} not set")
-    return {
-        k: os.environ[v.name] if isinstance(v, Env) else v for k, v in fields.items()
-    }
+    resolved = {}
+    for k, v in fields.items():
+        if isinstance(v, Env):
+            v = os.environ[v.name]
+        elif isinstance(v, Fixture):
+            v = request.getfixturevalue(v.name)
+        resolved[k] = v
+    return resolved
 
 
 def build_argv(case: Case, fields: dict, out: Path) -> tuple[list[str], dict]:
@@ -54,7 +57,8 @@ def build_argv(case: Case, fields: dict, out: Path) -> tuple[list[str], dict]:
     harness = layer1.harness(case.tab)
     seeded = layer1.Case(case.tab, case.id, overrides=tuple(merged.items()))
     values = layer1._gui_values(harness, seeded)
-    return layer1.print_command(case.tab, values, accelerate=str(ACCELERATE))
+    accelerate = common_gui.get_executable_path("accelerate")
+    return layer1.print_command(case.tab, values, accelerate=accelerate)
 
 
 def last_error(log: str) -> str:
@@ -72,24 +76,27 @@ def last_progress(log: str) -> tuple[int, str]:
 
 
 @pytest.mark.parametrize("case", CASES, ids=lambda c: c.id)
-def test_trains_a_few_steps(case: Case, tmp_path_factory, smoke_results):
-    fields = resolve_env(case)
+def test_trains_a_few_steps(case: Case, request, tmp_path_factory, smoke_results):
+    fields = resolve_env(case, request)
     out = tmp_path_factory.mktemp(case.id)
     argv, toml_config = build_argv(case, fields, out)
 
+    env = common_gui.setup_environment()
+    if case.cpu:
+        env["CUDA_VISIBLE_DEVICES"] = ""  # a GPU box runs it on the CPU too
     start = time.time()
     proc = subprocess.run(
         argv,
-        env=common_gui.setup_environment(),
+        env=env,
         cwd=layer1.REPO_ROOT,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
-        text=True,
+        encoding="utf-8",  # the trainer runs in UTF-8 mode (common_gui.setup_environment)
         errors="replace",
         timeout=TIMEOUT_S,
     )
     seconds = time.time() - start
-    (out / "train.log").write_text(proc.stdout)
+    (out / "train.log").write_text(proc.stdout, encoding="utf-8")
     tail = "\n".join(proc.stdout.splitlines()[-25:])
     assert (
         proc.returncode == 0

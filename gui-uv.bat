@@ -18,8 +18,6 @@ if %errorlevel% neq 0 (
 )
 endlocal
 
-set PATH=%PATH%;%~dp0venv\Lib\site-packages\torch\lib
-
 echo Starting the GUI... this might take some time... Especially on 1st run after install or update...
 
 :: Make sure we are on the right sd-scripts commit

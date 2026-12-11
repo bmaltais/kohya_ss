@@ -4,11 +4,13 @@ A case names a training tab, the GUI fields to set on top of the tab defaults
 (``SMOKE_BASE`` and the family's fields come first) and what the output should
 look like. Add a family by adding a ``FAMILY_*`` dict, a case by adding a row.
 A field value ``Env("KOHYA_SMOKE_X")`` is read from that environment variable at
-run time and the case is skipped when it is unset.
+run time and the case is skipped when it is unset; ``Fixture("name")`` is the value
+of a pytest fixture (the CPU case's random checkpoint).
 
 sd-scripts builds SD1/SDXL/Flux from fixed architectures, so the tiny
 hf-internal-testing pipes cannot be trained: every family needs a real
-checkpoint (see tests/AGENTS.md for the variables).
+checkpoint (see tests/AGENTS.md for the variables), except the CPU case, which
+trains a random-init SD1.5 written by random_sd15.py.
 """
 
 from dataclasses import dataclass, field
@@ -19,6 +21,11 @@ FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
 @dataclass(frozen=True)
 class Env:
+    name: str
+
+
+@dataclass(frozen=True)
+class Fixture:
     name: str
 
 
@@ -37,6 +44,8 @@ class Case:
     # Why loading the output back is known to fail (strict xfail), or "".
     load_xfail: str = ""
     steps: int = 4
+    # Runs on the CPU (no GPU is visible to it): `pytest -m "smoke and cpu"`.
+    cpu: bool = False
 
 
 STEPS = 4
@@ -83,7 +92,19 @@ FAMILY_FLUX_LORA = {
     "flux1_cache_text_encoder_outputs": True,
     "flux1_cache_text_encoder_outputs_to_disk": False,
 }
-FAMILIES = {"sd15": FAMILY_SD15, "sdxl": FAMILY_SDXL, "flux": FAMILY_FLUX_LORA}
+# Over FAMILY_SD15: fp32 on the CPU, a random checkpoint, no mixed precision or xformers.
+CPU_SD15 = {
+    "pretrained_model_name_or_path": Fixture("random_sd15"),
+    "mixed_precision": "no",
+    "save_precision": "float",
+    "xformers": "sdpa",
+    "max_resolution": "64,64",
+}
+FAMILIES = {
+    "sd15": FAMILY_SD15,
+    "sdxl": FAMILY_SDXL,
+    "flux": FAMILY_FLUX_LORA,
+}
 
 
 def lora(
@@ -94,6 +115,7 @@ def lora(
     rank_axis=0,
     other_ranks=(),
     load_xfail="",
+    cpu=False,
     **fields,
 ):
     case_fields = {**LORA_BASE, "LoRA_type": lora_type, **fields}
@@ -106,6 +128,7 @@ def lora(
         rank_axis=rank_axis,
         other_ranks=other_ranks,
         load_xfail=load_xfail,
+        cpu=cpu,
         **kwargs,
     )
 
@@ -137,6 +160,15 @@ LYCORIS_LOKR_CONV = (
 )
 
 CASES = [
+    # The one case that needs no download and no GPU (CI runs it on Linux and Windows).
+    lora(
+        "cpu-sd15-lora",
+        "sd15",
+        cpu=True,
+        optimizer="AdamW",
+        lr_scheduler="constant",
+        **CPU_SD15,
+    ),
     # family x network type, one optimizer each, so that the rows also spread
     # optimizer / scheduler / precision.
     lora("sd15-lora-standard", "sd15", optimizer="AdamW8bit", lr_scheduler="cosine"),
