@@ -53,10 +53,10 @@ def svd_merge_lora(
         [lora_a_model, lora_b_model, lora_c_model, lora_d_model], ratios_in
     )
 
-    # Normalise the ratios to sum to one. Ratios may be negative, so a sum that
-    # is zero or negative would divide by zero or flip every sign: pass them as is.
+    # Normalise positive ratios to sum to one. With a negative ratio (subtracting a
+    # LoRA) the sum can be zero, flip signs or scale the others up: pass them as is.
     total_ratio = sum(ratios_in)
-    if total_ratio > 0 and total_ratio != 1:
+    if min(ratios_in) >= 0 and total_ratio != 1:
         ratio_a /= total_ratio
         ratio_b /= total_ratio
         ratio_c /= total_ratio

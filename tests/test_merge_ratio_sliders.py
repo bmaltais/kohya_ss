@@ -94,6 +94,11 @@ class TestSvdMergeRatios(MergeTestCase):
         idx = cmd.index("--ratios")
         self.assertEqual(cmd[idx + 1 : idx + 3], ["-0.25", "-0.5"])
 
+    def test_mixed_signs_pass_unchanged(self):
+        cmd = self._run(1.0, -0.5).call_args[0][0]
+        idx = cmd.index("--ratios")
+        self.assertEqual(cmd[idx + 1 : idx + 3], ["1.0", "-0.5"])
+
     def test_positive_sum_is_still_normalised(self):
         cmd = self._run(1.0, 1.0).call_args[0][0]
         idx = cmd.index("--ratios")
