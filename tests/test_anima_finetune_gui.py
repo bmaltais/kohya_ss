@@ -167,9 +167,11 @@ class TestAnimaFinetuneConfigOutput(unittest.TestCase):
         self.assertNotIn("network_dim", config)
         self.assertNotIn("network_alpha", config)
 
-    def test_attn_mode_omitted_when_default(self):
+    def test_attn_mode_torch_is_emitted(self):
+        # GH #3590: anima_train.py passes args.attn_mode straight to the model,
+        # so an omitted key (None) raises "Unsupported attention mode: None".
         config = self._run_and_load_toml({})
-        self.assertNotIn("attn_mode", config)
+        self.assertEqual(config.get("attn_mode"), "torch")
 
     def test_attn_mode_forwarded_when_non_default(self):
         config = self._run_and_load_toml({"anima_attn_mode": "xformers"})
