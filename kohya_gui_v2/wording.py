@@ -6,11 +6,12 @@ puts every visible label in sentence case with the acronyms in capitals, and
 rewords the raw names, so a regeneration of `tabs/*_fields_generated.py` cannot
 undo it. The one-line help of the essentials is in `essentials.py`.
 
-Three tables, each the one place for its facts:
+Four tables, each the one place for its facts:
 
 * `ACRONYMS`: how a word is written wherever it appears in a label.
 * `LABELS`: the whole label of a field, for the raw names and the v1 labels that
   hold a hint in parentheses (the hint moves to `LABEL_INFO`).
+* `INFO`: help that replaces the argument's own (the LR warmup).
 * `PLACEHOLDERS`: v1's example text for the free-text argument fields.
 """
 
@@ -126,6 +127,16 @@ LABEL_INFO = {
     "resume": 'The "last-state" folder of an earlier run.',
 }
 
+# Help that replaces the argument's own. sd-scripts' --lr_warmup_steps is an int
+# or a float (a float is a fraction of the training steps), so v1's separate
+# warmup percent needs no field of its own: 0.1 here is v1's 10 %.
+INFO = {
+    "lr_warmup_steps": (
+        "A whole number of steps (100), or a fraction of all the training steps "
+        "(0.1 is the first 10 %)."
+    ),
+}
+
 # v1's example text for the free-text argument fields.
 PLACEHOLDERS = {
     "optimizer_args": "(Optional) eg: weight_decay=0.01 betas=0.9,0.999",
@@ -173,6 +184,8 @@ def apply_wording(specs: Iterable) -> list:
         changes = {"label": label}
         if s.name in LABEL_INFO and not s.info:
             changes["info"] = LABEL_INFO[s.name]
+        if s.name in INFO:
+            changes["info"] = INFO[s.name]
         if s.name in PLACEHOLDERS:
             changes["placeholder"] = PLACEHOLDERS[s.name]
         out.append(replace(s, **changes))

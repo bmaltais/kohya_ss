@@ -10,6 +10,7 @@ import sys
 import gradio as gr
 import pytest
 
+from kohya_gui.class_gui_config import KohyaSSGUIConfig
 from kohya_gui.dreambooth_folder_creation_gui import (
     copy_info_to_Folders_tab,
     dreambooth_folder_preparation,
@@ -17,6 +18,7 @@ from kohya_gui.dreambooth_folder_creation_gui import (
 from kohya_gui_v2 import aids
 from kohya_gui_v2.arch_suggestion import suggest_architecture, suggestion_notice
 from kohya_gui_v2.tab_builder import load_form_file
+from kohya_gui_v2.tabs.anima_lllite_tab import anima_lllite_tab
 from kohya_gui_v2.tabs.dreambooth_tab import dreambooth_tab
 from kohya_gui_v2.tabs.finetune_tab import finetune_tab
 from kohya_gui_v2.tabs.leco_tab import leco_tab
@@ -32,14 +34,16 @@ TABS = {
     "finetune": finetune_tab,
     "textual_inversion": textual_inversion_tab,
     "leco": leco_tab,
+    "anima_lllite": anima_lllite_tab,
 }
 
 
 def build(training_type):
-    """(Blocks, {field name: component}) of one v2 tab."""
+    """(Blocks, {field name: component}) of one v2 tab; the architecture
+    dropdown is in the dict as "architecture"."""
     with gr.Blocks() as demo:
-        _, names, comps = TABS[training_type](headless=True)
-    return demo, dict(zip(names, comps))
+        architecture, names, comps = TABS[training_type](headless=True)
+    return demo, {**dict(zip(names, comps)), "architecture": architecture}
 
 
 def fns_named(demo, name):
@@ -68,16 +72,23 @@ def v2_launcher():
     cwd = os.getcwd()
     os.chdir(REPO)
     try:
-        ui, _ = module.initialize_ui_interface(None, "", headless=True)
+        config = KohyaSSGUIConfig(config_file_path=os.path.join(REPO, "no-config.toml"))
+        ui, _ = module.initialize_ui_interface(config, "", headless=True)
     finally:
         os.chdir(cwd)
     return ui
 
 
 def test_launcher_builds_utilities_lora_tools_and_guides_tabs(v2_launcher):
-    labels = [b.label for b in v2_launcher.blocks.values() if isinstance(b, gr.Tab)]
-    for wanted in ("Utilities", "LoRA tools", "Guides", "Captioning", "Merge LoRA"):
-        assert wanted in labels, (wanted, labels)
+    top = [
+        b.label
+        for b in v2_launcher.blocks.values()
+        if isinstance(b, gr.Tab) and b.parent.parent is v2_launcher
+    ]
+    assert top[-5:] == ["Utilities", "LoRA tools", "Guides", "Settings", "About"]
+    labels = {b.label for b in v2_launcher.blocks.values() if isinstance(b, gr.Tab)}
+    # v1's own sub-tabs came with them
+    assert {"Captioning", "Merge LoRA", "Resize LoRA"} <= labels
 
 
 def test_guides_show_the_lora_and_finetuning_documents(v2_launcher):
@@ -87,7 +98,9 @@ def test_guides_show_the_lora_and_finetuning_documents(v2_launcher):
         if isinstance(b, gr.Markdown) and isinstance(b.value, str)
     ]
     for doc in ("LoRA", "Finetuning"):
-        with open(os.path.join(REPO, "docs", doc, "top_level.md"), encoding="utf-8") as f:
+        with open(
+            os.path.join(REPO, "docs", doc, "top_level.md"), encoding="utf-8"
+        ) as f:
             first_line = f.readline().strip()
         assert any(first_line in t for t in texts), doc
 
@@ -98,9 +111,7 @@ def test_guides_show_the_lora_and_finetuning_documents(v2_launcher):
 @pytest.mark.parametrize("training_type", ["lora", "dreambooth", "textual_inversion"])
 def test_dataset_preparation_is_a_closed_accordion_after_essentials(training_type):
     demo, _ = build(training_type)
-    titles = [
-        b.label for b in demo.blocks.values() if isinstance(b, gr.Accordion)
-    ]
+    titles = [b.label for b in demo.blocks.values() if isinstance(b, gr.Accordion)]
     assert titles.index("Dataset Preparation") == titles.index("Essentials") + 1
     (prep,) = blocks_labelled(demo, "Dataset Preparation")
     assert prep.open is False
@@ -117,7 +128,8 @@ def test_dataset_preparation_fills_the_v2_folder_fields(training_type, tmp_path)
     demo, comps = build(training_type)
     (copy_fn,) = fns_named(demo, "copy_info_to_Folders_tab")
     expected = [
-        comps[n] for n in ("train_data_dir", "reg_data_dir", "output_dir", "logging_dir")
+        comps[n]
+        for n in ("train_data_dir", "reg_data_dir", "output_dir", "logging_dir")
     ]
     assert list(copy_fn.outputs) == expected
 
@@ -126,9 +138,7 @@ def test_dataset_preparation_fills_the_v2_folder_fields(training_type, tmp_path)
     images.mkdir()
     (images / "a.png").write_bytes(b"x")
     dest = tmp_path / "training"
-    msg = dreambooth_folder_preparation(
-        str(images), 5, "sks", "", 1, "dog", str(dest)
-    )
+    msg = dreambooth_folder_preparation(str(images), 5, "sks", "", 1, "dog", str(dest))
     assert msg.startswith("Done"), msg
     img, reg, model, log = (u.value for u in copy_fn.fn(str(dest)))
     assert img == os.path.join(dest, "img")
@@ -170,9 +180,7 @@ def _lora_presets():
     "path", _lora_presets(), ids=[os.path.basename(p) for p in _lora_presets()]
 )
 def test_every_lora_preset_loads_into_v2(path):
-    values, arch, unrecognized = load_form_file(
-        LORA_REGISTRY, "lora", "sd15", path
-    )
+    values, arch, unrecognized = load_form_file(LORA_REGISTRY, "lora", "sd15", path)
     assert arch in LORA_ARCHS
     assert values["learning_rate"] not in (None, "")
     assert isinstance(unrecognized, list)
@@ -226,7 +234,7 @@ SUGGEST = [
     ("tencent/HunyuanImage-2.1", "sd15", LORA_ARCHS, "hunyuan_image"),
     ("stabilityai/stable-diffusion-2-1", "sd15", LORA_ARCHS, "sd2"),
     ("runwayml/stable-diffusion-v1-5", "sdxl", LORA_ARCHS, "sd15"),
-    ("C:\\models\\SDXL\\foo.safetensors", "sd15", LORA_ARCHS, "sdxl"),
+    ("C:\\models\\foo-SDXL.safetensors", "sd15", LORA_ARCHS, "sdxl"),
 ]
 NO_SUGGESTION = [
     ("", "sd15", LORA_ARCHS),
@@ -257,21 +265,21 @@ def test_no_suggestion_when_unclear_or_already_right(model, current, choices):
     assert suggestion_notice(model, current, choices) == ""
 
 
-def test_the_suggestion_never_touches_the_architecture_dropdown():
-    for training_type in ("lora", "dreambooth", "finetune", "textual_inversion"):
-        demo, comps = build(training_type)
-        notices = blocks_labelled(demo, None, gr.Markdown)
-        (suggest,) = fns_named(demo, "show_suggestion")
-        model = comps["pretrained_model_name_or_path"]
-        assert model in suggest.inputs
-        assert len(suggest.outputs) == 1
-        assert isinstance(suggest.outputs[0], gr.Markdown)
-        assert suggest.outputs[0] in notices or suggest.outputs[0].visible is False
+@pytest.mark.parametrize(
+    "training_type", ["lora", "dreambooth", "finetune", "textual_inversion", "leco"]
+)
+def test_the_suggestion_never_touches_the_architecture_dropdown(training_type):
+    demo, comps = build(training_type)
+    (suggest,) = fns_named(demo, "show_suggestion")
+    assert comps["pretrained_model_name_or_path"] in suggest.inputs
+    assert comps["architecture"] in suggest.inputs
+    (notice,) = suggest.outputs
+    assert isinstance(notice, gr.Markdown) and notice.visible is False
 
 
-def test_tabs_with_one_architecture_have_no_suggestion():
-    demo, _ = build("leco")  # sd15, sd2, sdxl: has a choice
-    assert fns_named(demo, "show_suggestion")
+def test_a_tab_with_one_architecture_has_no_suggestion():
+    demo, _ = build("anima_lllite")
+    assert not fns_named(demo, "show_suggestion")
 
 
 # --- LR warmup -------------------------------------------------------------

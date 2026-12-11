@@ -46,7 +46,7 @@ class SDModelType:
                 self.model_type = ModelType.SD1
         except Exception:
             pass
-        
+
         # print(f"Model type: {self.model_type}")
 
     def Is_SD1(self):

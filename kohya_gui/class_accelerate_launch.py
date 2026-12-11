@@ -115,9 +115,7 @@ class AccelerateLaunch:
                 def validate_gpu_ids(value):
                     if value == "":
                         return
-                    if not (
-                        value.isdigit() and int(value) >= 0 and int(value) <= 128
-                    ):
+                    if not (value.isdigit() and int(value) >= 0 and int(value) <= 128):
                         log.error("GPU IDs must be an integer between 0 and 128")
                         return
                     else:

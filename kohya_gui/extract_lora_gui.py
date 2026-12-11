@@ -8,7 +8,8 @@ from .common_gui import (
     is_file_writable,
     scriptdir,
     list_files,
-    create_refresh_button, setup_environment
+    create_refresh_button,
+    setup_environment,
 )
 
 from .custom_logging import setup_logging
@@ -20,7 +21,7 @@ log = setup_logging()
 folder_symbol = "\U0001f4c2"  # 📂
 refresh_symbol = "\U0001f504"  # 🔄
 save_style_symbol = "\U0001f4be"  # 💾
-document_symbol = "\U0001F4C4"  # 📄
+document_symbol = "\U0001f4c4"  # 📄
 
 PYTHON = sys.executable
 
@@ -338,7 +339,7 @@ def gradio_extract_lora_tab(
                 outputs=[load_tuned_model_to, load_original_model_to],
             )
 
-            #secondary event on model_tuned for auto-detection of v2/SDXL
+            # secondary event on model_tuned for auto-detection of v2/SDXL
             def change_modeltype_model_tuned(path):
                 detect = SDModelType(path)
                 v2 = gr.Checkbox(value=detect.Is_SD2())
@@ -346,9 +347,7 @@ def gradio_extract_lora_tab(
                 return v2, sdxl
 
             model_tuned.change(
-                change_modeltype_model_tuned,
-                inputs=model_tuned,
-                outputs=[v2, sdxl]
+                change_modeltype_model_tuned, inputs=model_tuned, outputs=[v2, sdxl]
             )
 
         extract_button = gr.Button("Extract LoRA model")
