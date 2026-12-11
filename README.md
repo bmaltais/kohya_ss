@@ -51,6 +51,7 @@ Windows and Linux (NVIDIA CUDA, AMD ROCm, Intel Arc) are supported, as is Linux 
 - [License](#license)
 - [Change History](#change-history)
   - [Upcoming release (dev)](#upcoming-release-dev)
+  - [v27.0.0](#v2700)
   - [v26.0.0](#v2600)
 
 
@@ -389,6 +390,10 @@ The upcoming release and the last published release are detailed here. For the f
 
 This entry collects what is on the `dev` branch. The version number is set when the release is tagged. For the full list, see the pull requests merged into [`dev`](https://github.com/bmaltais/kohya_ss/pulls?q=is%3Apr+is%3Amerged+base%3Adev).
 
+Nothing yet.
+
+### v27.0.0
+
 **Breaking changes. Read before you update.**
 - **uv is the only install path.** The pip and venv scripts are gone: `setup.sh`, `setup.bat`, `setup.ps1`, `setup-3.10.bat`, `setup-runpod.sh`, `gui.sh`, `gui.bat`, `gui.ps1`, the `setup/` menu scripts, every `requirements*.txt` and `config_files/`. Point shortcuts and scripts at `gui-uv.sh` or `gui-uv.bat`. The environment lives in `.venv`, so an old `venv` folder is no longer used (#3622).
 - **Python 3.11 only** (`>=3.11,<3.12`). Python 3.10 is dropped. `uv` downloads Python 3.11 for you (#3622).
@@ -447,32 +452,4 @@ This entry collects what is on the `dev` branch. The version number is set when 
 
 ### v26.0.0
 
-**Added**
-- Lumina Image 2.0 LoRA (#3553) and full fine-tune (#3521, #3554) training support.
-- Anima LoRA (#3541), full fine-tune (#3523, #3551), ControlNet-LLLite (#3549), and advanced options: torch.compile, Qwen-Image VAE 2D, timestep visualization (#3542).
-- Native LoHa/LoKr training (`networks.loha`/`networks.lokr`) for SDXL and Anima (#3550).
-- HunyuanImage-2.1 LoRA training support (#3537).
-- LECO (concept erasure/editing) training for SD1.x/2.x and SDXL (#3539).
-- Inpainting model training support for SD1.5/SDXL (#3540).
-- `--show_timesteps` / `--show_timesteps_resolution` exposed in the GUI for DiT training, with a console/matplotlib visualization mode (#3535).
-- `--svd_lowrank_niter` exposed in the Resize LoRA tab (#3534).
-- `wd-eva02-large-tagger-v3` added to the WD14 tagger (#3315).
-- In-app documentation pointer for multi-resolution dataset TOML config (#3536).
-- "Expand all accordions" option (#3310).
-- Flux Kontext manual captioning tool, with aspect-ratio correction, delete button, target-folder suggestion, and pagination fixes (#3346 series).
-- GUI layout polish: `info=` hint text is now hover-revealed instead of always shown, and tool-button icons are bottom-aligned with their input box.
-
-**Changed**
-- Upgraded the `sd-scripts` submodule to v0.11.1 and adjusted GUI args for its refactor (#3519, #3520).
-- Refactored `lora_gui.py`, `leco_gui.py`, and the remaining GUI files onto a `FIELD_REGISTRY` + dict-adapter pattern for positional-argument safety (#3543, #3544, #3545, #3547, #3548).
-- Cleaned up HunyuanImage-2.1 LoRA arg-forwarding cosmetics (#3555).
-- Upgraded PyTorch for XPU (#3366).
-- Updated Intel packages for oneAPI compatibility (#3341).
-
-**Fixed**
-- Console scripts are now found correctly when the venv is not activated (#3552).
-- Fixed requirement installation when using system pip (#3515).
-- Fixed a TensorBoard crash on non-x86 platforms via a cross-platform AVX check (#3345).
-- Fixed installation error on Apple Silicon (M-series) Macs (#3353).
-- Fixed broken documentation links in the README (#3505).
-- Addressed review feedback across the v0.11.1 upgrade, LoRA+/TI, and FIELD_REGISTRY PRs (#3518, #3533, #3546).
+See the [v26.0.0 release notes](https://github.com/bmaltais/kohya_ss/releases/tag/v26.0.0).
