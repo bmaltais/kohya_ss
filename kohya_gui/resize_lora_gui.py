@@ -1,5 +1,4 @@
 import gradio as gr
-import subprocess
 import os
 import sys
 from .common_gui import (
@@ -11,6 +10,7 @@ from .common_gui import (
     setup_environment,
 )
 
+from .class_tool_runner import ToolRunner
 from .custom_logging import setup_logging
 
 # Set up logging
@@ -22,6 +22,8 @@ save_style_symbol = "\U0001f4be"  # 💾
 document_symbol = "\U0001f4c4"  # 📄
 
 PYTHON = sys.executable
+
+runner = ToolRunner()
 
 
 def resize_lora(
@@ -108,13 +110,8 @@ def resize_lora(
     log.info(f"Executing command: {command_to_run}")
 
     # Run the command in the sd-scripts folder context
-    result = subprocess.run(run_cmd, env=env)
-
-    if result.returncode != 0:
-        log.error(f"Resizing failed (exit code {result.returncode}), see the console")
-        return
-
-    log.info("Done resizing...")
+    returncode = runner.run(run_cmd, env=env)
+    runner.report(log, returncode, "resizing")
 
 
 ###
@@ -257,7 +254,9 @@ def gradio_resize_lora_tab(
                 interactive=True,
             )
 
-        convert_button = gr.Button("Resize model")
+        with gr.Row():
+            convert_button = gr.Button("Resize model")
+            runner.stop_button()
 
         convert_button.click(
             resize_lora,

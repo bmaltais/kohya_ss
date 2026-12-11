@@ -1,5 +1,4 @@
 import gradio as gr
-import subprocess
 import os
 import sys
 from .common_gui import (
@@ -11,6 +10,7 @@ from .common_gui import (
     setup_environment,
 )
 
+from .class_tool_runner import ToolRunner
 from .custom_logging import setup_logging
 
 # Set up logging
@@ -22,6 +22,8 @@ save_style_symbol = "\U0001f4be"  # 💾
 document_symbol = "\U0001f4c4"  # 📄
 
 PYTHON = sys.executable
+
+runner = ToolRunner()
 
 
 def merge_lycoris(
@@ -67,9 +69,8 @@ def merge_lycoris(
     log.info(f"Executing command: {command_to_run}")
 
     # Run the command in the sd-scripts folder context
-    subprocess.run(run_cmd, env=env)
-
-    log.info("Done merging...")
+    returncode = runner.run(run_cmd, env=env)
+    runner.report(log, returncode, "merging")
 
 
 ###
@@ -237,7 +238,9 @@ def gradio_merge_lycoris_tab(headless=False):
             is_sdxl = gr.Checkbox(label="is SDXL", value=False, interactive=True)
             is_v2 = gr.Checkbox(label="is v2", value=False, interactive=True)
 
-        merge_button = gr.Button("Merge model")
+        with gr.Row():
+            merge_button = gr.Button("Merge model")
+            runner.stop_button()
 
         merge_button.click(
             merge_lycoris,

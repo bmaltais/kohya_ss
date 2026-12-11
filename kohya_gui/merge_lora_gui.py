@@ -1,6 +1,5 @@
 # Standard library imports
 import os
-import subprocess
 import sys
 
 # Third-party imports
@@ -16,6 +15,7 @@ from .common_gui import (
     setup_environment,
     warn_zero_ratio_loras,
 )
+from .class_tool_runner import ToolRunner
 from .custom_logging import setup_logging
 from .sd_modeltype import SDModelType
 
@@ -28,6 +28,8 @@ save_style_symbol = "\U0001f4be"  # 💾
 document_symbol = "\U0001f4c4"  # 📄
 
 PYTHON = sys.executable
+
+runner = ToolRunner()
 
 
 def check_model(model):
@@ -358,7 +360,9 @@ class GradioMergeLoRaTab:
                     show_progress=False,
                 )
 
-            merge_button = gr.Button("Merge model")
+            with gr.Row():
+                merge_button = gr.Button("Merge model")
+                runner.stop_button()
 
             merge_button.click(
                 self.merge_lora,
@@ -458,6 +462,5 @@ class GradioMergeLoRaTab:
         log.info(f"Executing command: {command_to_run}")
 
         # Run the command in the sd-scripts folder context
-        subprocess.run(run_cmd, env=env)
-
-        log.info("Done merging...")
+        returncode = runner.run(run_cmd, env=env)
+        runner.report(log, returncode, "merging")
