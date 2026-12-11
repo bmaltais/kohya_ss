@@ -208,6 +208,11 @@
 .v2-field {
     min-width: 0; /* allow shrink so rows of 3-4 fields don't overflow */
 }
+/* The tab's sections sit closer than Gradio's default gap between blocks, so the
+   closed ones (Dataset Preparation included) keep the default page short. */
+.v2-training-tab {
+    --layout-gap: 0.5rem;
+}
 /* Rows of packed fields sit closer than Gradio's default gap between blocks. */
 .v2-section {
     --layout-gap: 0.6rem;
