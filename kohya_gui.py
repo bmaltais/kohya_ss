@@ -2,10 +2,10 @@ import os
 import argparse
 import contextlib
 
-# Quiet TensorFlow C++ INFO noise (oneDNN notices) before any import that may
-# pull TF in transitively (e.g. transformers BLIP2 / WD14 Keras path).
-# setdefault keeps user/shell overrides. Matches setup_environment() for train
-# subprocesses (TF_ENABLE_ONEDNN_OPTS).
+# TensorFlow is no longer a dependency (transformers 5 dropped its TF/Jax paths).
+# These only quiet TF's C++ INFO noise (oneDNN notices) when a user installs it
+# for the WD14 Keras path. setdefault keeps user/shell overrides. Matches
+# setup_environment() for train subprocesses (TF_ENABLE_ONEDNN_OPTS).
 os.environ.setdefault("TF_ENABLE_ONEDNN_OPTS", "0")
 os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
 

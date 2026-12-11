@@ -59,7 +59,7 @@ conflicts = [
     [{ group = "macos" }, { group = "xpu" }],
     [{ group = "rocm" }, { group = "xpu" }],
 ]
-# macOS Intel has no torch wheels new enough for transformers 4.54: unsupported.
+# macOS Intel has no torch wheels new enough (>=2.6, needed by diffusers 0.40): unsupported.
 environments = [
     "sys_platform == 'linux' and platform_machine == 'x86_64'",
     "sys_platform == 'win32'",

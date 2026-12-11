@@ -9,8 +9,9 @@ from .custom_logging import setup_logging
 # Set up logging
 log = setup_logging()
 
-# Salesforce/blip2-opt-2.7b tip tokenizer JSON breaks TokenizerFast (ModelWrapper)
-# with transformers==4.54.1. Pin a known-good revision (#2992, #3037, #3367).
+# Salesforce/blip2-opt-2.7b tip tokenizer JSON broke TokenizerFast (ModelWrapper)
+# under transformers 4.54 (#2992, #3037, #3367). Keep the known-good revision
+# pinned; the tip is not re-verified on transformers 5.
 BLIP2_MODEL_ID = "Salesforce/blip2-opt-2.7b"
 BLIP2_HF_REVISION = "51572668da0eb669e01a189dc22abe6088589a24"
 
@@ -57,8 +58,8 @@ def get_blip2_model_load_kwargs(dtype=None):
 
 
 def load_model():
-    # Lazy import: transformers' Blip2 stack pulls TensorFlow at import time
-    # (oneDNN INFO spam + slower GUI cold start). Only needed when captioning.
+    # Lazy import: the transformers Blip2 stack is slow to import and only
+    # needed when captioning, so keep it out of the GUI cold start.
     from transformers import Blip2Processor, Blip2ForConditionalGeneration
 
     device = get_caption_device()
