@@ -24,6 +24,7 @@ from kohya_gui.settings_gui import settings_tab
 from kohya_gui.custom_logging import setup_logging
 from kohya_gui.common_gui import (
     HEADLESS_RECOMMENDATION_MESSAGE,
+    ensure_local_bypasses_proxy,
     should_recommend_headless,
 )
 from kohya_gui.localization_ext import add_javascript
@@ -194,6 +195,9 @@ def UI(**kwargs):
             "The GUI is reachable from other machines (--listen/--share) without --username and --password: "
             "anyone who can reach it can run training and read or write files as this user."
         )
+
+    # Gradio's local startup check must not go through an HTTP proxy (#2399)
+    ensure_local_bypasses_proxy(launch_params.get("server_name"))
 
     # Launch the Gradio interface with the specified parameters
     ui_interface.launch(**launch_params)
