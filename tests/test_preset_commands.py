@@ -91,10 +91,6 @@ KNOWN_MISMATCHES: dict[tuple[str, str], str] = {
     ("toml-key", "train_text_encoder"): (
         "flux/anima/lumina fine-tune trainers have no train_text_encoder: silently ignored"
     ),
-    ("toml-value", "bucket_reso_steps"): (
-        "presets store 64.0 / 1.0 and the GUI passes the float through; the "
-        "parser declares int, and TOML values skip argparse's int() conversion"
-    ),
     ("toml-value", "dynamo_backend"): (
         "GUI writes accelerate's 'no'; the parser's choices exclude it. TOML values "
         "skip argparse, and sd-scripts reads it only with --torch_compile: benign"
