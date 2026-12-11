@@ -19,8 +19,8 @@ log = setup_logging()
 old_onnx_value = True
 
 # Same pattern as BLIP captioning: run the tagger with the venv Python.
-# accelerate launch is unnecessary for single-process ONNX tagging and pulls
-# TensorFlow via TensorBoard (#3422 / #3577 Phase 1).
+# accelerate launch is unnecessary for single-process ONNX tagging
+# (#3422 / #3577 Phase 1).
 PYTHON = sys.executable
 
 # Repo IDs exposed in the UI (include changelog models such as eva02 v3).
