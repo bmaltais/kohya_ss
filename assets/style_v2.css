@@ -208,47 +208,42 @@
 .v2-field {
     min-width: 0; /* allow shrink so rows of 3-4 fields don't overflow */
 }
+/* Rows of packed fields sit closer than Gradio's default gap between blocks. */
+.v2-section {
+    --layout-gap: 0.6rem;
+}
 
-/* ── path-field Browse button: same visual recipe as legacy's
-   #open_folder / #open_folder_small (assets/style.css), scoped by class
-   since v2 has many instances instead of one fixed id per GUI ──────────── */
+/* ── path-field Browse button: an icon button as tall as the input and level
+   with it (the field's label and help sit above the input, so the button
+   sits at the row's bottom, one block padding plus the border up). The text
+   inside ("Browse for a folder") is the accessible name; the icon is drawn
+   over it. Colors come from the theme's secondary-button variables, so it
+   matches Open/Save and dark mode and hover come free. ────────────────── */
 .v2-path-row {
-    align-items: stretch;
+    align-items: stretch !important;
     gap: 0.35rem;
 }
 .v2-path-browse {
+    --v2-browse-icon: none;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    /* height is intentionally left unset (auto): .v2-path-row and
-       .v2-field-row both use align-items: stretch, and flexbox only
-       stretches a flex item's cross-size when that size is auto. Setting
-       "height: 100%" here (a prior attempt) actually broke stretching --
-       an explicit height opts the item OUT of stretch, and the 100% then
-       can't resolve because the row's own height is itself flex-computed
-       rather than an explicit pixel value, so it collapsed back to the
-       button's tiny intrinsic content size. Leaving height auto lets the
-       parent rows' stretch do the sizing instead. Width stays a fixed
-       absolute unit for the reason the old height comment explained --
-       Gradio's nested em-based button/lg/svelte-scoped rules compound
-       against a self-referential "Nem", so pinning width needs a stable
-       absolute unit rather than em. */
+    box-sizing: border-box;
+    align-self: flex-end;
+    /* 40px is the height of a Gradio textbox input in this theme. */
+    height: 40px !important;
+    min-height: 40px !important;
+    margin-bottom: calc(var(--block-padding-y, 10px) + 1px);
+    /* Width stays an absolute unit: Gradio's em-based button rules compound
+       against a self-referential "Nem" otherwise. */
     width: 2.5rem !important;
     min-width: 2.5rem !important;
     max-width: 2.5rem !important;
     flex-grow: 0 !important;
     flex-shrink: 0 !important;
     padding: 0 !important;
-    font-size: 1.1rem;
+    font-size: 0 !important;
     cursor: pointer;
-    /* Colors, border, and hover/active/dark states are intentionally NOT
-       set here: Open/Save/Save as (tab_builder.py's button_open etc.)
-       are plain gr.Button() with no elem_classes, so they render with
-       Gradio's stock secondary-button theme rules. Reusing the same
-       --button-secondary-* theme variables (rather than hardcoded
-       colors) makes this button pixel-identical to those, and gets
-       dark mode and hover for free instead of needing a `.dark` block
-       to keep in sync by hand. */
     color: var(--button-secondary-text-color);
     background: var(--button-secondary-background-fill);
     border: var(--button-border-width) solid var(--button-secondary-border-color);
@@ -256,16 +251,51 @@
     box-shadow: var(--button-secondary-shadow);
     transition: background 0.2s, border 0.2s, color 0.2s, box-shadow 0.2s;
 }
+.v2-path-browse::before {
+    content: "";
+    width: 1.15rem;
+    height: 1.15rem;
+    background: currentColor;
+    -webkit-mask: var(--v2-browse-icon) center / contain no-repeat;
+    mask: var(--v2-browse-icon) center / contain no-repeat;
+}
+.v2-path-browse-folder {
+    --v2-browse-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3C/svg%3E");
+}
+.v2-path-browse-file {
+    --v2-browse-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 3v5h5'/%3E%3C/svg%3E");
+}
 .v2-path-browse:hover,
-.v2-path-browse:focus {
+.v2-path-browse:focus-visible {
     color: var(--button-secondary-text-color-hover);
     background: var(--button-secondary-background-fill-hover);
     border-color: var(--button-secondary-border-color-hover);
     box-shadow: var(--button-secondary-shadow-hover);
-    outline: none;
+}
+.v2-path-browse:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
 }
 
-/* ── a required task field shows its help under the label, not only on hover
+/* ── under 1000 px a path never shares its row (an input would shrink below
+   a usable width), and the other fields wrap rather than squeeze ────────── */
+@media (max-width: 1000px) {
+    .v2-field-row {
+        flex-wrap: wrap;
+    }
+    /* !important: Gradio sets each child's flex and min-width inline. */
+    .v2-field-row .v2-path-row {
+        flex: 1 1 100% !important;
+    }
+    /* Gradio wraps a row's fields in a ".form" flex box of their own. */
+    .v2-field-row > :not(.v2-path-row),
+    .v2-field-row > .form > :not(.v2-path-row) {
+        flex: 1 1 18rem !important;
+        min-width: 18rem !important;
+    }
+}
+
+/* ── an essential field shows its help under the label, not only on hover
    (the hover tooltip's own rules are in style.css) ───────────────────────── */
 .v2-help-inline .info-text {
     position: static;
@@ -292,17 +322,46 @@
     display: none !important;
 }
 
-/* ── filter clear button: sits beside the filter box in the toolbar and lines
-   up with the input rather than the label above it ──────────────────────── */
+/* ── filter clear button: drawn inside the right end of the filter input
+   (the toolbar is its positioning box; the filter is its last child) ─────── */
 .v2-toolbar {
+    position: relative;
     align-items: flex-end;
 }
+.v2-filter input,
+.v2-filter textarea {
+    padding-right: 2.5rem !important;
+}
 .v2-filter-clear {
-    flex: 0 0 auto;
-    width: 2.5rem;
-    min-width: 2.5rem;
-    max-width: 2.5rem;
-    padding: 0;
+    position: absolute;
+    right: calc(var(--block-padding-x, 12px) + 4px);
+    bottom: calc(var(--block-padding-y, 10px) + 1px + 8px);
+    z-index: 2;
+    width: 1.5rem;
+    min-width: 1.5rem !important;
+    max-width: 1.5rem;
+    height: 1.5rem;
+    min-height: 0 !important;
+    padding: 0 !important;
+    line-height: 1;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    color: var(--body-text-color-subdued);
+}
+.v2-filter-clear:hover {
+    color: var(--body-text-color);
+    background: var(--background-fill-secondary);
+}
+
+/* ── Essentials: set apart from the other sections by an accent edge and a
+   faint tint of the accent (theme variables, so light and dark both work) ── */
+.v2-section-essentials {
+    border-left: 4px solid var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 5%, var(--background-fill-primary));
+}
+.dark .v2-section-essentials {
+    background: color-mix(in srgb, var(--color-accent) 9%, var(--background-fill-primary));
 }
 
 /* ── action bar: Start, Stop, Print, Save config stay at the bottom of the

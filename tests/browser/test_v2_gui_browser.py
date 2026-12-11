@@ -344,6 +344,9 @@ def test_filter_shows_matches_and_every_way_of_clearing_restores_the_page(page):
 
 
 def field_value(page, training_type, name):
+    checked = page.locator(f"#v2_{training_type}_{name} input[type=radio]:checked")
+    if checked.count():
+        return checked.evaluate("e => e.value")
     box = page.locator(
         f"#v2_{training_type}_{name} input, #v2_{training_type}_{name} textarea"
     ).first
@@ -564,19 +567,19 @@ def test_essentials_is_set_apart_from_the_other_sections(page):
 
 
 def max_gap_between_rows(page, training_type):
-    """Largest vertical gap (px) between consecutive visible rows of fields in
-    the tab's open sections: a hidden field's leftover band shows up here."""
+    """Largest vertical gap (px) between consecutive visible rows of fields
+    within a section: a hidden field's leftover band shows up here."""
     return page.evaluate(
         """(tt) => {
-            const rows = [...document.querySelectorAll(`.v2-training-tab .v2-row-group`)]
-                .filter((g) => g.closest(`[id^="v2_${tt}_section_"]`) && g.getClientRects().length)
-                .map((g) => g.getBoundingClientRect())
-                .sort((a, b) => a.top - b.top);
             let gap = 0;
-            for (let i = 1; i < rows.length; i++) {
-                if (rows[i].top - rows[i - 1].bottom < 400)
+            document.querySelectorAll(`[id^="v2_${tt}_section_"]`).forEach((section) => {
+                const rows = [...section.querySelectorAll(".v2-row-group")]
+                    .filter((g) => g.getClientRects().length)
+                    .map((g) => g.getBoundingClientRect())
+                    .sort((a, b) => a.top - b.top);
+                for (let i = 1; i < rows.length; i++)
                     gap = Math.max(gap, rows[i].top - rows[i - 1].bottom);
-            }
+            });
             return gap;
         }""",
         training_type,
@@ -598,11 +601,12 @@ def test_paths_stay_readable_at_800_px(page):
     page.set_viewport_size({"width": 800, "height": 1000})
     open_sections(page, "lora")
     widths = page.evaluate(
-        """() => [...document.querySelectorAll(".v2-path-row input, .v2-path-row textarea")]
+        """() => [...document.querySelectorAll(
+                ".v2-field input[type=text], .v2-field textarea")]
             .filter((e) => e.getClientRects().length)
             .map((e) => [e.closest(".v2-field").id, Math.round(e.getBoundingClientRect().width)])"""
     )
-    assert len(widths) >= 4, widths
+    assert len(widths) >= 20, widths
     narrow = [w for w in widths if w[1] < 250]
     assert not narrow, narrow
     assert page.evaluate(

@@ -40,7 +40,7 @@ from kohya_gui.redaction import is_secret_key, redact_command
 
 from .builder import build_components, initial_value
 from .config_io import build_run_config, load_config, save_config
-from .essentials import ESSENTIALS, ESSENTIALS_HELP, ESSENTIALS_SECTION
+from .essentials import ESSENTIALS, ESSENTIALS_SECTION
 from .fields import FieldRegistry, FieldSpec
 from .layout_map import (
     OPEN_BY_DEFAULT,
@@ -51,6 +51,7 @@ from .layout_map import (
 )
 from .legacy_import import import_json
 from .registry import SD_SCRIPTS_BACKEND
+from .row_packing import pack_rows, sort_specs_for_rows
 from .visibility import (
     field_visibility,
     group_visibility,
@@ -58,9 +59,6 @@ from .visibility import (
     section_of,
     section_visibility,
 )
-
-# Cap inputs per gr.Row (legacy GUI typically packs 2–4)
-_MAX_PER_ROW = 4
 
 
 def _accelerate_launch_flags(values: dict) -> list:
@@ -246,65 +244,6 @@ def _group_specs_by_section(
     return ordered
 
 
-def _sort_specs_for_rows(specs: list[FieldSpec]) -> list[FieldSpec]:
-    """Stable-sort so specs that share a layout row key become adjacent.
-
-    FieldSpecs are stored alphabetically in the registry, but legacy row
-    membership groups fields that may sit far apart alphabetically. Event
-    wiring is rebuilt from ``registry.names()`` regardless of creation order,
-    so reordering for layout is safe.
-    """
-    first_row_index: dict[str, int] = {}
-    for i, spec in enumerate(specs):
-        key = layout_for(spec.name).row
-        if key is not None and key not in first_row_index:
-            first_row_index[key] = i
-
-    def sort_key(pair: tuple[int, FieldSpec]) -> tuple[int, int]:
-        i, spec = pair
-        key = layout_for(spec.name).row
-        group = first_row_index[key] if key is not None else i
-        return (group, i)
-
-    return [spec for _, spec in sorted(enumerate(specs), key=sort_key)]
-
-
-def _pack_rows(specs: list[FieldSpec]) -> list[list[FieldSpec]]:
-    """Pack specs sharing a layout row key into chunks of ≤_MAX_PER_ROW.
-
-    Callers should pass specs already ordered by ``_sort_specs_for_rows``.
-    """
-    rows: list[list[FieldSpec]] = []
-    current_key: Optional[str] = object()  # sentinel
-    current: list[FieldSpec] = []
-
-    def flush():
-        nonlocal current
-        if current:
-            rows.append(current)
-            current = []
-
-    for spec in specs:
-        lay = layout_for(spec.name)
-        key = lay.row
-        if key is None:
-            flush()
-            rows.append([spec])
-            current_key = object()
-            continue
-        if key != current_key:
-            flush()
-            current_key = key
-            current = [spec]
-        else:
-            current.append(spec)
-            if len(current) >= _MAX_PER_ROW:
-                flush()
-                current_key = key  # allow continuation under same key
-    flush()
-    return rows
-
-
 def build_training_tab(
     registry: FieldRegistry,
     derive: Callable[[dict, str], dict],
@@ -407,17 +346,15 @@ def build_training_tab(
             ) as acc:
                 section_accordions[section] = acc
                 if section == ESSENTIALS_SECTION:
-                    # In the order of the ESSENTIALS table, one field a row.
+                    # In the order of the ESSENTIALS table, packed by width.
                     order = ESSENTIALS[training_type]
-                    section_rows = [
-                        [s]
-                        for s in sorted(
-                            section_specs, key=lambda s: order.index(s.name)
-                        )
-                    ]
+                    section_rows = pack_rows(
+                        sorted(section_specs, key=lambda s: order.index(s.name)),
+                        ignore_row_keys=True,
+                    )
                 else:
                     # Cluster shared row keys before packing (registry order is alpha)
-                    section_rows = _pack_rows(_sort_specs_for_rows(section_specs))
+                    section_rows = pack_rows(sort_specs_for_rows(section_specs))
                 for row_specs in section_rows:
                     # "v2-row-group" is always present (Row or Column) so a
                     # packed row whose fields are all hidden (by architecture
@@ -468,11 +405,10 @@ def build_training_tab(
                                     elem_id_prefix=f"v2_{training_type}",
                                     elem_classes=["v2-field"]
                                     + (
-                                        # a required task field's help is
-                                        # shown, not only on hover
+                                        # an essential field's help is shown,
+                                        # not only on hover
                                         ["v2-help-inline"]
-                                        if spec.name
-                                        in ESSENTIALS_HELP.get(training_type, {})
+                                        if section == ESSENTIALS_SECTION
                                         else []
                                     ),
                                     visible=initial_visible[spec.name],
@@ -481,14 +417,20 @@ def build_training_tab(
                                 if kind:
                                     textbox = next(iter(built.values()))
                                     textbox.scale = 1
-                                    icon = "📂" if kind == "folder" else "📄"
+                                    # The text is the accessible name; the
+                                    # icon is drawn by CSS (style_v2.css).
+                                    browse_text = (
+                                        "Browse for a folder"
+                                        if kind == "folder"
+                                        else "Browse for a file"
+                                    )
                                     # scale=0 means "don't flex-grow, size to
                                     # content/min_width" in Gradio; scale=1
                                     # (like the textbox) would claim an equal
                                     # share of the row instead of staying a
                                     # compact icon button.
                                     button = gr.Button(
-                                        icon,
+                                        browse_text,
                                         scale=0,
                                         min_width=0,
                                         visible=initial_visible[spec.name]
@@ -513,8 +455,8 @@ def build_training_tab(
                             for name, comp in built.items():
                                 components[name] = comp
                                 lay = layout_for(name)
-                                label = lay.label or spec.label or name
-                                info = lay.info or spec.info or ""
+                                label = spec.label or lay.label or name
+                                info = spec.info or lay.info or ""
                                 field_id = f"v2_{training_type}_{name}"
                                 filter_haystack[field_id] = f"{name} {label} {info}"
                                 filter_sections[field_id] = section_id
