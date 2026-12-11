@@ -3,12 +3,11 @@ name = "kohya-ss"
 version = "26.0.0"
 description = "Kohya_ss GUI"
 readme = "README.md"
-requires-python = ">=3.10,<3.12"
+requires-python = ">=3.11,<3.12"
 dependencies = [
     "accelerate>=1.7.0",
     "aiofiles==23.2.1",
     "altair==4.2.2",
-    "bitsandbytes>=0.45.0",
     "dadaptation==3.2",
     "diffusers[torch]==0.32.2",
     "easygui==0.98.3",
@@ -26,7 +25,6 @@ dependencies = [
     "numpy>=1.26.0,<2",
     "omegaconf==2.3.0",
     "onnx==1.17.0",
-    "onnxruntime-gpu==1.19.2",
     "open-clip-torch==2.32.0",
     "opencv-python==4.10.0.84",
     "pip",
@@ -44,47 +42,93 @@ dependencies = [
     "timm>=0.9.2",
     "tk==0.1.0",
     "toml==0.10.2",
-    "torch>=2.5.0",
-    "torchvision>=0.20.0",
     "transformers==4.54.1",
-    "triton>=3.1.0; sys_platform == 'linux'",
     "voluptuous==0.15.2",
     "wandb==0.18.0",
-    "xformers>=0.0.30",
+]
+
+
+[tool.uv]
+# One GPU stack per install. cuda and macos are marker-gated, so both are safe
+# defaults on every OS; rocm and xpu are opt-in (see docs/Installation/).
+default-groups = ["dev", "cuda", "macos"]
+conflicts = [
+    [{ group = "cuda" }, { group = "rocm" }],
+    [{ group = "cuda" }, { group = "xpu" }],
+    [{ group = "macos" }, { group = "rocm" }],
+    [{ group = "macos" }, { group = "xpu" }],
+    [{ group = "rocm" }, { group = "xpu" }],
+]
+# macOS Intel has no torch wheels new enough for transformers 4.54: unsupported.
+environments = [
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "sys_platform == 'win32'",
+    "sys_platform == 'darwin' and platform_machine == 'arm64'",
 ]
 
 [tool.uv.sources]
+library = { path = "sd-scripts" }
 torch = [
-  { index = "pytorch-cu128", marker = "sys_platform == 'linux'" },
-  { index = "pytorch-cu128", marker = "sys_platform == 'win32'" }
+    { index = "pytorch-cu128", group = "cuda" },
+    { index = "pytorch-rocm", group = "rocm" },
+    { index = "pytorch-xpu", group = "xpu" },
 ]
 torchvision = [
-  { index = "pytorch-cu128", marker = "sys_platform == 'linux'" },
-  { index = "pytorch-cu128", marker = "sys_platform == 'win32'" }
+    { index = "pytorch-cu128", group = "cuda" },
+    { index = "pytorch-rocm", group = "rocm" },
+    { index = "pytorch-xpu", group = "xpu" },
 ]
-xformers = [
-  { index = "pytorch-cu128", marker = "sys_platform == 'linux'" },
-  { index = "pytorch-cu128", marker = "sys_platform == 'win32'" }
-]
-library = { path = "sd-scripts" }
-
-[[tool.uv.index]]
-name = "pytorch-cu124"
-url = "https://download.pytorch.org/whl/cu124"
-explicit = true
-
-[[tool.uv.index]]
-name = "pytorch-cu126"
-url = "https://download.pytorch.org/whl/cu126"
-explicit = true
+xformers = { index = "pytorch-cu128", group = "cuda" }
+pytorch-triton-rocm = { index = "pytorch-rocm", group = "rocm" }
+pytorch-triton-xpu = { index = "pytorch-xpu", group = "xpu" }
 
 [[tool.uv.index]]
 name = "pytorch-cu128"
 url = "https://download.pytorch.org/whl/cu128"
 explicit = true
 
+[[tool.uv.index]]
+name = "pytorch-rocm"
+url = "https://download.pytorch.org/whl/rocm6.3"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-xpu"
+url = "https://download.pytorch.org/whl/xpu"
+explicit = true
+
 [dependency-groups]
 dev = [
     "black>=26.5.1",
     "pytest>=9.1.1",
+]
+# NVIDIA (Linux, Windows). Default.
+cuda = [
+    "bitsandbytes>=0.45.0; sys_platform != 'darwin'",
+    "onnxruntime-gpu==1.19.2; sys_platform != 'darwin'",
+    "torch>=2.5.0; sys_platform != 'darwin'",
+    "torchvision>=0.20.0; sys_platform != 'darwin'",
+    "triton>=3.1.0; sys_platform == 'linux'",
+    "xformers>=0.0.30; sys_platform != 'darwin'",
+]
+# macOS Apple Silicon (MPS). torchvision 0.23.0 requires exactly torch 2.8.0.
+# No bitsandbytes (CUDA/ROCm only) and no xformers.
+macos = [
+    "onnxruntime==1.17.1; sys_platform == 'darwin'",
+    "torch==2.8.0; sys_platform == 'darwin'",
+    "torchvision==0.23.0; sys_platform == 'darwin'",
+]
+# AMD ROCm 6.3 (Linux).
+rocm = [
+    "onnxruntime==1.22.0; sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "pytorch-triton-rocm; sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "torch==2.7.1; sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "torchvision==0.22.1; sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+# Intel Arc / native PyTorch XPU (Linux).
+xpu = [
+    "onnxruntime-openvino==1.22.0; sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "pytorch-triton-xpu; sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "torch==2.7.1; sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "torchvision==0.22.1; sys_platform == 'linux' and platform_machine == 'x86_64'",
 ]
