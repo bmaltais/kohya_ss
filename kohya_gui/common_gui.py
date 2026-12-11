@@ -3,7 +3,7 @@ try:
 except ImportError:
     pass
 from easygui import msgbox, ynbox
-from typing import Mapping, Optional
+from typing import Mapping, MutableMapping, Optional
 from .custom_logging import setup_logging
 from .redaction import is_secret_key, redact_toml_text
 from .sd_modeltype import SDModelType
@@ -158,6 +158,53 @@ def should_recommend_headless(
             return True
 
     return False
+
+
+_PROXY_VARS = (
+    "HTTP_PROXY",
+    "http_proxy",
+    "HTTPS_PROXY",
+    "https_proxy",
+    "ALL_PROXY",
+    "all_proxy",
+)
+_LOCAL_HOSTS = ("localhost", "127.0.0.1", "::1")
+
+
+def ensure_local_bypasses_proxy(
+    listen: Optional[str] = None,
+    *,
+    environ: Optional[MutableMapping[str, str]] = None,
+) -> None:
+    """
+    Keep Gradio's local startup check off the HTTP proxy (#2399).
+
+    Gradio probes its own URL with httpx, which honours HTTP(S)_PROXY; without a
+    localhost exclusion the probe fails and launch() demands a share link. This
+    appends the local hosts, plus a specific --listen host, to NO_PROXY/no_proxy.
+
+    It acts only when a proxy variable is already set: a lone NO_PROXY makes
+    urllib ignore the Windows registry proxy for the whole process.
+
+    Parameters:
+        listen: The --listen host (a wildcard or local address adds nothing new).
+        environ: Environment to edit (defaults to os.environ; injectable for tests).
+    """
+    env = os.environ if environ is None else environ
+    if not any(env.get(key) for key in _PROXY_VARS):
+        return
+
+    hosts = list(_LOCAL_HOSTS)
+    if listen and listen not in ("0.0.0.0", "::", *_LOCAL_HOSTS):
+        hosts.append(listen)
+    # urllib/httpx prefer the lowercase name when both exist, so both must carry
+    # the union of the user's entries or one of them would hide the other's.
+    merged = []
+    for key in ("NO_PROXY", "no_proxy"):
+        merged += [h.strip() for h in env.get(key, "").split(",") if h.strip()]
+    merged += hosts
+    value = ",".join(dict.fromkeys(merged))
+    env["NO_PROXY"] = env["no_proxy"] = value
 
 
 HEADLESS_RECOMMENDATION_MESSAGE = (
