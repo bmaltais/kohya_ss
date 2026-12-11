@@ -8,12 +8,13 @@
 - [Clone the Repository](#clone-the-repository)
 - [Start the GUI](#start-the-gui)
   - [AMD ROCm and Intel Arc](#amd-rocm-and-intel-arc)
+  - [Linux ARM64 (NVIDIA DGX Spark / GB10)](#linux-arm64-nvidia-dgx-spark--gb10)
   - [Available CLI Options](#available-cli-options)
 - [Upgrade Instructions](#upgrade-instructions)
 
 ## Prerequisites
 
-- **Linux x86_64.** Linux ARM64 is not supported.
+- **Linux x86_64 or aarch64.** x86_64 supports NVIDIA, AMD and Intel Arc. aarch64 (ARM64) supports NVIDIA only; see [Linux ARM64](#linux-arm64-nvidia-dgx-spark--gb10).
 - **Git** – required for cloning the repository and its submodule.
 - **[uv](https://astral.sh/uv)** – `gui-uv.sh` offers to install it for you on first run.
 - **Python** – not needed. `uv` downloads Python 3.11 (the version in `.python-version`) by itself.
@@ -62,6 +63,13 @@ NVIDIA is the default. For other GPUs add one flag. It selects a different `uv` 
 Pass the flag on every launch. Switching between GPU types makes `uv` reinstall PyTorch. These two groups do not include `xformers` or `bitsandbytes` and cannot be mixed with the CUDA one.
 
 Without the script, the equivalent commands are `uv run --no-default-groups --group rocm kohya_gui.py` and `uv run --no-default-groups --group xpu kohya_gui.py`.
+
+### Linux ARM64 (NVIDIA DGX Spark / GB10)
+
+`./gui-uv.sh` works unchanged on Linux aarch64 with an NVIDIA GPU, such as the DGX Spark (GB10) or a Grace based server. `uv` picks the aarch64 build of PyTorch (`torch 2.11.0+cu128`) from the PyTorch CUDA 12.8 index, together with `bitsandbytes` and `onnxruntime-gpu` (`1.32.0`, the first release with an aarch64 wheel; it is built for CUDA 13, which the device's driver and CUDA install provide). There is no `xformers` build for aarch64, so training uses PyTorch's built-in attention (SDPA).
+
+- AMD ROCm (`--use-rocm`) and Intel Arc (`--use-ipex`) are x86_64 only.
+- Everything else (`gui-uv.sh`, upgrade, CLI options) is the same as on x86_64.
 
 ### Available CLI Options
 
