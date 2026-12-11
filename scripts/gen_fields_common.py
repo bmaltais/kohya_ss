@@ -6,6 +6,7 @@ layout_map group/label/info, and curated free-text→dropdown choices.
 
 from __future__ import annotations
 
+import itertools
 import os
 import re
 import sys
@@ -43,6 +44,12 @@ def english_only_help(text: str) -> str:
     for sep in (" / ", "／"):
         if sep in text:
             parts = [p.strip() for p in text.split(sep) if p.strip()]
+            # An " / " inside the English half ("--logit_mean / --logit_std")
+            # is not the separator: keep every leading part before the first
+            # one that contains CJK.
+            leading = list(itertools.takewhile(lambda p: not _CJK_RE.search(p), parts))
+            if leading and sep == " / ":
+                return " / ".join(leading)
             non_cjk = [p for p in parts if not _CJK_RE.search(p)]
             if non_cjk:
                 return non_cjk[0]

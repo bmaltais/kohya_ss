@@ -92,7 +92,7 @@ RENAME_MAP = {
 
 # Move 7 known-defect register (tier 2): old GUI provably emits a key no
 # Finetune-family sd-scripts parser accepts (Move 4 gap analysis,
-# wargame/reference/gap-analysis-finetune.md).
+# kohya_gui_v2/reference/gap-analysis-finetune.md).
 KNOWN_DEFECT_OLD_GUI_ONLY = {
     "noise_offset_type",  # dead across all 6 archs (gap-analysis summary)
 }

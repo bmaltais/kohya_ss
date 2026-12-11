@@ -7,8 +7,8 @@ Three directions, per the wargame plan:
     sd-scripts parser;
 (3) every exclude disposition carries a reason string in the fixture.
 
-Reference: wargame/reference/gap-analysis-dreambooth.md,
-wargame/reference/arch-matrix-dreambooth.md.
+Reference: kohya_gui_v2/reference/gap-analysis-dreambooth.md,
+kohya_gui_v2/reference/arch-matrix-dreambooth.md.
 """
 
 import importlib
@@ -18,6 +18,7 @@ import sys
 
 import pytest
 
+from kohya_gui_v2.reference import gap_analysis_path
 from kohya_gui_v2.tabs.dreambooth_derivations import derive
 from kohya_gui_v2.tabs.dreambooth_fields import DREAMBOOTH_REGISTRY
 
@@ -26,12 +27,7 @@ pytest.importorskip(
 )
 
 SD_SCRIPTS_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "sd-scripts")
-GAP_FILE = os.path.join(
-    os.path.dirname(os.path.dirname(__file__)),
-    "wargame",
-    "reference",
-    "gap-analysis-dreambooth.md",
-)
+GAP_FILE = gap_analysis_path("dreambooth")
 
 ARCH_SCRIPTS = {
     "sd15": "train_db",

@@ -71,7 +71,7 @@ RENAME_MAP = {
 
 # Move 7 known-defect register (tier 2): old GUI provably emits a key no
 # LoRA-family sd-scripts parser accepts (confirmed via Move 4 gap analysis,
-# wargame/reference/gap-analysis-lora.md). v2 correctly omits these -- do
+# kohya_gui_v2/reference/gap-analysis-lora.md). v2 correctly omits these -- do
 # not port them. One-directional: only "present in old, absent in v2" is
 # expected for these keys.
 KNOWN_DEFECT_OLD_GUI_ONLY = {

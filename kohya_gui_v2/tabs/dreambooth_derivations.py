@@ -1,6 +1,6 @@
 """Pure derivation functions for DreamBooth fields that are not a direct
 1:1 FieldSpec -> TOML key mapping (per wargame plan Move 5's counter-move for
-derived/composite fields; see wargame/reference/arch-matrix-dreambooth.md
+derived/composite fields; see kohya_gui_v2/reference/arch-matrix-dreambooth.md
 section 3 for the source documentation of each derivation, and section 1
 for the 4-architecture script-selection table this derive() mirrors).
 

@@ -7,8 +7,8 @@ Three directions, per the wargame plan:
     sd-scripts parser;
 (3) every exclude disposition carries a reason string in the fixture.
 
-Reference: wargame/reference/gap-analysis-finetune.md,
-wargame/reference/arch-matrix-finetune.md. Note this gap-analysis file uses
+Reference: kohya_gui_v2/reference/gap-analysis-finetune.md,
+kohya_gui_v2/reference/arch-matrix-finetune.md. Note this gap-analysis file uses
 a different vocabulary than DreamBooth's: category is "port" / "defect/dead"
 / "gap candidate" (space, not hyphen), and port rows' disposition column is
 literally "port" (not "n/a").
@@ -21,6 +21,7 @@ import sys
 
 import pytest
 
+from kohya_gui_v2.reference import gap_analysis_path
 from kohya_gui_v2.tabs.finetune_derivations import derive
 from kohya_gui_v2.tabs.finetune_fields import FINETUNE_REGISTRY
 
@@ -29,12 +30,7 @@ pytest.importorskip(
 )
 
 SD_SCRIPTS_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "sd-scripts")
-GAP_FILE = os.path.join(
-    os.path.dirname(os.path.dirname(__file__)),
-    "wargame",
-    "reference",
-    "gap-analysis-finetune.md",
-)
+GAP_FILE = gap_analysis_path("finetune")
 
 ARCH_SCRIPTS = {
     "sdxl": "sdxl_train",

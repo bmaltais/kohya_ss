@@ -1,6 +1,6 @@
 """Pure derivation functions for LoRA fields that are not a direct 1:1
 FieldSpec -> TOML key mapping (per wargame plan Move 5's counter-move for
-derived/composite fields; see wargame/reference/arch-matrix-lora.md section
+derived/composite fields; see kohya_gui_v2/reference/arch-matrix-lora.md section
 3 for the source documentation of each derivation).
 
 `derive(values, arch_key)` takes the raw widget-value dict (including

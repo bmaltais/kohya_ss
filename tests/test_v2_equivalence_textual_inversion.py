@@ -51,7 +51,7 @@ RENAME_MAP = {
 
 # Move 7 known-defect register (tier 2): old GUI provably emits a key no
 # TI-family sd-scripts parser accepts (Move 4 gap analysis,
-# wargame/reference/gap-analysis-textual_inversion.md). Also includes the
+# kohya_gui_v2/reference/gap-analysis-textual_inversion.md). Also includes the
 # seeded finding: stop_text_encoder_training_pct is preserved in the JSON
 # round-trip but neither trainer script accepts it (gui_only=True in the
 # registry; see textual_inversion_fields.py) -- it never appears in either
