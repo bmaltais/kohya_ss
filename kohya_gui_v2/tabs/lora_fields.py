@@ -11,7 +11,7 @@ from dataclasses import replace
 from kohya_gui.lora_gui import LORA_TYPES_MODULE_DROPOUT, LORA_TYPES_RANK_DROPOUT
 
 from ..accelerate_launch_fields import accelerate_launch_fields
-from ..arch_scope import scope_archs
+from ..arch_scope import scope_archs, scope_choices
 from ..fields import FieldRegistry, FieldSpec, VisibleWhen, Widget
 from ..ready_defaults import ready_to_train
 from ..run_coercers import with_v1_run_coercers
@@ -790,7 +790,7 @@ LORA_REGISTRY = FieldRegistry(
         GUI_ONLY_FIELDS
         + accelerate_launch_fields("lora")
         + _with_spec_changes(
-            scope_archs(with_v1_run_coercers(LORA_FIELDS), _ARCH_SCOPES)
+            scope_choices(scope_archs(with_v1_run_coercers(LORA_FIELDS), _ARCH_SCOPES))
         ),
         "lora",
     )

@@ -310,6 +310,16 @@ TEXTUAL_INVERSION_FIELDS = [
         group="basic",
     ),
     FieldSpec(
+        name="enable_multiline_caption",
+        widget=Widget.CHECKBOX,
+        default=False,
+        label="Enable multiline caption",
+        info="use multi-line captions as they are (including line breaks). Multiple caption candidates can be separated by lines starting with `--multiline_caption_separator`, and one is chosen randomly at each step",
+        archs=None,
+        training_types=frozenset({"textual_inversion"}),
+        group="advanced",
+    ),
+    FieldSpec(
         name="enable_wildcard",
         widget=Widget.CHECKBOX,
         default=False,
@@ -1024,6 +1034,16 @@ TEXTUAL_INVERSION_FIELDS = [
         training_types=frozenset({"textual_inversion"}),
         group="accelerate_launch",
         choices=["no", "fp16", "bf16"],
+    ),
+    FieldSpec(
+        name="multiline_caption_separator",
+        widget=Widget.TEXTBOX,
+        default="---===---",
+        label="Multiline caption separator",
+        info="prefix of the lines which separate caption candidates when `--enable_multiline_caption` is enabled. Text after `#` on the line is a comment",
+        archs=None,
+        training_types=frozenset({"textual_inversion"}),
+        group="advanced",
     ),
     FieldSpec(
         name="multires_noise_discount",

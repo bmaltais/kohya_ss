@@ -1,10 +1,9 @@
 """Checkpoint B6 completeness tests (Move 5): Anima LLLite FieldSpecs.
 
-Three directions:
-(1) every gap-analysis expose/expose-advanced disposition has a FieldSpec
-    (or is a documented derivation-only key);
-(2) every non-gui_only FieldSpec name exists in the real sd-scripts parser;
-(3) every exclude disposition carries a reason string in the fixture.
+Every gap-analysis port and expose/expose-advanced row has a FieldSpec (or is
+a documented derivation-only key). The parser side (no dead FieldSpec, every
+parser arg classified, every exclusion carries a reason) is checked for all
+tabs in test_v2_sdscripts_drift.py.
 
 This is the last of the six training types (Move 5, B1-B6 complete after
 this checkpoint) and the only single-architecture tab in the project --
@@ -16,10 +15,7 @@ as LoRA's ("## Architecture: <key> (`<script>.py`, N args, single
 architecture)").
 """
 
-import importlib
-import os
 import re
-import sys
 
 import pytest
 
@@ -27,11 +23,6 @@ from kohya_gui_v2.reference import gap_analysis_path
 from kohya_gui_v2.tabs.anima_lllite_derivations import derive
 from kohya_gui_v2.tabs.anima_lllite_fields import ANIMA_LLLITE_REGISTRY
 
-# sd-scripts entry modules import torch at load time; a missing torch must
-# fail the suite, not skip it.
-import torch  # noqa: E402,F401
-
-SD_SCRIPTS_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "sd-scripts")
 GAP_FILE = gap_analysis_path("anima_lllite")
 
 MODULE_NAME = "anima_train_control_net_lllite"
@@ -61,13 +52,6 @@ NO_FIELDSPEC_EXPECTED = {
 }
 
 
-def _load_parser():
-    if SD_SCRIPTS_DIR not in sys.path:
-        sys.path.insert(0, SD_SCRIPTS_DIR)
-    mod = importlib.import_module(MODULE_NAME)
-    return mod.setup_parser()
-
-
 def _parse_gap_file():
     """Return {arch_key: [(name, category, disposition, note), ...]}."""
     text = open(GAP_FILE, encoding="utf-8").read()
@@ -91,11 +75,6 @@ def _parse_gap_file():
 @pytest.fixture(scope="module")
 def gap_rows():
     return _parse_gap_file()[ARCH_KEY]
-
-
-@pytest.fixture(scope="module")
-def parser():
-    return _load_parser()
 
 
 def test_every_expose_disposition_has_fieldspec_or_documented_derivation(gap_rows):
@@ -136,30 +115,6 @@ def test_every_port_key_has_fieldspec_or_documented_derivation(gap_rows):
         missing.append(name)
 
     assert not missing, f"port keys with no FieldSpec or derivation: {missing}"
-
-
-def test_every_exclude_disposition_has_a_reason(gap_rows):
-    missing = []
-    for name, cat, disp, note in gap_rows:
-        if cat == "gap candidate" and disp == "exclude" and not note:
-            missing.append(name)
-    assert not missing, f"exclude dispositions missing a reason: {missing}"
-
-
-def test_fieldspec_names_exist_in_real_parser(parser):
-    dests = {a.dest for a in parser._actions}
-
-    missing = []
-    for spec in ANIMA_LLLITE_REGISTRY:
-        if spec.gui_only:
-            continue
-        if spec.name not in dests:
-            missing.append(spec.name)
-
-    assert not missing, (
-        f"FieldSpecs claiming support for {MODULE_NAME} but absent from its "
-        f"real parser: {missing}"
-    )
 
 
 def test_no_duplicate_fieldspec_names():

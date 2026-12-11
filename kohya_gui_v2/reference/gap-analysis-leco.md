@@ -113,7 +113,7 @@ Port: 56 · Defect/dead: 0 · Gap candidates: 65
 | `ddp_timeout` | gap candidate | exclude | distributed-internals: DDP tuning flag. |
 | `debiased_estimation_loss` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `deepspeed` | gap candidate | exclude | distributed-internals: DeepSpeed launcher toggle, out of BackendSpec's subprocess-launch scope for now. |
-| `dynamo_backend` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `dynamo_backend` | gap candidate | exclude | accelerate-launch flag: the GUI writes it to the launcher prefix, never the TOML (see the accelerate-launch-only note above); a TOML FieldSpec would collide with it. |
 | `fp8_base` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `fused_backward_pass` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `highvram` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
@@ -242,7 +242,7 @@ Port: 56 · Defect/dead: 0 · Gap candidates: 66
 | `debiased_estimation_loss` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `deepspeed` | gap candidate | exclude | distributed-internals: DeepSpeed launcher toggle, out of BackendSpec's subprocess-launch scope for now. |
 | `disable_mmap_load_safetensors` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
-| `dynamo_backend` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `dynamo_backend` | gap candidate | exclude | accelerate-launch flag: the GUI writes it to the launcher prefix, never the TOML (see the accelerate-launch-only note above); a TOML FieldSpec would collide with it. |
 | `fp8_base` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `fused_backward_pass` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `highvram` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
@@ -297,5 +297,5 @@ Port: 56 · Defect/dead: 0 · Gap candidates: 66
 
 ## Disposition breakdown
 
-- sd15/sd2: 4 expose, 53 expose-advanced, 8 exclude, 0 defer (of 65 gap candidates)
-- sdxl: 4 expose, 54 expose-advanced, 8 exclude, 0 defer (of 66 gap candidates)
+- sd15/sd2: 4 expose, 52 expose-advanced, 9 exclude, 0 defer (of 65 gap candidates)
+- sdxl: 4 expose, 53 expose-advanced, 9 exclude, 0 defer (of 66 gap candidates)
