@@ -46,7 +46,7 @@ $square_mts = [Math]::Ceiling($square_repeats / $train_batch_size * $epoch)
 
 # Write-Output $landscape_repeats
 
-.\venv\Scripts\activate
+.\.venv\Scripts\activate
 
 accelerate launch --num_cpu_threads_per_process $num_cpu_threads_per_process train_db.py `
     --pretrained_model_name_or_path=$pretrained_model_name_or_path `
