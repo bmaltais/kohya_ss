@@ -17,6 +17,7 @@ here too).
 from ..accelerate_launch_fields import accelerate_launch_fields
 from ..arch_scope import scope_archs
 from ..fields import FieldRegistry, FieldSpec, Widget
+from ..ready_defaults import ready_to_train
 from ..run_coercers import with_v1_run_coercers
 from .finetune_derivations import derive as derive_finetune
 from .finetune_fields_generated import FINETUNE_FIELDS
@@ -50,9 +51,12 @@ GUI_ONLY_FIELDS = [
 _ARCH_SCOPES = {"v2": {"base"}, "v_parameterization": {"base", "sdxl"}}
 
 FINETUNE_REGISTRY = FieldRegistry(
-    GUI_ONLY_FIELDS
-    + accelerate_launch_fields("finetune")
-    + scope_archs(with_v1_run_coercers(FINETUNE_FIELDS), _ARCH_SCOPES)
+    ready_to_train(
+        GUI_ONLY_FIELDS
+        + accelerate_launch_fields("finetune")
+        + scope_archs(with_v1_run_coercers(FINETUNE_FIELDS), _ARCH_SCOPES),
+        "finetune",
+    )
 )
 
 

@@ -13,6 +13,7 @@ from kohya_gui.lora_gui import LORA_TYPES_MODULE_DROPOUT, LORA_TYPES_RANK_DROPOU
 from ..accelerate_launch_fields import accelerate_launch_fields
 from ..arch_scope import scope_archs
 from ..fields import FieldRegistry, FieldSpec, VisibleWhen, Widget
+from ..ready_defaults import ready_to_train
 from ..run_coercers import with_v1_run_coercers
 from .lora_derivations import LYCORIS_PRESETS_CHOICES
 from .lora_derivations import derive as derive_lora
@@ -763,21 +764,36 @@ _CHROMA_SPEC_CHANGES = {
 }
 
 
-def _with_chroma(specs):
+def _text_encoder_lr_from_toml(value):
+    """The Textbox holds one rate, but `derive` turns it into the list
+    sd-scripts takes ([rate, rate], as v1 does) and a saved config keeps that."""
+    if isinstance(value, list):
+        value = value[0] if value else ""
+    return "" if value in ("", None) else str(value)
+
+
+_SPEC_CHANGES = {
+    **_CHROMA_SPEC_CHANGES,
+    "text_encoder_lr": {"from_toml": _text_encoder_lr_from_toml},
+}
+
+
+def _with_spec_changes(specs):
     return [
-        (
-            replace(s, **_CHROMA_SPEC_CHANGES[s.name])
-            if s.name in _CHROMA_SPEC_CHANGES
-            else s
-        )
+        replace(s, **_SPEC_CHANGES[s.name]) if s.name in _SPEC_CHANGES else s
         for s in specs
     ]
 
 
 LORA_REGISTRY = FieldRegistry(
-    GUI_ONLY_FIELDS
-    + accelerate_launch_fields("lora")
-    + _with_chroma(scope_archs(with_v1_run_coercers(LORA_FIELDS), _ARCH_SCOPES))
+    ready_to_train(
+        GUI_ONLY_FIELDS
+        + accelerate_launch_fields("lora")
+        + _with_spec_changes(
+            scope_archs(with_v1_run_coercers(LORA_FIELDS), _ARCH_SCOPES)
+        ),
+        "lora",
+    )
 )
 
 

@@ -161,13 +161,26 @@ def image_folder_layout_ok(values: dict, training_type: str) -> bool:
     )
 
 
-def input_set_updates(on_input_set: dict, targets: list, value) -> list:
+def input_set_updates(
+    on_input_set: dict, targets: list, value, previous=None, current=None
+) -> list:
     """The updates for `targets` (field names) when `value` is picked in a
-    field with `on_input_set`: the new values it sets, no change otherwise."""
+    field with `on_input_set`: the new values it sets, no change otherwise.
+
+    With `previous` (the option picked before) and `current` (the targets'
+    values now, in order), a target is set only while it still holds what
+    `previous` set, so a value a person edited is kept.
+    """
     changes = on_input_set.get(value, {})
+    was = on_input_set.get(previous, {}) if previous is not None else None
+    current = current or [None] * len(targets)
     return [
-        gr.update(value=changes[name]) if name in changes else gr.update()
-        for name in targets
+        (
+            gr.update(value=changes[name])
+            if name in changes and (was is None or (name in was and was[name] == now))
+            else gr.update()
+        )
+        for name, now in zip(targets, current)
     ]
 
 
@@ -599,6 +612,31 @@ def build_training_tab(
                 show_progress=False,
             )
 
+    # The architecture's own `on_input_set` is its per-architecture defaults.
+    # They go only to fields still at the previous architecture's value, so the
+    # tab remembers the architecture it is on: the pick sets it, and Open (which
+    # fires no `.input`) sets it to the loaded file's.
+    arch_sets = registry["architecture"].on_input_set
+    arch_targets = (
+        sorted({n for sets in arch_sets.values() for n in sets}) if arch_sets else []
+    )
+    arch_memory = gr.State(architecture.value)
+    if arch_sets:
+        arch_target_components = [components[n] for n in arch_targets]
+
+        def apply_architecture_defaults(arch_key, previous, *current):
+            updates = input_set_updates(
+                arch_sets, arch_targets, arch_key, previous, list(current)
+            )
+            return updates + [arch_key]
+
+        architecture.input(
+            fn=apply_architecture_defaults,
+            inputs=[architecture, arch_memory] + arch_target_components,
+            outputs=arch_target_components + [arch_memory],
+            show_progress=False,
+        )
+
     # The live filter (typing, the clear button, Esc) runs entirely in the
     # browser: see assets/js/v2_filter.js.
 
@@ -622,7 +660,7 @@ def build_training_tab(
             return (
                 [gr.Textbox()]
                 + [gr.update() for _ in ordered_components]
-                + [gr.Dropdown()]
+                + [gr.Dropdown(), gr.update()]
             )
         if path.lower().endswith(".json"):
             result = import_json(path, training_type=training_type)
@@ -650,7 +688,9 @@ def build_training_tab(
                 update["choices"] = spec.choices_for(arch_key)
                 update["value"] = spec.choice_for_arch(arch_key, update["value"])
             updates.append(gr.update(**update))
-        return [gr.Textbox(value=path)] + updates + [gr.Dropdown(value=arch_key)]
+        return (
+            [gr.Textbox(value=path)] + updates + [gr.Dropdown(value=arch_key), arch_key]
+        )
 
     def _missing_required_fields(values: dict) -> list[str]:
         """Fields that are always required for a real run but silently
@@ -754,7 +794,7 @@ def build_training_tab(
     button_open.click(
         do_open,
         inputs=[config_file_name],
-        outputs=[config_file_name] + ordered_components + [architecture],
+        outputs=[config_file_name] + ordered_components + [architecture, arch_memory],
     ).then(
         fn=apply_visibility,
         inputs=[architecture] + ordered_components,

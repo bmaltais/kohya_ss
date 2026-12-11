@@ -17,6 +17,7 @@ which script runs (matrix line 16).
 from ..accelerate_launch_fields import accelerate_launch_fields
 from ..arch_scope import scope_archs
 from ..fields import FieldRegistry, FieldSpec, Widget
+from ..ready_defaults import ready_to_train
 from ..run_coercers import with_v1_run_coercers
 from .dreambooth_derivations import derive as derive_dreambooth
 from .dreambooth_fields_generated import DREAMBOOTH_FIELDS
@@ -50,9 +51,12 @@ GUI_ONLY_FIELDS = [
 _ARCH_SCOPES = {"v2": {"sd15", "sd2"}, "v_parameterization": {"sd15", "sd2", "sdxl"}}
 
 DREAMBOOTH_REGISTRY = FieldRegistry(
-    GUI_ONLY_FIELDS
-    + accelerate_launch_fields("dreambooth")
-    + scope_archs(with_v1_run_coercers(DREAMBOOTH_FIELDS), _ARCH_SCOPES)
+    ready_to_train(
+        GUI_ONLY_FIELDS
+        + accelerate_launch_fields("dreambooth")
+        + scope_archs(with_v1_run_coercers(DREAMBOOTH_FIELDS), _ARCH_SCOPES),
+        "dreambooth",
+    )
 )
 
 

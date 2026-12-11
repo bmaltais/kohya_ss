@@ -342,3 +342,46 @@ def test_filter_shows_matches_and_every_way_of_clearing_restores_the_page(page):
         assert open_now == before_open, (name, sorted(open_now ^ before_open))
         assert page.locator(".v2-filter-hidden").count() == 0, name
     assert not page.browser_errors
+
+
+def field_value(page, training_type, name):
+    box = page.locator(
+        f"#v2_{training_type}_{name} input, #v2_{training_type}_{name} textarea"
+    ).first
+    return box.input_value()
+
+
+def test_fresh_lora_form_is_ready_to_train_and_architecture_sets_resolution(
+    page, tmp_path
+):
+    """A fresh LoRA form shows v1's ready-to-train values; picking SDXL sets
+    its resolution; an edited resolution survives the next pick; opening a
+    config never applies an architecture's defaults."""
+    open_sections(page, "lora")
+    assert float(field_value(page, "lora", "learning_rate")) == 1e-4
+    assert field_value(page, "lora", "optimizer_type") == "AdamW8bit"
+    assert field_value(page, "lora", "lr_scheduler") == "cosine"
+    assert field_value(page, "lora", "resolution") == "512,512"
+    assert field_value(page, "lora", "network_dim") == "8"
+    assert field_value(page, "lora", "save_precision") == "fp16"
+
+    choose_architecture(page, "lora", "sdxl")
+    resolution = lambda: field_value(page, "lora", "resolution")  # noqa: E731
+    assert eventually(resolution, "1024,1024") == "1024,1024"
+
+    edited = page.locator("#v2_lora_resolution input, #v2_lora_resolution textarea")
+    edited.first.fill("768,768")
+    edited.first.blur()
+    page.wait_for_timeout(300)
+    choose_architecture(page, "lora", "flux1")
+    page.wait_for_timeout(800)
+    assert resolution() == "768,768"
+
+    # Open takes every value from the file, the architecture's defaults included.
+    config = tmp_path / "sdxl.toml"
+    config.write_text('architecture = "sdxl"\n')
+    open_config(page, config)
+    arch_box = page.locator("#v2_lora_architecture input")
+    assert eventually(arch_box.input_value, "sdxl") == "sdxl"
+    assert eventually(resolution, "512,512") == "512,512"
+    assert not page.browser_errors
