@@ -1,11 +1,9 @@
 import gradio as gr
 import json
-import math
 import os
 import subprocess
 import time
 import sys
-import toml
 from datetime import datetime
 from .common_gui import (
     check_if_model_exist,
@@ -17,7 +15,9 @@ from .common_gui import (
     join_config_path,
     print_command_and_toml,
     require_writable_directory,
+    describe_max_train,
     resolve_lr_warmup_steps,
+    resolve_max_train_epochs,
     run_cmd_advanced_training,
     SaveConfigFile,
     scriptdir,
@@ -846,13 +846,13 @@ def train_model(
 
     log.debug(f"headless = {headless} ; print_only = {print_only}")
 
-    log.info(f"Start Finetuning...")
+    log.info("Start Finetuning...")
 
-    log.info(f"Validating lr scheduler arguments...")
+    log.info("Validating lr scheduler arguments...")
     if not validate_args_setting(lr_scheduler_args):
         return TRAIN_BUTTON_VISIBLE
 
-    log.info(f"Validating optimizer arguments...")
+    log.info("Validating optimizer arguments...")
     if not validate_args_setting(optimizer_args):
         return TRAIN_BUTTON_VISIBLE
 
@@ -910,7 +910,7 @@ def train_model(
         )
 
         if max_train_steps == 0:
-            max_train_steps_info = f"Max train steps: 0. sd-scripts will therefore default to 1600. Please specify a different value if required."
+            max_train_steps_info = "Max train steps: 0. sd-scripts will therefore default to 1600. Please specify a different value if required."
         else:
             max_train_steps_info = f"Max train steps: {max_train_steps}"
     else:
@@ -993,39 +993,10 @@ def train_model(
             log.error("Image folder dir is empty")
             return TRAIN_BUTTON_VISIBLE
 
-        image_num = len(
-            [
-                f
-                for f, lower_f in (
-                    (file, file.lower()) for file in os.listdir(image_folder)
-                )
-                if lower_f.endswith((".jpg", ".jpeg", ".png", ".webp"))
-            ]
+        max_train_epochs = resolve_max_train_epochs(
+            max_train_steps, max_train_epochs, epoch
         )
-        log.info(f"image_num = {image_num}")
-
-        repeats = int(image_num) * int(dataset_repeats)
-        log.info(f"repeats = {str(repeats)}")
-
-        if max_train_steps == 0:
-            # calculate max_train_steps
-            max_train_steps = int(
-                math.ceil(
-                    float(repeats)
-                    / int(train_batch_size)
-                    / int(gradient_accumulation_steps)
-                    * int(epoch)
-                )
-            )
-
-        # Divide by two because flip augmentation create two copied of the source images
-        if flip_aug and max_train_steps:
-            max_train_steps = int(math.ceil(float(max_train_steps) / 2))
-
-        if max_train_steps == 0:
-            max_train_steps_info = f"Max train steps: 0. sd-scripts will therefore default to 1600. Please specify a different value if required."
-        else:
-            max_train_steps_info = f"Max train steps: {max_train_steps}"
+        max_train_steps_info = describe_max_train(max_train_steps, max_train_epochs)
 
     log.info(max_train_steps_info)
 
