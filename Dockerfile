@@ -78,7 +78,7 @@ RUN --mount=type=cache,id=uv-$TARGETARCH$TARGETVARIANT,sharing=locked,target=/ro
     # triton (149.3MiB)
     "triton>=3.1.0" \
     # onnxruntime-gpu (215.7MiB)
-    onnxruntime-gpu==1.19.2
+    onnxruntime-gpu==1.26.0
 
 # Install dependencies
 RUN --mount=type=cache,id=uv-$TARGETARCH$TARGETVARIANT,sharing=locked,target=/root/.cache/uv \

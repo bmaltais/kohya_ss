@@ -20,7 +20,7 @@ from packaging.version import Version
 _repo_root = Path(__file__).resolve().parents[1]
 
 # CVE floors from triage of bmaltais/kohya_ss#3479
-_ONNX_MIN = Version("1.17.0")  # CVE-2024-7776, CVE-2024-5187
+_ONNX_MIN = Version("1.22.0")  # CVE-2024-7776, CVE-2024-5187, 2026 advisories
 _PROTOBUF_MIN = Version("4.25.8")  # CVE-2025-4565
 _TRANSFORMERS_MIN = Version("4.53.0")  # transformers ReDoS / deserial CVEs
 _SENTENCEPIECE_MIN = Version("0.2.1")  # CVE-2026-1260
