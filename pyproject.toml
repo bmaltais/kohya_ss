@@ -24,7 +24,7 @@ dependencies = [
     "lycoris-lora==3.2.0.post2",
     "numpy>=1.26.0,<2",
     "omegaconf==2.3.0",
-    "onnx==1.17.0",
+    "onnx==1.22.0",
     "open-clip-torch==2.32.0",
     "opencv-python==4.10.0.84",
     "pillow>=13.0.0",
@@ -110,7 +110,7 @@ dev = [
 # NVIDIA (Linux, Windows). Default.
 cuda = [
     "bitsandbytes>=0.50.2; sys_platform != 'darwin'",
-    "onnxruntime-gpu==1.19.2; sys_platform != 'darwin'",
+    "onnxruntime-gpu==1.26.0; sys_platform != 'darwin'",
     "torch==2.11.0; sys_platform != 'darwin'",
     "torchvision==0.26.0; sys_platform != 'darwin'",
     "triton>=3.1.0; sys_platform == 'linux'",
