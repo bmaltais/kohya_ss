@@ -1687,6 +1687,12 @@ def write_toml_config(path: str, data: dict, headless: bool = False) -> bool:
         return False
 
 
+def max_token_length_arg(value) -> Optional[int]:
+    """The value for sd-scripts' --max_token_length: 75 is its default, so emit nothing."""
+    value = int(value)
+    return value if value > 75 else None
+
+
 def validate_toml_file(file_path: str) -> bool:
     if file_path == "":
         return True

@@ -95,10 +95,6 @@ KNOWN_MISMATCHES: dict[tuple[str, str], str] = {
         "GUI writes accelerate's 'no'; the parser's choices exclude it. TOML values "
         "skip argparse, and sd-scripts reads it only with --torch_compile: benign"
     ),
-    ("toml-value", "max_token_length"): (
-        "GUI writes 75; the parser accepts None, 150 or 225. TOML values skip "
-        "argparse, but 75 takes sd-scripts' long-prompt path instead of the default"
-    ),
     ("toml-value", "persistent_data_loader_workers"): (
         "finetune/dreambooth write int(...) (0 or 1) for a store_true flag; works "
         "only because 0/1 are falsy/truthy"

@@ -10,6 +10,7 @@ from .common_gui import (
     color_aug_changed,
     create_refresh_button,
     get_executable_path,
+    max_token_length_arg,
     get_file_path,
     get_saveasfile_path,
     join_config_path,
@@ -816,7 +817,7 @@ def train_model(
         "lr_warmup_steps": lr_warmup_steps,
         "max_bucket_reso": max_bucket_reso,
         "max_timestep": max_timestep if max_timestep != 0 else None,
-        "max_token_length": int(max_token_length),
+        "max_token_length": max_token_length_arg(max_token_length),
         "max_train_epochs": (
             int(max_train_epochs) if int(max_train_epochs) != 0 else None
         ),

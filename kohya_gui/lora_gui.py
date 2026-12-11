@@ -11,6 +11,7 @@ from .common_gui import (
     color_aug_changed,
     get_any_file_path,
     get_executable_path,
+    max_token_length_arg,
     get_file_path,
     get_saveasfile_path,
     join_config_path,
@@ -2242,7 +2243,7 @@ def train_model(
         "max_grad_norm": max_grad_norm,
         "max_timestep": max_timestep if max_timestep != 0 else None,
         "max_token_length": (
-            int(max_token_length)
+            max_token_length_arg(max_token_length)
             if not flux1_checkbox
             and not hunyuan_image_checkbox
             and not anima_checkbox
