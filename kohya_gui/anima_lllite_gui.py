@@ -9,7 +9,6 @@ those options are intentionally not exposed here.
 import json
 import os
 import time
-import toml
 
 from datetime import datetime
 
@@ -53,7 +52,6 @@ log = setup_logging()
 
 executor = None
 
-use_shell = False
 train_state_value = time.time()
 
 # Populated by anima_lllite_tab() with the (param_name, component) pairs backing
@@ -777,10 +775,8 @@ def train_model(
 def anima_lllite_tab(
     headless=False,
     config: KohyaSSGUIConfig = {},
-    use_shell_flag: bool = False,
 ):
-    global use_shell, executor
-    use_shell = use_shell_flag
+    global executor
 
     dummy_db_true = gr.Checkbox(value=True, visible=False)
     dummy_db_false = gr.Checkbox(value=False, visible=False)

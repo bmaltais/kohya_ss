@@ -75,7 +75,7 @@ Once installed, you can also start the GUI with additional flags:
   --share               Share the gradio UI
   --headless            Remote/SSH: hide local file pickers; skip overwrite dialog
   --language LANGUAGE   Set custom language
-  --do_not_use_shell    Enforce not to use shell=True when running external commands
+  --do_not_use_shell    Accepted for compatibility; has no effect (commands never use a shell)
   --do_not_share        Do not share the gradio UI
   --root_path ROOT_PATH
                         `root_path` for Gradio to enable reverse proxy support. e.g. /kohya_ss

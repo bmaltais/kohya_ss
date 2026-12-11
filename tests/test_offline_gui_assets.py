@@ -11,7 +11,6 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 from urllib.parse import urlparse
 
-import gradio as gr
 import pytest
 
 _repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -153,7 +152,6 @@ def test_blocks_created_with_analytics_disabled():
             ui, shell_params = kohya_gui_launcher.initialize_ui_interface(
                 mock_config,
                 "./config.toml",
-                True,
                 True,
                 "test-release",
                 "# readme",
