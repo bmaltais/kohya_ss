@@ -1150,7 +1150,7 @@ def train_model(
         "dataset_repeats": int(dataset_repeats),
         "debiased_estimation_loss": debiased_estimation_loss,
         "disable_mmap_load_safetensors": disable_mmap_load_safetensors,
-        "dynamo_backend": dynamo_backend,
+        "dynamo_backend": dynamo_backend if dynamo_backend != "no" else None,
         "enable_bucket": True,
         "flip_aug": flip_aug,
         "fp8_base": fp8_base,

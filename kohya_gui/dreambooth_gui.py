@@ -961,7 +961,7 @@ def train_model(
         "dataset_config": dataset_config,
         "debiased_estimation_loss": debiased_estimation_loss,
         "disable_mmap_load_safetensors": disable_mmap_load_safetensors,
-        "dynamo_backend": dynamo_backend,
+        "dynamo_backend": dynamo_backend if dynamo_backend != "no" else None,
         "enable_bucket": enable_bucket,
         "epoch": int(epoch),
         "flip_aug": flip_aug,
