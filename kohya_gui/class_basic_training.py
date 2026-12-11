@@ -126,6 +126,7 @@ class BasicTraining:
                 choices=["", ".cap", ".caption", ".txt"],
                 value=".txt",
                 interactive=True,
+                allow_custom_value=True,
             )
 
     def init_precision_and_resources_controls(self) -> None:
