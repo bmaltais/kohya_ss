@@ -19,14 +19,16 @@ To install `kohya_ss` on a Runpod pod yourself, follow these steps:
 
    ```shell
    cd kohya_ss
-   ./gui-uv.sh --share --headless
+   ./gui-uv.sh --share --headless --username <user> --password <password>
    ```
 
    or with this if you expose 7860 directly via the runpod configuration:
 
    ```shell
-   ./gui-uv.sh --listen=0.0.0.0 --headless
+   ./gui-uv.sh --listen=0.0.0.0 --headless --username <user> --password <password>
    ```
+
+   Always set `--username` and `--password` when you use `--share` or `--listen`. Without them, anyone who finds the URL can run training and read or write files on the pod.
 
 5. Connect to the public URL displayed after the installation process is completed.
 

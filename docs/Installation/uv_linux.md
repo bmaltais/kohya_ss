@@ -18,8 +18,8 @@
 - **Git** – required for cloning the repository and its submodule.
 - **[uv](https://astral.sh/uv)** – `gui-uv.sh` offers to install it for you on first run.
 - **Python** – not needed. `uv` downloads Python 3.11 (the version in `.python-version`) by itself.
-- **NVIDIA:** a driver R570 or newer (CUDA 12.8) and a GPU of the Turing generation or newer (RTX 20 series and later, Blackwell included). PyTorch ships its own CUDA libraries, so the CUDA Toolkit is optional. **(Optional)** cuDNN improves training speed and batch size.
-- **AMD:** ROCm 7.2 installed on the host (see [AMD's guide](https://rocm.docs.amd.com/projects/install-on-linux/en/latest/)).
+- **NVIDIA:** a driver R570 or newer (CUDA 12.8) and a GPU of the Turing generation or newer (RTX 20 series, GTX 16 series and later, Blackwell included). Volta (Tesla V100) and Pascal (GTX 10 series) are not supported. PyTorch ships its own CUDA libraries, so the CUDA Toolkit is optional. **(Optional)** cuDNN improves training speed and batch size.
+- **AMD:** ROCm 7.2 installed on the host (see [AMD's guide](https://rocm.docs.amd.com/projects/install-on-linux/en/latest/)). `--use-rocm` installs PyTorch 2.14.1 for it.
 - **Intel Arc:** the Intel GPU drivers and oneAPI runtime for your distribution.
 
 ## Clone the Repository
@@ -42,13 +42,16 @@ The `--recursive` flag also fetches the `sd-scripts` submodule.
 On first run `uv` creates `.venv` and installs every dependency from `uv.lock`. Later runs update the environment automatically. Pass the options listed below to configure the GUI:
 
 ```bash
-./gui-uv.sh --listen 127.0.0.1 --server_port 7860 --inbrowser --share
+./gui-uv.sh --listen 127.0.0.1 --server_port 7860 --inbrowser
 ```
 
 If you are running on a remote/SSH or headless server, **always pass `--headless`**. Without it, native overwrite confirmation and file dialogs can block the server process with no way to answer them. See also [Remote / SSH: use `--headless`](../../README.md#remote--ssh-use---headless) in the main README.
 
+> [!WARNING]
+> `--listen` with a non-local address or `--share` makes the GUI reachable from other machines. Always add `--username` and `--password`, or anyone who can reach it can run training and read or write files as you. The GUI logs a warning when you leave them out. See [Security: set a username and password](../../README.md#security-set-a-username-and-password).
+
 ```bash
-./gui-uv.sh --headless --listen 127.0.0.1 --server_port 7860 --inbrowser --share
+./gui-uv.sh --headless --listen 0.0.0.0 --server_port 7860 --username <user> --password <password>
 ```
 
 ### AMD ROCm and Intel Arc

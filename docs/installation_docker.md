@@ -10,9 +10,11 @@ Here is the official documentation for further reference.
 <https://docs.nvidia.com/cuda/wsl-user-guide/index.html#nvidia-compute-software-support-on-wsl-2>
 <https://docs.docker.com/desktop/wsl/use-wsl/#gpu-support>
 
-##### Linux, OSX
+##### Linux
 
-Install an NVIDIA GPU Driver if you do not already have one installed.  
+The image is for NVIDIA GPUs only. It uses CUDA 12.8, so you need a driver R570 or newer and a Turing generation GPU or newer.
+
+Install the NVIDIA GPU driver if you do not already have one installed.  
 <https://docs.nvidia.com/datacenter/tesla/tesla-installation-notes/index.html>
 
 Install the NVIDIA Container Toolkit with this guide.  
@@ -21,6 +23,7 @@ Install the NVIDIA Container Toolkit with this guide.
 #### Design of our Dockerfile
 
 - The image starts the GUI with **`--headless`** by default (see `Dockerfile` `CMD`). That skips native overwrite dialogs and local file pickers so training cannot softlock inside the container. Override carefully if you change the command.
+- The container listens on `0.0.0.0` and `docker-compose.yaml` publishes port 7860 on every host interface. Anyone on your network can reach the GUI. Bind the port to the local host (`127.0.0.1:7860:7860`) in `docker-compose.yaml`, or add `--username` and `--password` to the `CMD` in the `Dockerfile`.
 - It is required that all training data is stored in the `dataset` subdirectory, which is mounted into the container at `/dataset`.
 - Please note that the file picker functionality is not available. Instead, you will need to manually input the folder path and configuration file path.
 - TensorBoard has been separated from the project.

@@ -25,7 +25,8 @@ Gradio-based GUI and CLI front end for [kohya-ss/sd-scripts](https://github.com/
 ## Verification
 
 - `.github/workflows/typos.yaml` runs `crate-ci/typos` on push/PR — fix flagged typos before merging.
-- `tests/` holds the pytest regression suite; `test/test_allowed_paths.py` is a standalone unittest. Run both before shipping GUI changes (`uv run pytest tests/ test/test_allowed_paths.py`).
+- `tests/` holds the pytest regression suite; `test/test_allowed_paths.py` is a standalone unittest. Run both before shipping GUI changes (`uv run pytest tests/ test/test_allowed_paths.py`, or bare `uv run pytest`).
+- PRs target the `dev` branch, which collects the next release. `master` moves only at a release. See `CONTRIBUTING.md`.
 - No `tsc`/`eslint` equivalent exists (pure Python project) — rely on the tests above plus manual GUI smoke-test via `gui-uv.sh` / `gui-uv.bat`.
 
 ## Child DOX Index
