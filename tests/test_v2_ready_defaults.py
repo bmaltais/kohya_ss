@@ -30,7 +30,7 @@ from test_preset_commands import (
 from test_v2_v1_parity import TABS
 
 from kohya_gui_v2.config_io import build_run_config
-from kohya_gui_v2.fields import CHOICE_WIDGETS, Widget
+from kohya_gui_v2.fields import CHOICE_WIDGETS
 from kohya_gui_v2.legacy_import import RENAME_MAPS
 from kohya_gui_v2.tab_builder import input_set_updates
 from kohya_gui_v2.tabs.anima_lllite_tab import ARCHITECTURE_SCRIPTS as LLLITE_SCRIPTS

@@ -7,6 +7,17 @@ hand-written, copy-pasted modules. It ships alongside the existing
 `kohya_gui.py` / `kohya_gui/` GUI, which remains untouched and fully
 supported -- v2 is currently a preview, not a replacement.
 
+## Aids and tools from v1
+
+v2 calls v1's own widgets for these, so they behave as in v1 (`kohya_gui_v2/aids.py` holds the table of which tab has which):
+
+- **Utilities, LoRA tools and Guides** are top-level tabs (v1 nests the LoRA tools inside Utilities). `utilities_tab` takes the folder fields of the DreamBooth tab, as in v1.
+- **Dataset Preparation** (the folder builder and dataset balancing) is a closed accordion right after Essentials on LoRA, DreamBooth and Textual Inversion. "Copy info to respective fields" fills the tab's train data, regularisation, output and logging directory fields.
+- **Presets** (LoRA and Finetune, as in v1) lists `presets/<tab>/*.json` and `user_presets/`. Picking one loads it through the same legacy import as Open on a `.json` file, so unknown keys warn the same way, and the Architecture follows the preset.
+- **Tensorboard** Start/Stop (LoRA, DreamBooth, Finetune, Textual Inversion) reads the Logging directory field.
+- **Architecture suggestion**: a line under the toolbar when the pretrained model's file or repo name names another architecture (`kohya_gui_v2/arch_suggestion.py`, one rule table). It never changes the dropdown.
+- **LR warmup**: `lr_warmup_steps` takes a whole number of steps or a fraction of the training steps (sd-scripts reads a float as a ratio), so v1's separate warmup percent has no field in v2. A v1 `.json` that sets it still imports as before.
+
 ## Regenerating the field specs
 
 `kohya_gui_v2/tabs/*_fields_generated.py` is generated, not hand-edited. The

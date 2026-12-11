@@ -682,3 +682,90 @@ def test_browse_buttons_are_input_height_icon_buttons_with_a_label(desktop_page)
     assert page.locator(".v2-path-browse").first.get_attribute("title")
     assert page.locator(".v2-path-browse").first.get_attribute("aria-label")
     assert not page.browser_errors
+
+
+# ── W7c: v1's newcomer aids ────────────────────────────────────────────────
+
+
+def test_utilities_lora_tools_and_guides_tabs_render(page):
+    """v1's Utilities, LoRA tools and Guides, called as they are, show up."""
+    page.get_by_role("tab", name="Utilities", exact=True).click()
+    page.get_by_role("tab", name="Captioning", exact=True).wait_for(state="visible")
+    page.get_by_role("tab", name="Convert model", exact=True).wait_for(state="visible")
+    page.get_by_role("tab", name="LoRA tools", exact=True).click()
+    page.get_by_text("This section provide various LoRA tools").wait_for(
+        state="visible"
+    )
+    page.get_by_role("tab", name="Merge LoRA", exact=True).first.wait_for(
+        state="visible"
+    )
+    page.get_by_role("tab", name="Guides", exact=True).click()
+    page.get_by_text("Various LoRA guides and information").wait_for(state="visible")
+    page.get_by_role("tab", name="Finetuning", exact=True).click()
+    page.get_by_text("Various Finetuning guides and information").wait_for(
+        state="visible"
+    )
+    assert not page.browser_errors
+
+
+def test_picking_a_lora_preset_changes_visible_fields_and_the_architecture(page):
+    rank = page.locator("#v2_lora_network_dim input[type=number]")
+    resolution = page.locator("#v2_lora_resolution input, #v2_lora_resolution textarea")
+    assert rank.input_value() == "8"
+    page.locator("#v2_lora_presets input").click()
+    page.locator("ul[role=listbox] li").filter(
+        has_text="SDXL - LoRA AI_Now ADamW v1.0"
+    ).click()
+    assert eventually(lambda: rank.input_value(), "32") == "32"
+    assert eventually(lambda: resolution.first.input_value(), "1024,1024") == (
+        "1024,1024"
+    )
+    # the preset is an SDXL one: the architecture follows, as it does for Open
+    assert (
+        eventually(
+            lambda: page.locator("#v2_lora_architecture input").input_value(), "sdxl"
+        )
+        == "sdxl"
+    )
+    assert not page.browser_errors
+
+
+def test_an_sdxl_model_name_suggests_sdxl_and_leaves_the_architecture_alone(page):
+    notice = page.locator("#v2_lora_arch_suggestion")
+    architecture = page.locator("#v2_lora_architecture input")
+    model = page.locator(
+        "#v2_lora_pretrained_model_name_or_path textarea, "
+        "#v2_lora_pretrained_model_name_or_path input"
+    ).first
+    assert architecture.input_value() == "sd15"
+    assert notice.count() == 0 or not notice.is_visible()
+
+    model.fill("/models/juggernautXL_v9.safetensors")
+    notice.wait_for(state="visible")
+    assert "sdxl" in notice.inner_text()
+    assert architecture.input_value() == "sd15"  # never switched by itself
+
+    model.fill("/models/dreamshaper_8.safetensors")  # no hint: the line goes away
+    notice.wait_for(state="hidden")
+    assert architecture.input_value() == "sd15"
+    assert not page.browser_errors
+
+
+def test_presets_and_tensorboard_are_on_the_tabs_that_have_them_in_v1(page):
+    # Tensorboard is not clicked: that would start a real process. Start shows
+    # when the tensorboard binary is installed, v1's "Open" link when it is not.
+    def tensorboard_buttons():
+        return (
+            page.locator(".v2-training-tab:visible button, .v2-training-tab:visible a")
+            .filter(has_text=re.compile("tensorboard", re.I))
+            .count()
+        )
+
+    assert page.locator("#v2_lora_presets").count() == 1
+    assert page.locator("#v2_dreambooth_presets").count() == 0
+    assert tensorboard_buttons() > 0
+    select_tab(page, "Finetune", "finetune")
+    assert page.locator("#v2_finetune_presets").count() == 1
+    assert tensorboard_buttons() > 0
+    select_tab(page, "LeCo", "leco")
+    assert tensorboard_buttons() == 0

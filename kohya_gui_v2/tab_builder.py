@@ -38,6 +38,17 @@ from kohya_gui.common_gui import (
 )
 from kohya_gui.redaction import is_secret_key, redact_command
 
+from .aids import (
+    DATASET_PREPARATION_TYPES,
+    NO_PRESET,
+    PRESET_FOLDERS,
+    TENSORBOARD_TYPES,
+    build_dataset_preparation,
+    build_tensorboard,
+    preset_choices,
+    preset_path,
+)
+from .arch_suggestion import suggestion_notice
 from .builder import build_components, initial_value
 from .config_io import build_run_config, load_config, save_config
 from .essentials import ESSENTIALS, ESSENTIALS_SECTION
@@ -214,6 +225,38 @@ def pick_open_path(path: str, headless: bool) -> str:
     return path if path and os.path.isfile(path) else ""
 
 
+def load_form_file(
+    registry: FieldRegistry, training_type: str, default_arch: str, path: str
+) -> tuple:
+    """(values, architecture, unrecognized legacy keys) of the config file at
+    `path`: a v1 `.json` goes through the legacy import (the same path for Open
+    and for a preset), anything else is the trainer's own TOML."""
+    if path.lower().endswith(".json"):
+        result = import_json(path, training_type=training_type)
+        return result.values, result.architecture, list(result.unrecognized_keys)
+    values = load_config(registry, path)
+    return values, values.get("architecture", default_arch), []
+
+
+def form_updates(specs: list, values: dict, arch_key: str) -> list:
+    """One update per spec that puts `values` into the form. An architecture-
+    scoped dropdown gets its choices in the same update as its value, so the
+    value is always one of the choices on the page."""
+    updates = []
+    for spec in specs:
+        # Saved configs never hold secrets (config_io.save_config), so a
+        # file without one must not blank what was typed into the field.
+        if is_secret_key(spec.name) and not values.get(spec.name):
+            updates.append(gr.update())
+            continue
+        update = {"value": values.get(spec.name)}
+        if spec.choices_for_arch is not None:
+            update["choices"] = spec.choices_for(arch_key)
+            update["value"] = spec.choice_for_arch(arch_key, update["value"])
+        updates.append(gr.update(**update))
+    return updates
+
+
 def _specs_for_layout(registry: FieldRegistry) -> list[FieldSpec]:
     """All registry fields except architecture (which is a top-level control)."""
     out = []
@@ -291,6 +334,17 @@ def build_training_tab(
                 # One choice (Anima LLLite) leaves nothing to pick.
                 visible=len(arch_choices) > 1,
             )
+            presets = (
+                gr.Dropdown(
+                    label="Presets",
+                    choices=preset_choices(training_type),
+                    value=NO_PRESET,
+                    elem_id=f"v2_{training_type}_presets",
+                    scale=2,
+                )
+                if training_type in PRESET_FOLDERS
+                else None
+            )
             gr.Textbox(
                 label="Filter parameters",
                 placeholder="Type to filter…",
@@ -308,6 +362,14 @@ def build_training_tab(
                 scale=0,
                 min_width=0,
             )
+
+        # One line when the model's name points at another architecture; it
+        # never changes the dropdown (arch_suggestion.py).
+        suggestion = gr.Markdown(
+            visible=False,
+            elem_id=f"v2_{training_type}_arch_suggestion",
+            elem_classes=["v2-arch-suggestion"],
+        )
 
         layout_specs = _specs_for_layout(registry)
         by_section = _group_specs_by_section(layout_specs)
@@ -461,6 +523,25 @@ def build_training_tab(
                                 filter_haystack[field_id] = f"{name} {label} {info}"
                                 filter_sections[field_id] = section_id
 
+            if (
+                section == ESSENTIALS_SECTION
+                and training_type in DATASET_PREPARATION_TYPES
+            ):
+                # v1's folder builder, closed, right after Essentials. Its
+                # "Copy info" button fills fields built further down, so the
+                # accordion is made here and filled once they exist.
+                with gr.Accordion(
+                    "Dataset Preparation",
+                    open=False,
+                    elem_classes=["v2-section", "v2-section-dataset-prep"],
+                    elem_id=f"v2_{training_type}_dataset_prep",
+                ) as dataset_prep:
+                    pass
+
+        if training_type in DATASET_PREPARATION_TYPES:
+            with dataset_prep:
+                build_dataset_preparation(components, headless, config)
+
         # Haystack for filter JS (escaped into a data attribute)
         hay_attr = html.escape(json.dumps(filter_haystack), quote=True)
         sec_attr = html.escape(json.dumps(filter_sections), quote=True)
@@ -480,6 +561,8 @@ def build_training_tab(
             executor = CommandExecutor(headless=headless)
             button_print = gr.Button("Print training command")
             button_save_config = gr.Button("Save config")
+        if training_type in TENSORBOARD_TYPES:
+            build_tensorboard(components, headless)
         run_state = gr.Textbox(value="0", visible=False)
 
     ordered_names = [n for n in registry.names() if n != "architecture"]
@@ -610,6 +693,22 @@ def build_training_tab(
             show_progress=False,
         )
 
+    # The notice follows the model name and the picked architecture; it only
+    # shows text, it never sets the architecture.
+    def show_suggestion(model, arch_key):
+        notice = suggestion_notice(model, arch_key, arch_choices)
+        return gr.update(value=notice, visible=bool(notice))
+
+    if len(arch_choices) > 1 and "pretrained_model_name_or_path" in components:
+        model_field = components["pretrained_model_name_or_path"]
+        gr.on(
+            triggers=[model_field.change, architecture.change],
+            fn=show_suggestion,
+            inputs=[model_field, architecture],
+            outputs=[suggestion],
+            show_progress="hidden",
+        )
+
     # The live filter (typing, the clear button, Esc) runs entirely in the
     # browser: see assets/js/v2_filter.js.
 
@@ -627,6 +726,18 @@ def build_training_tab(
         save_config(registry, values, path)
         return gr.Textbox(value=path)
 
+    def load_into_form(path):
+        """The form updates of the file at `path`, and its architecture. Legacy
+        keys v2 does not know are named in a warning, as for Open."""
+        values, arch_key, unrecognized = load_form_file(
+            registry, training_type, default_arch, path
+        )
+        if unrecognized:
+            gr.Warning(
+                "Ignored legacy keys not recognized by v2: " + ", ".join(unrecognized)
+            )
+        return form_updates(ordered_specs, values, arch_key), arch_key
+
     def do_open(path):
         path = pick_open_path(path, headless)
         if not path:
@@ -635,32 +746,7 @@ def build_training_tab(
                 + [gr.update() for _ in ordered_components]
                 + [gr.Dropdown(), gr.update()]
             )
-        if path.lower().endswith(".json"):
-            result = import_json(path, training_type=training_type)
-            values = result.values
-            arch_key = result.architecture
-            if result.unrecognized_keys:
-                gr.Warning(
-                    "Ignored legacy keys not recognized by v2: "
-                    + ", ".join(result.unrecognized_keys)
-                )
-        else:
-            values = load_config(registry, path)
-            arch_key = values.get("architecture", default_arch)
-        # An architecture-scoped dropdown gets its choices in the same update
-        # as its value, so the value is always one of the choices on the page.
-        updates = []
-        for spec in ordered_specs:
-            # Saved configs never hold secrets (config_io.save_config), so a
-            # file without one must not blank what was typed into the field.
-            if is_secret_key(spec.name) and not values.get(spec.name):
-                updates.append(gr.update())
-                continue
-            update = {"value": values.get(spec.name)}
-            if spec.choices_for_arch is not None:
-                update["choices"] = spec.choices_for(arch_key)
-                update["value"] = spec.choice_for_arch(arch_key, update["value"])
-            updates.append(gr.update(**update))
+        updates, arch_key = load_into_form(path)
         return (
             [gr.Textbox(value=path)] + updates + [gr.Dropdown(value=arch_key), arch_key]
         )
@@ -778,6 +864,28 @@ def build_training_tab(
         inputs=[architecture] + ordered_components,
         outputs=arch_outputs,
     )
+
+    def do_load_preset(name):
+        """Load the picked preset the way Open loads a .json file."""
+        if name == NO_PRESET:
+            return [gr.update() for _ in ordered_components] + [
+                gr.Dropdown(),
+                gr.update(),
+            ]
+        updates, arch_key = load_into_form(preset_path(training_type, name))
+        return updates + [gr.Dropdown(value=arch_key), arch_key]
+
+    if presets is not None:
+        # .input: a person's pick only, never a value set by Open.
+        presets.input(
+            do_load_preset,
+            inputs=[presets],
+            outputs=ordered_components + [architecture, arch_memory],
+        ).then(
+            fn=apply_visibility,
+            inputs=[architecture] + ordered_components,
+            outputs=arch_outputs,
+        )
 
     button_print.click(
         do_train,

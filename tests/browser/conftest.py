@@ -22,6 +22,8 @@ import pytest
 BROWSER_DIR = Path(__file__).resolve().parent
 REPO_ROOT = BROWSER_DIR.parents[1]
 STARTUP_TIMEOUT_S = 90
+# How long Gradio's own start-up check of its URL is given to finish.
+START_CHECK_S = 3
 # Text in the GUI's own log that fails the module. With no display, any native
 # dialog attempt (Tk) raises TclError "no display name".
 SERVER_LOG_ERRORS = ("Traceback", "TclError", "no display name")
@@ -55,7 +57,11 @@ def _free_port() -> int:
         return s.getsockname()[1]
 
 
-def _wait_until_serving(url: str, proc: subprocess.Popen, log: Path) -> None:
+def _wait_until_serving(url: str, port: int, proc: subprocess.Popen, log: Path) -> None:
+    """Wait for the GUI to answer. Gradio checks its own URL (HEAD /, 3 s limit)
+    once the port opens, and the page's first request takes about 1.5 s: a poll
+    of ours made in that window doubles it and the check stops the app. So wait
+    for the port, let the check finish, and only then ask for the page."""
     deadline = time.monotonic() + STARTUP_TIMEOUT_S
     while time.monotonic() < deadline:
         if proc.poll() is not None:
@@ -63,7 +69,18 @@ def _wait_until_serving(url: str, proc: subprocess.Popen, log: Path) -> None:
                 f"GUI exited with {proc.returncode}:\n{log.read_text()[-2000:]}"
             )
         try:
-            with urllib.request.urlopen(url, timeout=2):
+            socket.create_connection(("127.0.0.1", port), timeout=1).close()
+            break
+        except OSError:
+            time.sleep(0.25)
+    time.sleep(START_CHECK_S)
+    while time.monotonic() < deadline:
+        if proc.poll() is not None:
+            pytest.fail(
+                f"GUI exited with {proc.returncode}:\n{log.read_text()[-2000:]}"
+            )
+        try:
+            with urllib.request.urlopen(url, timeout=30):
                 return
         except (urllib.error.URLError, OSError):
             time.sleep(0.25)
@@ -104,7 +121,7 @@ def _launch_gui(work: Path, headless: bool):
         )
         try:
             url = f"http://127.0.0.1:{port}/"
-            _wait_until_serving(url, proc, log)
+            _wait_until_serving(url, port, proc, log)
             yield url
         finally:
             proc.terminate()

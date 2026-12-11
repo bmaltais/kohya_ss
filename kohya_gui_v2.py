@@ -4,7 +4,9 @@ import gradio as gr
 
 from kohya_gui.about_gui import about_tab
 from kohya_gui.class_gui_config import KohyaSSGUIConfig
+from kohya_gui.class_lora_tab import LoRATools
 from kohya_gui.custom_logging import setup_logging
+from kohya_gui.guides_gui import gradio_guides
 from kohya_gui.launcher_common import (
     build_launch_params,
     initialize_arg_parser,
@@ -13,6 +15,7 @@ from kohya_gui.launcher_common import (
 )
 from kohya_gui.offline_assets import build_offline_theme, sanitize_readme_for_about
 from kohya_gui.settings_gui import settings_tab
+from kohya_gui.utilities import utilities_tab
 
 from kohya_gui_v2.tabs.anima_lllite_tab import anima_lllite_tab
 from kohya_gui_v2.tabs.dreambooth_tab import dreambooth_tab
@@ -96,7 +99,9 @@ document.addEventListener("focusin", labelBrowseButton, true);
             lora_tab(headless=headless, config=config)
 
         with gr.Tab("DreamBooth"):
-            dreambooth_tab(headless=headless, config=config)
+            _, dreambooth_names, dreambooth_fields = dreambooth_tab(
+                headless=headless, config=config
+            )
 
         with gr.Tab("Finetune"):
             finetune_tab(headless=headless, config=config)
@@ -109,6 +114,29 @@ document.addEventListener("focusin", labelBrowseButton, true);
 
         with gr.Tab("Anima LLLite"):
             anima_lllite_tab(headless=headless, config=config)
+
+        # v1's own Utilities, LoRA tools and Guides, called as they are. v1's
+        # utilities_tab takes the folder fields of its DreamBooth tab, so it
+        # gets the v2 DreamBooth tab's.
+        folder_fields = dict(zip(dreambooth_names, dreambooth_fields))
+        with gr.Tab("Utilities"):
+            utilities_tab(
+                train_data_dir_input=folder_fields["train_data_dir"],
+                reg_data_dir_input=folder_fields["reg_data_dir"],
+                output_dir_input=folder_fields["output_dir"],
+                logging_dir_input=folder_fields["logging_dir"],
+                headless=headless,
+                config=config,
+            )
+
+        with gr.Tab("LoRA tools"):
+            LoRATools(headless=headless)
+
+        with gr.Tab("Guides"):
+            with gr.Tab("LoRA"):
+                gradio_guides("LoRA", "LoRA")
+            with gr.Tab("Finetuning"):
+                gradio_guides("Finetuning", "Finetuning")
 
         # v1's own Settings and About tabs, reused as they are.
         with gr.Tab("Settings"):

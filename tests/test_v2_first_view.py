@@ -264,8 +264,11 @@ def _launcher_ui(tmp_path):
 
 
 def test_no_preview_tab(tmp_path):
+    ui = _launcher_ui(tmp_path)
     labels = [
-        b.label for b in _launcher_ui(tmp_path).blocks.values() if isinstance(b, gr.Tab)
+        b.label
+        for b in ui.blocks.values()
+        if isinstance(b, gr.Tab) and b.parent.parent is ui
     ]
     assert "Preview" not in labels
     assert labels[:6] == [
