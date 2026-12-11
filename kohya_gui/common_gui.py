@@ -985,7 +985,7 @@ def find_replace(
             f"No files with extension {caption_file_ext} were found in {folder_path}..."
         )
         log.warning(
-            "No files with extension {caption_file_ext} were found in {folder_path}..."
+            f"No files with extension {caption_file_ext} were found in {folder_path}..."
         )
         # Exit the function early
         return
