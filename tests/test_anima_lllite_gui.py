@@ -309,6 +309,21 @@ class TestAnimaLlliteCommandGeneration(unittest.TestCase):
         self.assertEqual(config.get("timestep_sampling"), "shift")
         self.assertEqual(config.get("sigmoid_scale"), 1.0)
 
+    def test_attn_mode_torch_is_emitted(self):
+        # GH #3661: anima_train_control_net_lllite.py passes args.attn_mode
+        # (parser default None) straight to the model, which raises
+        # "Unsupported attention mode: None" when the key is omitted.
+        _run_cmd, config, _paths = _run_and_load_toml({})
+        self.assertEqual(config.get("attn_mode"), "torch")
+
+    def test_blank_attn_mode_means_torch(self):
+        _run_cmd, config, _paths = _run_and_load_toml({"anima_attn_mode": ""})
+        self.assertEqual(config.get("attn_mode"), "torch")
+
+    def test_attn_mode_forwarded_when_non_default(self):
+        _run_cmd, config, _paths = _run_and_load_toml({"anima_attn_mode": "xformers"})
+        self.assertEqual(config.get("attn_mode"), "xformers")
+
     def test_unsupported_mvp_flags_are_never_emitted(self):
         """Backend asserts if these are set; the GUI must not write them."""
         _run_cmd, config, _paths = _run_and_load_toml({})
