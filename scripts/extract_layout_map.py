@@ -215,6 +215,17 @@ OPEN_BY_DEFAULT = frozenset({"model", "folders", "basic"})
 
 # Curated dropdown choices (legacy GUI free-text→dropdown); allow_custom noted in builder
 CURATED_CHOICES = {
+    # Union over every parser: Lumina's list has `nextdit_shift`, the others
+    # `truncated_logit_normal`; sd-scripts rejects a value its script lacks.
+    "timestep_sampling": [
+        "sigma",
+        "uniform",
+        "sigmoid",
+        "shift",
+        "nextdit_shift",
+        "flux_shift",
+        "truncated_logit_normal",
+    ],
     "optimizer_type": [
         "AdamW",
         "AdamWScheduleFree",
@@ -384,6 +395,8 @@ PREFIX_SECTION_RULES: list[tuple[str, str]] = [
     ("metadata_", "metadata"),
     ("network_", "network"),
     ("caption_", "dataset"),
+    ("enable_multiline_caption", "dataset"),
+    ("multiline_caption_", "dataset"),
     ("dataset_", "dataset"),
     ("bucket_", "dataset"),
     ("keep_tokens", "dataset"),

@@ -52,6 +52,17 @@ OPEN_BY_DEFAULT = frozenset(
 )
 
 CURATED_CHOICES: dict[str, list] = {
+    # Union over every parser: Lumina's list has `nextdit_shift`, the others
+    # `truncated_logit_normal`; sd-scripts rejects a value its script lacks.
+    "timestep_sampling": [
+        "sigma",
+        "uniform",
+        "sigmoid",
+        "shift",
+        "nextdit_shift",
+        "flux_shift",
+        "truncated_logit_normal",
+    ],
     "optimizer_type": [
         "AdamW",
         "AdamWScheduleFree",
@@ -485,6 +496,9 @@ LAYOUT: dict[str, FieldLayout] = {
         row="basic.class_basic_training.row_7",
         label="Enable buckets",
         info=None,
+    ),
+    "enable_multiline_caption": FieldLayout(
+        section="dataset", row=None, label=None, info=None
     ),
     "enable_scaled_pos_embed": FieldLayout(
         section="advanced",
@@ -1017,6 +1031,9 @@ LAYOUT: dict[str, FieldLayout] = {
         row="accelerate_launch.class_accelerate_launch.row_3",
         label="Multi GPU",
         info="Whether or not this should launch a distributed GPU training.",
+    ),
+    "multiline_caption_separator": FieldLayout(
+        section="dataset", row=None, label=None, info=None
     ),
     "multires_noise_discount": FieldLayout(
         section="advanced",

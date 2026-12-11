@@ -6,7 +6,7 @@ Generated 2026-07-11, checkpoint B0 (Move 4). Cross-references `wargame/referenc
 
 ## SD1.x/2.x (default) -- `train_db.py`
 
-GUI-emits: 119 (of 154 matrix rows, arch-applicable subset) | Parser: 171 args | Port: 115 | Defect: 4 | Gap-candidates: 56
+GUI-emits: 119 (of 154 matrix rows, arch-applicable subset) | Parser: 173 args | Port: 115 | Defect: 4 | Gap-candidates: 58
 
 | arg name | category | disposition | note |
 |---|---|---|---|
@@ -147,6 +147,7 @@ GUI-emits: 119 (of 154 matrix rows, arch-applicable subset) | Parser: 171 args |
 | `ddp_timeout` | gap-candidate | exclude | distributed-internals: DDP internal tuning flag |
 | `debug_dataset` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `deepspeed` | gap-candidate | exclude | distributed-internals: DeepSpeed enable toggle |
+| `enable_multiline_caption` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `enable_wildcard` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `face_crop_aug_range` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `fp16_master_weights_and_gradients` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
@@ -163,6 +164,7 @@ GUI-emits: 119 (of 154 matrix rows, arch-applicable subset) | Parser: 171 args |
 | `metadata_thumbnail` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `metadata_trigger_phrase` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `metadata_usage_hint` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
+| `multiline_caption_separator` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `no_half_vae` | gap-candidate | expose | SDXL DreamBooth already exposes this; SD1.x/2.x GUI omits it even though train_db.py's parser accepts it -- straightforward parity fix |
 | `offload_optimizer_device` | gap-candidate | exclude | distributed-internals: DeepSpeed offload target device |
 | `offload_optimizer_nvme_path` | gap-candidate | exclude | distributed-internals: DeepSpeed NVMe offload path |
@@ -188,7 +190,7 @@ GUI-emits: 119 (of 154 matrix rows, arch-applicable subset) | Parser: 171 args |
 
 ## SDXL -- `sdxl_train.py`
 
-GUI-emits: 123 (of 154 matrix rows, arch-applicable subset) | Parser: 178 args | Port: 118 | Defect: 5 | Gap-candidates: 60
+GUI-emits: 123 (of 154 matrix rows, arch-applicable subset) | Parser: 180 args | Port: 118 | Defect: 5 | Gap-candidates: 62
 
 | arg name | category | disposition | note |
 |---|---|---|---|
@@ -337,6 +339,7 @@ GUI-emits: 123 (of 154 matrix rows, arch-applicable subset) | Parser: 178 args |
 | `debug_dataset` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `deepspeed` | gap-candidate | exclude | distributed-internals: DeepSpeed enable toggle |
 | `diffusers_xformers` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
+| `enable_multiline_caption` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `enable_wildcard` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `face_crop_aug_range` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `fp16_master_weights_and_gradients` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
@@ -354,6 +357,7 @@ GUI-emits: 123 (of 154 matrix rows, arch-applicable subset) | Parser: 178 args |
 | `metadata_thumbnail` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `metadata_trigger_phrase` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `metadata_usage_hint` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
+| `multiline_caption_separator` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `offload_optimizer_device` | gap-candidate | exclude | distributed-internals: DeepSpeed offload target device |
 | `offload_optimizer_nvme_path` | gap-candidate | exclude | distributed-internals: DeepSpeed NVMe offload path |
 | `offload_param_device` | gap-candidate | exclude | distributed-internals: DeepSpeed offload target device |
@@ -378,7 +382,7 @@ GUI-emits: 123 (of 154 matrix rows, arch-applicable subset) | Parser: 178 args |
 
 ## SD3/3.5 -- `sd3_train.py`
 
-GUI-emits: 134 (of 154 matrix rows, arch-applicable subset) | Parser: 205 args | Port: 129 | Defect: 5 | Gap-candidates: 76
+GUI-emits: 134 (of 154 matrix rows, arch-applicable subset) | Parser: 213 args | Port: 129 | Defect: 5 | Gap-candidates: 84
 
 | arg name | category | disposition | note |
 |---|---|---|---|
@@ -519,6 +523,8 @@ GUI-emits: 134 (of 154 matrix rows, arch-applicable subset) | Parser: 205 args |
 | `alpha_mask` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `apply_lg_attn_mask` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `apply_t5_attn_mask` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
+| `block_swap_h2d_only` | gap-candidate | exclude | H2D-only block swap needs frozen base weights: the full fine-tune script rejects it (LoRA-only). |
+| `block_swap_ring_size` | gap-candidate | exclude | H2D-only block swap needs frozen base weights: the full fine-tune script rejects it (LoRA-only). |
 | `blockwise_fused_optimizers` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `cache_info` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `caption_extention` | gap-candidate | exclude | deprecated misspelled alias of caption_extension (kept in parser for back-compat only) |
@@ -540,6 +546,7 @@ GUI-emits: 134 (of 154 matrix rows, arch-applicable subset) | Parser: 205 args |
 | `ddp_timeout` | gap-candidate | exclude | distributed-internals: DDP internal tuning flag |
 | `debug_dataset` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `deepspeed` | gap-candidate | exclude | distributed-internals: DeepSpeed enable toggle |
+| `enable_multiline_caption` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `enable_scaled_pos_embed` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `enable_wildcard` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `face_crop_aug_range` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
@@ -561,6 +568,7 @@ GUI-emits: 134 (of 154 matrix rows, arch-applicable subset) | Parser: 205 args |
 | `metadata_thumbnail` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `metadata_trigger_phrase` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `metadata_usage_hint` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
+| `multiline_caption_separator` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `num_last_block_to_freeze` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `offload_optimizer_device` | gap-candidate | exclude | distributed-internals: DeepSpeed offload target device |
 | `offload_optimizer_nvme_path` | gap-candidate | exclude | distributed-internals: DeepSpeed NVMe offload path |
@@ -572,10 +580,13 @@ GUI-emits: 134 (of 154 matrix rows, arch-applicable subset) | Parser: 205 args |
 | `sample_at_first` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `save_n_epoch_ratio` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `secondary_separator` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
+| `show_timesteps_offset` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `skip_image_resolution` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `skip_latents_validity_check` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `t5_dropout_rate` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `t5xxl_max_token_length` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
+| `timestep_cutoff` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
+| `timestep_uniform_ratio` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `token_warmup_min` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `token_warmup_step` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `tokenizer_cache_dir` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
@@ -586,6 +597,7 @@ GUI-emits: 134 (of 154 matrix rows, arch-applicable subset) | Parser: 205 args |
 | `training_shift` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `use_8bit_adam` | gap-candidate | exclude | deprecated alias superseded by optimizer_type=AdamW8bit |
 | `use_lion_optimizer` | gap-candidate | exclude | deprecated alias superseded by optimizer_type=Lion |
+| `use_pinned_memory_for_block_swap` | gap-candidate | exclude | H2D-only block swap needs frozen base weights: the full fine-tune script rejects it (LoRA-only). |
 | `use_safetensors` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `use_t5xxl_cache_only` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `zero3_init_flag` | gap-candidate | exclude | distributed-internals: DeepSpeed ZeRO-3 init flag |
@@ -595,7 +607,7 @@ GUI-emits: 134 (of 154 matrix rows, arch-applicable subset) | Parser: 205 args |
 
 ## FLUX.1 -- `flux_train.py`
 
-GUI-emits: 136 (of 154 matrix rows, arch-applicable subset) | Parser: 198 args | Port: 131 | Defect: 5 | Gap-candidates: 67
+GUI-emits: 136 (of 154 matrix rows, arch-applicable subset) | Parser: 206 args | Port: 131 | Defect: 5 | Gap-candidates: 75
 
 | arg name | category | disposition | note |
 |---|---|---|---|
@@ -738,6 +750,8 @@ GUI-emits: 136 (of 154 matrix rows, arch-applicable subset) | Parser: 198 args |
 | `weighted_captions` | port | n/a (already ported) | GUI-emits ∩ parser |
 | `xformers` | port | n/a (already ported) | GUI-emits ∩ parser |
 | `alpha_mask` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
+| `block_swap_h2d_only` | gap-candidate | exclude | H2D-only block swap needs frozen base weights: the full fine-tune script rejects it (LoRA-only). |
+| `block_swap_ring_size` | gap-candidate | exclude | H2D-only block swap needs frozen base weights: the full fine-tune script rejects it (LoRA-only). |
 | `cache_info` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `caption_extention` | gap-candidate | exclude | deprecated misspelled alias of caption_extension (kept in parser for back-compat only) |
 | `caption_prefix` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
@@ -757,6 +771,7 @@ GUI-emits: 136 (of 154 matrix rows, arch-applicable subset) | Parser: 198 args |
 | `ddp_timeout` | gap-candidate | exclude | distributed-internals: DDP internal tuning flag |
 | `debug_dataset` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `deepspeed` | gap-candidate | exclude | distributed-internals: DeepSpeed enable toggle |
+| `enable_multiline_caption` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `enable_wildcard` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `face_crop_aug_range` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `fp16_master_weights_and_gradients` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
@@ -778,6 +793,7 @@ GUI-emits: 136 (of 154 matrix rows, arch-applicable subset) | Parser: 198 args |
 | `metadata_usage_hint` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `mode_scale` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `model_type` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
+| `multiline_caption_separator` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `offload_optimizer_device` | gap-candidate | exclude | distributed-internals: DeepSpeed offload target device |
 | `offload_optimizer_nvme_path` | gap-candidate | exclude | distributed-internals: DeepSpeed NVMe offload path |
 | `offload_param_device` | gap-candidate | exclude | distributed-internals: DeepSpeed offload target device |
@@ -787,10 +803,13 @@ GUI-emits: 136 (of 154 matrix rows, arch-applicable subset) | Parser: 198 args |
 | `sample_at_first` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `save_n_epoch_ratio` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `secondary_separator` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
+| `show_timesteps_offset` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `sigmoid_scale` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `skip_image_resolution` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `skip_latents_validity_check` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `text_encoder_batch_size` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
+| `timestep_cutoff` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
+| `timestep_uniform_ratio` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `token_warmup_min` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `token_warmup_step` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `tokenizer_cache_dir` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
@@ -798,6 +817,7 @@ GUI-emits: 136 (of 154 matrix rows, arch-applicable subset) | Parser: 198 args |
 | `train_inpainting` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `use_8bit_adam` | gap-candidate | exclude | deprecated alias superseded by optimizer_type=AdamW8bit |
 | `use_lion_optimizer` | gap-candidate | exclude | deprecated alias superseded by optimizer_type=Lion |
+| `use_pinned_memory_for_block_swap` | gap-candidate | exclude | H2D-only block swap needs frozen base weights: the full fine-tune script rejects it (LoRA-only). |
 | `use_safetensors` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `weighting_scheme` | gap-candidate | expose-advanced | default disposition (not meta/deprecated/distributed-internals; no promotion reason) |
 | `zero3_init_flag` | gap-candidate | exclude | distributed-internals: DeepSpeed ZeRO-3 init flag |
@@ -807,7 +827,7 @@ GUI-emits: 136 (of 154 matrix rows, arch-applicable subset) | Parser: 198 args |
 
 ## Summary
 
-- Total gap-candidate rows across all 4 architecture tables: **259** (raw sum; the same conceptual arg like `zero_terminal_snr` or `dataset_class` recurs once per architecture table since each table is independently exhaustive over its own parser).
-- Disposition breakdown across all 4 tables: expose = 6, expose-advanced = 173, exclude = 80, defer = 0.
+- Total gap-candidate rows across all 4 architecture tables: **279** (raw sum; the same conceptual arg like `zero_terminal_snr` or `dataset_class` recurs once per architecture table since each table is independently exhaustive over its own parser).
+- Disposition breakdown across all 4 tables: expose = 6, expose-advanced = 187, exclude = 86, defer = 0.
 - `split_mode`/`train_blocks` confirmed as matrix-documented dead keys (flux table only, since they're FLUX.1-specific GUI widgets that are hardcoded to `None`/never emitted -- see `arch-matrix-dreambooth.md` line 166-167, 200).
 - Additional defects found beyond split_mode/train_blocks, not previously called out in the matrix as dead but confirmed here as GUI-emits-not-in-parser: `epoch` (all 4 archs), `noise_offset_type` (all 4 archs), `disable_mmap_load_safetensors` + `fused_optimizer_groups` (SD1.x/2.x only), `prior_loss_weight` + `stop_text_encoder_training` + `no_token_padding` (SDXL/SD3/FLUX.1 only -- root cause: those three architectures reuse Finetune's entry script, which lacks DreamBooth-specific regularization-loss/text-encoder-stop/no-token-padding concepts).

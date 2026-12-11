@@ -18,9 +18,9 @@ own recommendation) -- do not add a `FieldSpec` that writes a TOML key for it, a
 the Move 7 known-defect register as a "dead widget, not ported" entry (old-GUI citation:
 `textual_inversion_gui.py:714-717,879-880`).
 
-## Architecture: sd_v1v2 (`train_textual_inversion.py`, 171 args)
+## Architecture: sd_v1v2 (`train_textual_inversion.py`, 173 args)
 
-Port: 109 · Defect/dead: 5 · Gap candidates: 62
+Port: 109 · Defect/dead: 5 · Gap candidates: 64
 
 | arg name | category | disposition | note |
 |---|---|---|---|
@@ -157,6 +157,7 @@ Port: 109 · Defect/dead: 5 · Gap candidates: 62
 | `debiased_estimation_loss` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `debug_dataset` | gap candidate | exclude | meta/debug: dumps dataset info and exits without training; not a training field. |
 | `deepspeed` | gap candidate | exclude | distributed-internals: DeepSpeed launcher toggle, out of BackendSpec's subprocess-launch scope for now. |
+| `enable_multiline_caption` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `enable_wildcard` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `face_crop_aug_range` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `fp16_master_weights_and_gradients` | gap candidate | exclude | distributed-internals: DeepSpeed fp16 master-weights flag. |
@@ -179,6 +180,7 @@ Port: 109 · Defect/dead: 5 · Gap candidates: 62
 | `metadata_thumbnail` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `metadata_trigger_phrase` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `metadata_usage_hint` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `multiline_caption_separator` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `offload_optimizer_device` | gap candidate | exclude | distributed-internals: DeepSpeed offload target. |
 | `offload_optimizer_nvme_path` | gap candidate | exclude | distributed-internals: DeepSpeed NVMe offload path. |
 | `offload_param_device` | gap candidate | exclude | distributed-internals: DeepSpeed offload target. |
@@ -201,9 +203,9 @@ Port: 109 · Defect/dead: 5 · Gap candidates: 62
 | `zero_stage` | gap candidate | exclude | distributed-internals: DeepSpeed ZeRO stage selector. |
 | `zero_terminal_snr` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 
-## Architecture: sdxl (`sdxl_train_textual_inversion.py`, 172 args)
+## Architecture: sdxl (`sdxl_train_textual_inversion.py`, 174 args)
 
-Port: 110 · Defect/dead: 4 · Gap candidates: 62
+Port: 110 · Defect/dead: 4 · Gap candidates: 64
 
 | arg name | category | disposition | note |
 |---|---|---|---|
@@ -340,6 +342,7 @@ Port: 110 · Defect/dead: 4 · Gap candidates: 62
 | `debiased_estimation_loss` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `debug_dataset` | gap candidate | exclude | meta/debug: dumps dataset info and exits without training; not a training field. |
 | `deepspeed` | gap candidate | exclude | distributed-internals: DeepSpeed launcher toggle, out of BackendSpec's subprocess-launch scope for now. |
+| `enable_multiline_caption` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `enable_wildcard` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `face_crop_aug_range` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `fp16_master_weights_and_gradients` | gap candidate | exclude | distributed-internals: DeepSpeed fp16 master-weights flag. |
@@ -362,6 +365,7 @@ Port: 110 · Defect/dead: 4 · Gap candidates: 62
 | `metadata_thumbnail` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `metadata_trigger_phrase` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `metadata_usage_hint` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `multiline_caption_separator` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `offload_optimizer_device` | gap candidate | exclude | distributed-internals: DeepSpeed offload target. |
 | `offload_optimizer_nvme_path` | gap candidate | exclude | distributed-internals: DeepSpeed NVMe offload path. |
 | `offload_param_device` | gap candidate | exclude | distributed-internals: DeepSpeed offload target. |
@@ -386,5 +390,5 @@ Port: 110 · Defect/dead: 4 · Gap candidates: 62
 
 ## Disposition breakdown
 
-- sd_v1v2: 1 expose, 41 expose-advanced, 19 exclude, 1 defer (of 62 gap candidates)
-- sdxl: 1 expose, 41 expose-advanced, 19 exclude, 1 defer (of 62 gap candidates)
+- sd_v1v2: 1 expose, 43 expose-advanced, 19 exclude, 1 defer (of 64 gap candidates)
+- sdxl: 1 expose, 43 expose-advanced, 19 exclude, 1 defer (of 64 gap candidates)

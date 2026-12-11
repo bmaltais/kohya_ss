@@ -31,7 +31,7 @@ context but does not produce a defect/dead row in the tables (no TOML key is inv
 
 ## SDXL (`sdxl_train.py`)
 
-GUI-emits (universal + this-arch-gated, from arch-matrix-finetune.md): 117 keys. Parser (SDXL (`sdxl_train.py`)): 178 args. Port: 116. Defect/dead: 1. Gap candidates: 62.
+GUI-emits (universal + this-arch-gated, from arch-matrix-finetune.md): 117 keys. Parser (SDXL (`sdxl_train.py`)): 180 args. Port: 116. Defect/dead: 1. Gap candidates: 64.
 
 | arg name | category | disposition | note |
 |---|---|---|---|
@@ -172,6 +172,7 @@ GUI-emits (universal + this-arch-gated, from arch-matrix-finetune.md): 117 keys.
 | `debug_dataset` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `deepspeed` | gap candidate | exclude | distributed-internals (DeepSpeed toggle) |
 | `diffusers_xformers` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
+| `enable_multiline_caption` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `enable_wildcard` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `face_crop_aug_range` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `fp16_master_weights_and_gradients` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
@@ -191,6 +192,7 @@ GUI-emits (universal + this-arch-gated, from arch-matrix-finetune.md): 117 keys.
 | `metadata_thumbnail` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `metadata_trigger_phrase` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `metadata_usage_hint` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
+| `multiline_caption_separator` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `offload_optimizer_device` | gap candidate | exclude | distributed-internals (DeepSpeed offload) |
 | `offload_optimizer_nvme_path` | gap candidate | exclude | distributed-internals (DeepSpeed offload) |
 | `offload_param_device` | gap candidate | exclude | distributed-internals (DeepSpeed offload) |
@@ -217,7 +219,7 @@ GUI-emits (universal + this-arch-gated, from arch-matrix-finetune.md): 117 keys.
 
 ## SD3/3.5 (`sd3_train.py`)
 
-GUI-emits (universal + this-arch-gated, from arch-matrix-finetune.md): 130 keys. Parser (SD3/3.5 (`sd3_train.py`)): 205 args. Port: 127. Defect/dead: 3. Gap candidates: 78.
+GUI-emits (universal + this-arch-gated, from arch-matrix-finetune.md): 130 keys. Parser (SD3/3.5 (`sd3_train.py`)): 213 args. Port: 127. Defect/dead: 3. Gap candidates: 86.
 
 | arg name | category | disposition | note |
 |---|---|---|---|
@@ -354,6 +356,8 @@ GUI-emits (universal + this-arch-gated, from arch-matrix-finetune.md): 130 keys.
 | `alpha_mask` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `apply_lg_attn_mask` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `apply_t5_attn_mask` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
+| `block_swap_h2d_only` | gap candidate | exclude | H2D-only block swap needs frozen base weights: the full fine-tune script rejects it (LoRA-only). |
+| `block_swap_ring_size` | gap candidate | exclude | H2D-only block swap needs frozen base weights: the full fine-tune script rejects it (LoRA-only). |
 | `blocks_to_swap` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `blockwise_fused_optimizers` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `cache_info` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
@@ -375,6 +379,7 @@ GUI-emits (universal + this-arch-gated, from arch-matrix-finetune.md): 130 keys.
 | `ddp_timeout` | gap candidate | exclude | distributed-internals (DDP tuning) |
 | `debug_dataset` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `deepspeed` | gap candidate | exclude | distributed-internals (DeepSpeed toggle) |
+| `enable_multiline_caption` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `enable_scaled_pos_embed` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `enable_wildcard` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `face_crop_aug_range` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
@@ -398,6 +403,7 @@ GUI-emits (universal + this-arch-gated, from arch-matrix-finetune.md): 130 keys.
 | `metadata_thumbnail` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `metadata_trigger_phrase` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `metadata_usage_hint` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
+| `multiline_caption_separator` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `num_last_block_to_freeze` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `offload_optimizer_device` | gap candidate | exclude | distributed-internals (DeepSpeed offload) |
 | `offload_optimizer_nvme_path` | gap candidate | exclude | distributed-internals (DeepSpeed offload) |
@@ -410,10 +416,13 @@ GUI-emits (universal + this-arch-gated, from arch-matrix-finetune.md): 130 keys.
 | `sample_at_first` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `save_n_epoch_ratio` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `secondary_separator` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
+| `show_timesteps_offset` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `skip_image_resolution` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `skip_latents_validity_check` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `t5_dropout_rate` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `t5xxl_max_token_length` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
+| `timestep_cutoff` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
+| `timestep_uniform_ratio` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `token_warmup_min` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `token_warmup_step` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `tokenizer_cache_dir` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
@@ -422,6 +431,7 @@ GUI-emits (universal + this-arch-gated, from arch-matrix-finetune.md): 130 keys.
 | `training_shift` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `use_8bit_adam` | gap candidate | exclude | deprecated alias -- superseded by `optimizer_type=AdamW8bit`; sd-scripts keeps it as a legacy convenience flag only |
 | `use_lion_optimizer` | gap candidate | exclude | deprecated alias -- superseded by `optimizer_type=Lion` |
+| `use_pinned_memory_for_block_swap` | gap candidate | exclude | H2D-only block swap needs frozen base weights: the full fine-tune script rejects it (LoRA-only). |
 | `use_safetensors` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `use_t5xxl_cache_only` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `vae` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
@@ -432,7 +442,7 @@ GUI-emits (universal + this-arch-gated, from arch-matrix-finetune.md): 130 keys.
 
 ## FLUX.1 (`flux_train.py`)
 
-GUI-emits (universal + this-arch-gated, from arch-matrix-finetune.md): 133 keys. Parser (FLUX.1 (`flux_train.py`)): 198 args. Port: 129. Defect/dead: 4. Gap candidates: 69.
+GUI-emits (universal + this-arch-gated, from arch-matrix-finetune.md): 133 keys. Parser (FLUX.1 (`flux_train.py`)): 206 args. Port: 129. Defect/dead: 4. Gap candidates: 77.
 
 | arg name | category | disposition | note |
 |---|---|---|---|
@@ -570,6 +580,8 @@ GUI-emits (universal + this-arch-gated, from arch-matrix-finetune.md): 133 keys.
 | `noise_offset_type` | defect/dead | exclude (dead key, not ported) | arch-matrix-finetune.md:138 -- `advanced_training.noise_offset_type` written universal; NOT declared by ANY of the 6 finetune parsers (grep of sd-scripts confirms no `noise_offset_type` argparse dest anywhere) -- genuinely dead key across the whole tab, new finding not in the Move-7 seed list |
 | `train_text_encoder` | defect/dead | exclude (dead key, not ported) | arch-matrix-finetune.md:173 -- local `train_text_encoder` checkbox written universal; not declared by `sd3_train.py`/`anima_train.py`/`lumina_train.py` parsers (they have their own text-encoder training toggles or none) |
 | `alpha_mask` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
+| `block_swap_h2d_only` | gap candidate | exclude | H2D-only block swap needs frozen base weights: the full fine-tune script rejects it (LoRA-only). |
+| `block_swap_ring_size` | gap candidate | exclude | H2D-only block swap needs frozen base weights: the full fine-tune script rejects it (LoRA-only). |
 | `cache_info` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `caption_extention` | gap candidate | exclude | deprecated alias (typo'd duplicate of `caption_extension`, kept in sd-scripts only for backward compat) |
 | `caption_prefix` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
@@ -588,6 +600,7 @@ GUI-emits (universal + this-arch-gated, from arch-matrix-finetune.md): 133 keys.
 | `ddp_timeout` | gap candidate | exclude | distributed-internals (DDP tuning) |
 | `debug_dataset` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `deepspeed` | gap candidate | exclude | distributed-internals (DeepSpeed toggle) |
+| `enable_multiline_caption` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `enable_wildcard` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `face_crop_aug_range` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `fp16_master_weights_and_gradients` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
@@ -611,6 +624,7 @@ GUI-emits (universal + this-arch-gated, from arch-matrix-finetune.md): 133 keys.
 | `metadata_usage_hint` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `mode_scale` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `model_type` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
+| `multiline_caption_separator` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `offload_optimizer_device` | gap candidate | exclude | distributed-internals (DeepSpeed offload) |
 | `offload_optimizer_nvme_path` | gap candidate | exclude | distributed-internals (DeepSpeed offload) |
 | `offload_param_device` | gap candidate | exclude | distributed-internals (DeepSpeed offload) |
@@ -621,16 +635,20 @@ GUI-emits (universal + this-arch-gated, from arch-matrix-finetune.md): 133 keys.
 | `sample_at_first` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `save_n_epoch_ratio` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `secondary_separator` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
+| `show_timesteps_offset` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `sigmoid_scale` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `skip_image_resolution` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `skip_latents_validity_check` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `text_encoder_batch_size` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
+| `timestep_cutoff` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
+| `timestep_uniform_ratio` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `token_warmup_min` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `token_warmup_step` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `tokenizer_cache_dir` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `torch_compile` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `use_8bit_adam` | gap candidate | exclude | deprecated alias -- superseded by `optimizer_type=AdamW8bit`; sd-scripts keeps it as a legacy convenience flag only |
 | `use_lion_optimizer` | gap candidate | exclude | deprecated alias -- superseded by `optimizer_type=Lion` |
+| `use_pinned_memory_for_block_swap` | gap candidate | exclude | H2D-only block swap needs frozen base weights: the full fine-tune script rejects it (LoRA-only). |
 | `use_safetensors` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `vae` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `weighting_scheme` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
@@ -641,7 +659,7 @@ GUI-emits (universal + this-arch-gated, from arch-matrix-finetune.md): 133 keys.
 
 ## Anima (`anima_train.py`)
 
-GUI-emits (universal + this-arch-gated, from arch-matrix-finetune.md): 139 keys. Parser (Anima (`anima_train.py`)): 208 args. Port: 134. Defect/dead: 5. Gap candidates: 74.
+GUI-emits (universal + this-arch-gated, from arch-matrix-finetune.md): 139 keys. Parser (Anima (`anima_train.py`)): 217 args. Port: 134. Defect/dead: 5. Gap candidates: 83.
 
 | arg name | category | disposition | note |
 |---|---|---|---|
@@ -785,6 +803,8 @@ GUI-emits (universal + this-arch-gated, from arch-matrix-finetune.md): 139 keys.
 | `noise_offset_type` | defect/dead | exclude (dead key, not ported) | arch-matrix-finetune.md:138 -- `advanced_training.noise_offset_type` written universal; NOT declared by ANY of the 6 finetune parsers (grep of sd-scripts confirms no `noise_offset_type` argparse dest anywhere) -- genuinely dead key across the whole tab, new finding not in the Move-7 seed list |
 | `train_text_encoder` | defect/dead | exclude (dead key, not ported) | arch-matrix-finetune.md:173 -- local `train_text_encoder` checkbox written universal; not declared by `sd3_train.py`/`anima_train.py`/`lumina_train.py` parsers (they have their own text-encoder training toggles or none) |
 | `alpha_mask` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
+| `block_swap_h2d_only` | gap candidate | exclude | H2D-only block swap needs frozen base weights: the full fine-tune script rejects it (LoRA-only). |
+| `block_swap_ring_size` | gap candidate | exclude | H2D-only block swap needs frozen base weights: the full fine-tune script rejects it (LoRA-only). |
 | `cache_info` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `caption_extention` | gap candidate | exclude | deprecated alias (typo'd duplicate of `caption_extension`, kept in sd-scripts only for backward compat) |
 | `caption_prefix` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
@@ -807,9 +827,11 @@ GUI-emits (universal + this-arch-gated, from arch-matrix-finetune.md): 139 keys.
 | `ddp_timeout` | gap candidate | exclude | distributed-internals (DDP tuning) |
 | `debug_dataset` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `deepspeed` | gap candidate | exclude | distributed-internals (DeepSpeed toggle) |
+| `enable_multiline_caption` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `enable_wildcard` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `face_crop_aug_range` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `fp16_master_weights_and_gradients` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
+| `gradient_checkpointing_skip_blocks` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `highvram` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `keep_tokens_separator` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `llm_adapter_lr` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
@@ -833,6 +855,7 @@ GUI-emits (universal + this-arch-gated, from arch-matrix-finetune.md): 139 keys.
 | `mlp_lr` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `mod_lr` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `mode_scale` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
+| `multiline_caption_separator` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `offload_optimizer_device` | gap candidate | exclude | distributed-internals (DeepSpeed offload) |
 | `offload_optimizer_nvme_path` | gap candidate | exclude | distributed-internals (DeepSpeed offload) |
 | `offload_param_device` | gap candidate | exclude | distributed-internals (DeepSpeed offload) |
@@ -844,14 +867,18 @@ GUI-emits (universal + this-arch-gated, from arch-matrix-finetune.md): 139 keys.
 | `save_n_epoch_ratio` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `secondary_separator` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `self_attn_lr` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
+| `show_timesteps_offset` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `skip_image_resolution` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `skip_latents_validity_check` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `text_encoder_batch_size` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
+| `timestep_cutoff` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
+| `timestep_uniform_ratio` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `token_warmup_min` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `token_warmup_step` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `tokenizer_cache_dir` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `use_8bit_adam` | gap candidate | exclude | deprecated alias -- superseded by `optimizer_type=AdamW8bit`; sd-scripts keeps it as a legacy convenience flag only |
 | `use_lion_optimizer` | gap candidate | exclude | deprecated alias -- superseded by `optimizer_type=Lion` |
+| `use_pinned_memory_for_block_swap` | gap candidate | exclude | H2D-only block swap needs frozen base weights: the full fine-tune script rejects it (LoRA-only). |
 | `use_safetensors` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `weighting_scheme` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `zero3_init_flag` | gap candidate | exclude | distributed-internals (DeepSpeed ZeRO-3) |
@@ -861,7 +888,7 @@ GUI-emits (universal + this-arch-gated, from arch-matrix-finetune.md): 139 keys.
 
 ## Lumina (`lumina_train.py`)
 
-GUI-emits (universal + this-arch-gated, from arch-matrix-finetune.md): 127 keys. Parser (Lumina (`lumina_train.py`)): 195 args. Port: 123. Defect/dead: 4. Gap candidates: 72.
+GUI-emits (universal + this-arch-gated, from arch-matrix-finetune.md): 127 keys. Parser (Lumina (`lumina_train.py`)): 203 args. Port: 123. Defect/dead: 4. Gap candidates: 80.
 
 | arg name | category | disposition | note |
 |---|---|---|---|
@@ -993,6 +1020,8 @@ GUI-emits (universal + this-arch-gated, from arch-matrix-finetune.md): 127 keys.
 | `noise_offset_type` | defect/dead | exclude (dead key, not ported) | arch-matrix-finetune.md:138 -- `advanced_training.noise_offset_type` written universal; NOT declared by ANY of the 6 finetune parsers (grep of sd-scripts confirms no `noise_offset_type` argparse dest anywhere) -- genuinely dead key across the whole tab, new finding not in the Move-7 seed list |
 | `train_text_encoder` | defect/dead | exclude (dead key, not ported) | arch-matrix-finetune.md:173 -- local `train_text_encoder` checkbox written universal; not declared by `sd3_train.py`/`anima_train.py`/`lumina_train.py` parsers (they have their own text-encoder training toggles or none) |
 | `alpha_mask` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
+| `block_swap_h2d_only` | gap candidate | exclude | H2D-only block swap needs frozen base weights: the full fine-tune script rejects it (LoRA-only). |
+| `block_swap_ring_size` | gap candidate | exclude | H2D-only block swap needs frozen base weights: the full fine-tune script rejects it (LoRA-only). |
 | `blockwise_fused_optimizers` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `cache_info` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `caption_extention` | gap candidate | exclude | deprecated alias (typo'd duplicate of `caption_extension`, kept in sd-scripts only for backward compat) |
@@ -1013,6 +1042,7 @@ GUI-emits (universal + this-arch-gated, from arch-matrix-finetune.md): 127 keys.
 | `ddp_timeout` | gap candidate | exclude | distributed-internals (DDP tuning) |
 | `debug_dataset` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `deepspeed` | gap candidate | exclude | distributed-internals (DeepSpeed toggle) |
+| `enable_multiline_caption` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `enable_wildcard` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `face_crop_aug_range` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `fp16_master_weights_and_gradients` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
@@ -1037,6 +1067,7 @@ GUI-emits (universal + this-arch-gated, from arch-matrix-finetune.md): 127 keys.
 | `metadata_trigger_phrase` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `metadata_usage_hint` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `mode_scale` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
+| `multiline_caption_separator` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `offload_optimizer_device` | gap candidate | exclude | distributed-internals (DeepSpeed offload) |
 | `offload_optimizer_nvme_path` | gap candidate | exclude | distributed-internals (DeepSpeed offload) |
 | `offload_param_device` | gap candidate | exclude | distributed-internals (DeepSpeed offload) |
@@ -1048,15 +1079,19 @@ GUI-emits (universal + this-arch-gated, from arch-matrix-finetune.md): 127 keys.
 | `sample_batch_size` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `save_n_epoch_ratio` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `secondary_separator` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
+| `show_timesteps_offset` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `skip_image_resolution` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `skip_latents_validity_check` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `text_encoder_batch_size` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
+| `timestep_cutoff` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
+| `timestep_uniform_ratio` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `token_warmup_min` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `token_warmup_step` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `tokenizer_cache_dir` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `torch_compile` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `use_8bit_adam` | gap candidate | exclude | deprecated alias -- superseded by `optimizer_type=AdamW8bit`; sd-scripts keeps it as a legacy convenience flag only |
 | `use_lion_optimizer` | gap candidate | exclude | deprecated alias -- superseded by `optimizer_type=Lion` |
+| `use_pinned_memory_for_block_swap` | gap candidate | exclude | H2D-only block swap needs frozen base weights: the full fine-tune script rejects it (LoRA-only). |
 | `use_safetensors` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `vae` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `weighting_scheme` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
@@ -1067,7 +1102,7 @@ GUI-emits (universal + this-arch-gated, from arch-matrix-finetune.md): 127 keys.
 
 ## Base SD1.x/SD2.x (`fine_tune.py`)
 
-GUI-emits (universal + this-arch-gated, from arch-matrix-finetune.md): 115 keys. Parser (Base SD1.x/SD2.x (`fine_tune.py`)): 169 args. Port: 109. Defect/dead: 6. Gap candidates: 60.
+GUI-emits (universal + this-arch-gated, from arch-matrix-finetune.md): 115 keys. Parser (Base SD1.x/SD2.x (`fine_tune.py`)): 171 args. Port: 109. Defect/dead: 6. Gap candidates: 62.
 
 | arg name | category | disposition | note |
 |---|---|---|---|
@@ -1204,6 +1239,7 @@ GUI-emits (universal + this-arch-gated, from arch-matrix-finetune.md): 115 keys.
 | `debug_dataset` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `deepspeed` | gap candidate | exclude | distributed-internals (DeepSpeed toggle) |
 | `diffusers_xformers` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
+| `enable_multiline_caption` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `enable_wildcard` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `face_crop_aug_range` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `fp16_master_weights_and_gradients` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
@@ -1223,6 +1259,7 @@ GUI-emits (universal + this-arch-gated, from arch-matrix-finetune.md): 115 keys.
 | `metadata_thumbnail` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `metadata_trigger_phrase` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `metadata_usage_hint` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
+| `multiline_caption_separator` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `no_half_vae` | gap candidate | expose-advanced | mechanical default (Move 4 policy) -- not meta/deprecated/distributed-internals; needs an Advanced-accordion FieldSpec |
 | `offload_optimizer_device` | gap candidate | exclude | distributed-internals (DeepSpeed offload) |
 | `offload_optimizer_nvme_path` | gap candidate | exclude | distributed-internals (DeepSpeed offload) |
@@ -1271,9 +1308,9 @@ that is a `BackendSpec` pre-train-command-builder concern (Move 3 §2), not a Fi
 
 - Total port (already correctly exposed, across 6 architectures, with overlap): 738
 - Total defect/dead (GUI writes it, target parser doesn't declare it): 23
-- Total gap candidates (parser declares it, GUI never writes it), summed across 6 architectures with overlap: 415
-  - expose-advanced (mechanical default): 301
-  - exclude (meta/deprecated/distributed-internals): 114
+- Total gap candidates (parser declares it, GUI never writes it), summed across 6 architectures with overlap: 452
+  - expose-advanced (mechanical default): 326
+  - exclude (meta/deprecated/distributed-internals): 126
   - expose / defer: 0 -- no gap candidate in the finetune tab's six parsers met the bar for
     immediate `expose` promotion or maintainer-blocking `defer`; every non-excluded gap is a
     plausible advanced-accordion field (huber-loss variants, DDP/DeepSpeed toggles already

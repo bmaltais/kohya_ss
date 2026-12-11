@@ -1,11 +1,9 @@
 """Checkpoint B5 completeness tests (Move 5): LeCo FieldSpecs.
 
-Three directions:
-(1) every gap-analysis expose/expose-advanced disposition has a FieldSpec
-    (or is a documented derivation-only key);
-(2) every non-gui_only FieldSpec name exists in that architecture's real
-    sd-scripts parser;
-(3) every exclude disposition carries a reason string in the fixture.
+Every gap-analysis port and expose/expose-advanced row has a FieldSpec (or is
+a documented derivation-only key). The parser side (no dead FieldSpec, every
+parser arg classified, every exclusion carries a reason) is checked for all
+tabs in test_v2_sdscripts_drift.py.
 
 Plus a dedicated check for the confirmed LeCo bug this checkpoint exists to
 avoid reproducing: `prompts_file` must carry `required_cli=True` treatment
@@ -164,35 +162,6 @@ def test_every_port_key_has_fieldspec_or_documented_derivation(
     assert (
         not missing
     ), f"{arch_key}: port keys with no FieldSpec or derivation: {missing}"
-
-
-def test_every_exclude_disposition_has_a_reason(gap_by_section):
-    missing = []
-    for section, rows in gap_by_section.items():
-        for name, cat, disp, note in rows:
-            if cat == "gap candidate" and disp == "exclude" and not note:
-                missing.append((section, name))
-    assert not missing, f"exclude dispositions missing a reason: {missing}"
-
-
-@pytest.mark.parametrize("arch_key", sorted(ARCH_SCRIPTS.keys()))
-def test_fieldspec_names_exist_in_real_parser(arch_key, parsers):
-    module_name = ARCH_SCRIPTS[arch_key]
-    dests = {a.dest for a in parsers[module_name]._actions}
-
-    missing = []
-    for spec in LECO_REGISTRY:
-        if spec.gui_only:
-            continue
-        if not spec.supports_arch(arch_key):
-            continue
-        if spec.name not in dests:
-            missing.append(spec.name)
-
-    assert not missing, (
-        f"{arch_key} ({module_name}): FieldSpecs claiming support for this "
-        f"arch but absent from its real parser: {missing}"
-    )
 
 
 def test_prompts_file_is_required_on_cli():

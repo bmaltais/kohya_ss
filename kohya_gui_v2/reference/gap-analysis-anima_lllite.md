@@ -19,9 +19,9 @@ are legitimate memory-management options for other training types), but because 
 would let a user configure a guaranteed-crash combination. This is an architecture-specific
 exclusion, distinct from the mechanical meta/deprecated/distributed-internals exclude set.
 
-## Architecture: anima_lllite (`anima_train_control_net_lllite.py`, 219 args, single architecture)
+## Architecture: anima_lllite (`anima_train_control_net_lllite.py`, 228 args, single architecture)
 
-Port: 83 · Defect/dead: 2 · Gap candidates: 136
+Port: 83 · Defect/dead: 2 · Gap candidates: 145
 
 | arg name | category | disposition | note |
 |---|---|---|---|
@@ -113,6 +113,8 @@ Port: 83 · Defect/dead: 2 · Gap candidates: 136
 | `adaptive_noise_scale` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
 | `alpha_mask` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
 | `async_upload` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
+| `block_swap_h2d_only` | gap candidate | exclude | **Anima LLLite backend asserts on blocks_to_swap** (see the architecture-specific exclude notes), and this option only acts on top of block swap. Do not expose. |
+| `block_swap_ring_size` | gap candidate | exclude | **Anima LLLite backend asserts on blocks_to_swap** (see the architecture-specific exclude notes), and this option only acts on top of block swap. Do not expose. |
 | `blocks_to_swap` | gap candidate | exclude | **Anima LLLite backend asserts if enabled** (module docstring lines 1-6, confirmed by arch-matrix-anima_lllite.md line 18: "the backend asserts if blocks_to_swap / cpu_offload_checkpointing / unsloth_offload_checkpointing / deepspeed / fused_backward_pass are enabled"). Do not expose -- would let a user configure a guaranteed-crash combination. |
 | `bucket_no_upscale` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
 | `bucket_reso_steps` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
@@ -143,13 +145,15 @@ Port: 83 · Defect/dead: 2 · Gap candidates: 136
 | `debug_dataset` | gap candidate | exclude | meta/debug: dumps dataset info and exits without training; not a training field. |
 | `deepspeed` | gap candidate | exclude | distributed-internals: DeepSpeed launcher toggle, out of BackendSpec's subprocess-launch scope for now. Also asserted-against by this backend (see cpu_offload_checkpointing note). |
 | `disable_mmap_load_safetensors` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
-| `dynamo_backend` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
+| `dynamo_backend` | gap candidate | exclude | accelerate-launch flag: the GUI writes it to the launcher prefix, never the TOML (see the accelerate-launch-only note above); a TOML FieldSpec would collide with it. |
+| `enable_multiline_caption` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
 | `enable_wildcard` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
 | `face_crop_aug_range` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
 | `flip_aug` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
 | `fp16_master_weights_and_gradients` | gap candidate | exclude | distributed-internals: DeepSpeed fp16 master-weights flag. |
 | `fp8_base` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
 | `fused_backward_pass` | gap candidate | exclude | **Anima LLLite backend asserts if enabled** (same citation as blocks_to_swap). Do not expose for this architecture (note: for TI/LeCo, where the backend does not assert, this same arg is expose-advanced -- exclusion here is architecture-specific, not universal). |
+| `gradient_checkpointing_skip_blocks` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
 | `highvram` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
 | `huber_c` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
 | `huber_scale` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
@@ -195,6 +199,7 @@ Port: 83 · Defect/dead: 2 · Gap candidates: 136
 | `mlp_lr` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
 | `mod_lr` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
 | `mode_scale` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
+| `multiline_caption_separator` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
 | `multires_noise_discount` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
 | `multires_noise_iterations` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
 | `noise_offset` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
@@ -222,11 +227,14 @@ Port: 83 · Defect/dead: 2 · Gap candidates: 136
 | `sdpa` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
 | `secondary_separator` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
 | `self_attn_lr` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
+| `show_timesteps_offset` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
 | `shuffle_caption` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
 | `skip_cache_check` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
 | `skip_image_resolution` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
 | `skip_latents_validity_check` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
 | `text_encoder_batch_size` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
+| `timestep_cutoff` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
+| `timestep_uniform_ratio` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
 | `token_warmup_min` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
 | `token_warmup_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
 | `tokenizer_cache_dir` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
@@ -234,6 +242,7 @@ Port: 83 · Defect/dead: 2 · Gap candidates: 136
 | `unsloth_offload_checkpointing` | gap candidate | exclude | **Anima LLLite backend asserts if enabled** (same citation as blocks_to_swap). Also confirmed: `animaTraining(..., show_unsloth_offload_checkpointing=False)` at `anima_lllite_gui.py:963` -- the current GUI already deliberately hides this widget for the same reason. |
 | `use_8bit_adam` | gap candidate | exclude | deprecated alias superseded by optimizer_type=bitsandbytes.optim.AdamW8bit. |
 | `use_lion_optimizer` | gap candidate | exclude | deprecated alias superseded by optimizer_type=Lion. |
+| `use_pinned_memory_for_block_swap` | gap candidate | exclude | **Anima LLLite backend asserts on blocks_to_swap** (see the architecture-specific exclude notes), and this option only acts on top of block swap. Do not expose. |
 | `use_safetensors` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
 | `v2` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
 | `v_parameterization` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
@@ -249,4 +258,4 @@ Port: 83 · Defect/dead: 2 · Gap candidates: 136
 
 ## Disposition breakdown
 
-- 1 expose, 111 expose-advanced, 23 exclude, 1 defer (of 136 gap candidates)
+- 1 expose, 116 expose-advanced, 27 exclude, 1 defer (of 145 gap candidates)
