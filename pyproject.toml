@@ -106,6 +106,7 @@ explicit = true
 [dependency-groups]
 dev = [
     "black>=26.5.1",
+    "playwright>=1.63,<1.64",
     "pytest>=9.1.1",
 ]
 # NVIDIA (Linux, Windows). Default.

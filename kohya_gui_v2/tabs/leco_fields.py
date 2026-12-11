@@ -23,6 +23,7 @@ TOML key.
 """
 
 from ..accelerate_launch_fields import accelerate_launch_fields
+from ..arch_scope import scope_archs
 from ..fields import FieldRegistry, FieldSpec, Widget
 from .leco_derivations import derive as derive_leco
 from .leco_fields_generated import LECO_FIELDS
@@ -45,6 +46,7 @@ GUI_ONLY_FIELDS = [
         widget=Widget.TEXTBOX,
         default="leco",
         gui_only=True,
+        hidden=True,
         group="architecture",
         training_types=frozenset({"leco"}),
     ),
@@ -57,8 +59,14 @@ GUI_ONLY_FIELDS = [
 # must consult this set.
 REQUIRED_CLI_FIELDS = frozenset({"prompts_file"})
 
+# sd-scripts reads `v2` only on its SD1/SD2 trainers and `v_parameterization`
+# there and on SDXL; the generated specs mark both as universal.
+_ARCH_SCOPES = {"v2": {"sd15", "sd2"}, "v_parameterization": {"sd15", "sd2"}}
+
 LECO_REGISTRY = FieldRegistry(
-    GUI_ONLY_FIELDS + accelerate_launch_fields("leco") + LECO_FIELDS
+    GUI_ONLY_FIELDS
+    + accelerate_launch_fields("leco")
+    + scope_archs(LECO_FIELDS, _ARCH_SCOPES)
 )
 
 

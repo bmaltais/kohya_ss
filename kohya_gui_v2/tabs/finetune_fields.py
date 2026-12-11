@@ -15,6 +15,7 @@ here too).
 """
 
 from ..accelerate_launch_fields import accelerate_launch_fields
+from ..arch_scope import scope_archs
 from ..fields import FieldRegistry, FieldSpec, Widget
 from .finetune_derivations import derive as derive_finetune
 from .finetune_fields_generated import FINETUNE_FIELDS
@@ -37,13 +38,20 @@ GUI_ONLY_FIELDS = [
         widget=Widget.TEXTBOX,
         default="finetune",
         gui_only=True,
+        hidden=True,
         group="architecture",
         training_types=frozenset({"finetune"}),
     ),
 ]
 
+# sd-scripts reads `v2` only on its SD1/SD2 trainers and `v_parameterization`
+# there and on SDXL; the generated specs mark both as universal.
+_ARCH_SCOPES = {"v2": {"base"}, "v_parameterization": {"base", "sdxl"}}
+
 FINETUNE_REGISTRY = FieldRegistry(
-    GUI_ONLY_FIELDS + accelerate_launch_fields("finetune") + FINETUNE_FIELDS
+    GUI_ONLY_FIELDS
+    + accelerate_launch_fields("finetune")
+    + scope_archs(FINETUNE_FIELDS, _ARCH_SCOPES)
 )
 
 

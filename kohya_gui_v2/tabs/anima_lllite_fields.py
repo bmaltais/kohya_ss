@@ -15,6 +15,7 @@ need no training-type-specific branch for "no architecture selector".
 """
 
 from ..accelerate_launch_fields import accelerate_launch_fields
+from ..arch_scope import scope_archs
 from ..fields import FieldRegistry, FieldSpec, Widget
 from .anima_lllite_derivations import derive as derive_anima_lllite
 from .anima_lllite_fields_generated import ANIMA_LLLITE_FIELDS
@@ -37,13 +38,20 @@ GUI_ONLY_FIELDS = [
         widget=Widget.TEXTBOX,
         default="anima_lllite",
         gui_only=True,
+        hidden=True,
         group="architecture",
         training_types=frozenset({"anima_lllite"}),
     ),
 ]
 
+# The anima_lllite trainer reads neither `v2` nor `v_parameterization`; the
+# generated specs mark both as universal, so scope them to no architecture.
+_ARCH_SCOPES = {"v2": set(), "v_parameterization": set()}
+
 ANIMA_LLLITE_REGISTRY = FieldRegistry(
-    GUI_ONLY_FIELDS + accelerate_launch_fields("anima_lllite") + ANIMA_LLLITE_FIELDS
+    GUI_ONLY_FIELDS
+    + accelerate_launch_fields("anima_lllite")
+    + scope_archs(ANIMA_LLLITE_FIELDS, _ARCH_SCOPES)
 )
 
 

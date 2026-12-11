@@ -7,6 +7,7 @@ scripts/gen_lora_fields.py from the Move 4 gap analysis; regenerate with
 """
 
 from ..accelerate_launch_fields import accelerate_launch_fields
+from ..arch_scope import scope_archs
 from ..fields import FieldRegistry, FieldSpec, VisibleWhen, Widget
 from .lora_derivations import LYCORIS_PRESETS_CHOICES
 from .lora_derivations import derive as derive_lora
@@ -21,6 +22,29 @@ ARCHITECTURE_CHOICES = [
     "hunyuan_image",
     "anima",
     "lumina",
+]
+
+_LORA_TYPES = [
+    "Anima",
+    "Flux1",
+    "Flux1 OFT",
+    "HunyuanImage-2.1",
+    "Kohya DyLoRA",
+    "Kohya LoCon",
+    "Kohya LoHa",
+    "Kohya LoKr",
+    "LoRA-FA",
+    "Lumina",
+    "LyCORIS/iA3",
+    "LyCORIS/BOFT",
+    "LyCORIS/Diag-OFT",
+    "LyCORIS/DyLoRA",
+    "LyCORIS/GLoRA",
+    "LyCORIS/LoCon",
+    "LyCORIS/LoHa",
+    "LyCORIS/LoKr",
+    "LyCORIS/Native Fine-Tuning",
+    "Standard",
 ]
 
 # LoRA_type -> visibility groupings, ported verbatim from the
@@ -169,6 +193,30 @@ _LORAPLUS_TYPES = frozenset(
 )
 
 
+# LoRA types per architecture, mirroring the checks in kohya_gui/lora_gui.py
+# train_model(): Flux1 takes its own types and LyCORIS; Anima its own and the
+# native LoHa/LoKr; Lumina and HunyuanImage only their own; native LoHa/LoKr
+# also run on SDXL. Every other architecture takes the general types.
+_NATIVE_TYPES = ["Kohya LoHa", "Kohya LoKr"]
+_GENERAL_TYPES = [
+    t
+    for t in _LORA_TYPES
+    if t not in {"Anima", "Flux1", "Flux1 OFT", "HunyuanImage-2.1", "Lumina"}
+    and t not in _NATIVE_TYPES
+]
+_LORA_TYPES_BY_ARCH = {
+    "flux1": ["Flux1", "Flux1 OFT"] + [t for t in _GENERAL_TYPES if "LyCORIS/" in t],
+    "anima": ["Anima"] + _NATIVE_TYPES,
+    "lumina": ["Lumina"],
+    "hunyuan_image": ["HunyuanImage-2.1"],
+    "sdxl": _GENERAL_TYPES + _NATIVE_TYPES,
+}
+
+
+def _lora_types_for_arch(arch_key):
+    return _LORA_TYPES_BY_ARCH.get(arch_key, _GENERAL_TYPES)
+
+
 def _lora_type_in(types: frozenset) -> VisibleWhen:
     return VisibleWhen(
         deps=frozenset({"LoRA_type"}),
@@ -196,6 +244,7 @@ GUI_ONLY_FIELDS = [
         widget=Widget.TEXTBOX,
         default="lora",
         gui_only=True,
+        hidden=True,
         group="architecture",
         training_types=frozenset({"lora"}),
     ),
@@ -207,28 +256,8 @@ GUI_ONLY_FIELDS = [
         name="LoRA_type",
         widget=Widget.DROPDOWN,
         default="Standard",
-        choices=[
-            "Anima",
-            "Flux1",
-            "Flux1 OFT",
-            "HunyuanImage-2.1",
-            "Kohya DyLoRA",
-            "Kohya LoCon",
-            "Kohya LoHa",
-            "Kohya LoKr",
-            "LoRA-FA",
-            "Lumina",
-            "LyCORIS/iA3",
-            "LyCORIS/BOFT",
-            "LyCORIS/Diag-OFT",
-            "LyCORIS/DyLoRA",
-            "LyCORIS/GLoRA",
-            "LyCORIS/LoCon",
-            "LyCORIS/LoHa",
-            "LyCORIS/LoKr",
-            "LyCORIS/Native Fine-Tuning",
-            "Standard",
-        ],
+        choices=_LORA_TYPES,
+        choices_for_arch=_lora_types_for_arch,
         label="LoRA type",
         gui_only=True,
         group="network",
@@ -729,8 +758,14 @@ GUI_ONLY_FIELDS = [
     ),
 ]
 
+# sd-scripts reads `v2` only on its SD1/SD2 trainers and `v_parameterization`
+# there and on SDXL; the generated specs mark both as universal.
+_ARCH_SCOPES = {"v2": {"sd15", "sd2"}, "v_parameterization": {"sd15", "sd2", "sdxl"}}
+
 LORA_REGISTRY = FieldRegistry(
-    GUI_ONLY_FIELDS + accelerate_launch_fields("lora") + LORA_FIELDS
+    GUI_ONLY_FIELDS
+    + accelerate_launch_fields("lora")
+    + scope_archs(LORA_FIELDS, _ARCH_SCOPES)
 )
 
 
