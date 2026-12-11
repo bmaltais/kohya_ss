@@ -18,7 +18,7 @@ cd kohya_ss
 ./gui-uv.sh
 ```
 
-On first run `uv` installs `torch 2.8.0` and `torchvision 0.23.0` from PyPI (they must be a matching pair) and everything else from `uv.lock`. See the [Linux guide](uv_linux.md#available-cli-options) for the command line options. Use `--headless` when you run it over SSH.
+On first run `uv` installs `torch 2.14.1` and `torchvision 0.29.1` from PyPI (they must be a matching pair) and everything else from `uv.lock`. See the [Linux guide](uv_linux.md#available-cli-options) for the command line options. Use `--headless` when you run it over SSH.
 
 ## Upgrade
 

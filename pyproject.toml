@@ -53,6 +53,10 @@ dependencies = [
 # One GPU stack per install. cuda and macos are marker-gated, so both are safe
 # defaults on every OS; rocm and xpu are opt-in (see docs/Installation/).
 default-groups = ["dev", "cuda", "macos"]
+# torch 2.11 (the newest on the CUDA 12.8 index) declares setuptools<82, which would lock
+# setuptools 81 and its open advisories (fixed in 83.0.0 and 84.1.0). torch only needs
+# setuptools for cpp_extension builds, so keep the patched release.
+override-dependencies = ["setuptools>=84.1.0"]
 conflicts = [
     [{ group = "cuda" }, { group = "rocm" }],
     [{ group = "cuda" }, { group = "xpu" }],
@@ -80,8 +84,8 @@ torchvision = [
     { index = "pytorch-xpu", group = "xpu" },
 ]
 xformers = { index = "pytorch-cu128", group = "cuda" }
-pytorch-triton-rocm = { index = "pytorch-rocm", group = "rocm" }
-pytorch-triton-xpu = { index = "pytorch-xpu", group = "xpu" }
+triton-rocm = { index = "pytorch-rocm", group = "rocm" }
+triton-xpu = { index = "pytorch-xpu", group = "xpu" }
 
 [[tool.uv.index]]
 name = "pytorch-cu128"
@@ -90,7 +94,7 @@ explicit = true
 
 [[tool.uv.index]]
 name = "pytorch-rocm"
-url = "https://download.pytorch.org/whl/rocm6.3"
+url = "https://download.pytorch.org/whl/rocm7.2"
 explicit = true
 
 [[tool.uv.index]]
@@ -105,33 +109,33 @@ dev = [
 ]
 # NVIDIA (Linux, Windows). Default.
 cuda = [
-    "bitsandbytes>=0.45.0; sys_platform != 'darwin'",
+    "bitsandbytes>=0.50.2; sys_platform != 'darwin'",
     "onnxruntime-gpu==1.19.2; sys_platform != 'darwin'",
-    "torch>=2.6.0; sys_platform != 'darwin'",
-    "torchvision>=0.20.0; sys_platform != 'darwin'",
+    "torch==2.11.0; sys_platform != 'darwin'",
+    "torchvision==0.26.0; sys_platform != 'darwin'",
     "triton>=3.1.0; sys_platform == 'linux'",
-    "xformers>=0.0.30; sys_platform != 'darwin'",
+    "xformers==0.0.35; sys_platform != 'darwin'",
 ]
-# macOS Apple Silicon (MPS). torchvision 0.23.0 requires exactly torch 2.8.0.
+# macOS Apple Silicon (MPS). torchvision 0.29.1 requires exactly torch 2.14.1.
 # No bitsandbytes (CUDA/ROCm only) and no xformers.
 macos = [
     "onnxruntime==1.17.1; sys_platform == 'darwin'",
-    "torch==2.8.0; sys_platform == 'darwin'",
-    "torchvision==0.23.0; sys_platform == 'darwin'",
+    "torch==2.14.1; sys_platform == 'darwin'",
+    "torchvision==0.29.1; sys_platform == 'darwin'",
 ]
-# AMD ROCm 6.3 (Linux).
+# AMD ROCm 7.2 (Linux).
 rocm = [
     "onnxruntime==1.22.0; sys_platform == 'linux' and platform_machine == 'x86_64'",
-    "pytorch-triton-rocm; sys_platform == 'linux' and platform_machine == 'x86_64'",
-    "torch==2.7.1; sys_platform == 'linux' and platform_machine == 'x86_64'",
-    "torchvision==0.22.1; sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "torch==2.14.1; sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "torchvision==0.29.1; sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "triton-rocm; sys_platform == 'linux' and platform_machine == 'x86_64'",
 ]
 # Intel Arc / native PyTorch XPU (Linux).
 xpu = [
     "onnxruntime-openvino==1.22.0; sys_platform == 'linux' and platform_machine == 'x86_64'",
-    "pytorch-triton-xpu; sys_platform == 'linux' and platform_machine == 'x86_64'",
-    "torch==2.7.1; sys_platform == 'linux' and platform_machine == 'x86_64'",
-    "torchvision==0.22.1; sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "torch==2.14.1; sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "torchvision==0.29.1; sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "triton-xpu; sys_platform == 'linux' and platform_machine == 'x86_64'",
 ]
 
 [tool.pytest.ini_options]
