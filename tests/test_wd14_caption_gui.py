@@ -278,26 +278,6 @@ class TestWd14CaptionUiGuidance(unittest.TestCase):
 class TestNumpyPinInManifests(unittest.TestCase):
     """Structural gate: project deps must pin NumPy away from 2.x (#3577 Phase 3)."""
 
-    def test_requirements_txt_pins_numpy_below_2(self):
-        from pathlib import Path
-
-        root = Path(__file__).resolve().parents[1]
-        text = (root / "requirements.txt").read_text(encoding="utf-8")
-        self.assertRegex(
-            text,
-            r"(?m)^numpy\s*([=<>!~]=|[<>]=?).*",
-            msg="requirements.txt must declare numpy",
-        )
-        # Must constrain below major 2
-        self.assertTrue(
-            any(
-                line.strip().startswith("numpy")
-                and ("<2" in line or "< 2" in line or "1.26" in line or "==1." in line)
-                for line in text.splitlines()
-            ),
-            msg=f"numpy pin must exclude 2.x:\n{text}",
-        )
-
     def test_pyproject_pins_numpy_below_2(self):
         from pathlib import Path
 

@@ -1,4 +1,0 @@
-# Legacy filename kept for older docs/scripts that pass this path explicitly.
-# Canonical native PyTorch XPU pins live in requirements_ipex_xpu.txt.
-# IPEX / Intel extension-index wheels are EOL (see GitHub issue #3499).
--r requirements_ipex_xpu.txt

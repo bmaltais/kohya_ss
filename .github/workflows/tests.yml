@@ -1,0 +1,50 @@
+name: Tests
+
+on:
+  pull_request:
+    branches: [dev, master]
+  push:
+    branches: [dev, master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: true
+
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Check lockfile is up to date
+        run: uv lock --check
+
+      # The default groups pull the CUDA torch stack (the lock has no CPU build). It runs on a
+      # CPU-only runner as it is: the suite needs no GPU.
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Run tests
+        run: uv run --frozen pytest -q tests/ test/test_allowed_paths.py
+
+      # A real `accelerate launch` of sd-scripts: 4 steps of SD1.5 LoRA on the CPU from a
+      # random-init checkpoint, then the LoRA is loaded back (tests/smoke, CPU case).
+      - name: CPU smoke training
+        run: uv run --frozen pytest -q -m "smoke and cpu" tests/smoke

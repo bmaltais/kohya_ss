@@ -1,23 +1,22 @@
 [project]
 name = "kohya-ss"
-version = "26.0.0"
+version = "27.0.0"
 description = "Kohya_ss GUI"
 readme = "README.md"
-requires-python = ">=3.10,<3.12"
+requires-python = ">=3.11,<3.12"
 dependencies = [
-    "accelerate>=1.7.0",
+    "accelerate==1.15.0",
     "aiofiles==23.2.1",
     "altair==4.2.2",
-    "bitsandbytes>=0.45.0",
     "dadaptation==3.2",
-    "diffusers[torch]==0.32.2",
+    "diffusers[torch]==0.40.0",
     "easygui==0.98.3",
     "einops==0.7.0",
     "fairscale==0.4.13",
     "ftfy==6.3.1",
-    "gradio==6.17.3",
-    "gradio-client==2.5.0",
-    "huggingface-hub==0.34.3",
+    "gradio==6.33.0",
+    "gradio-client==2.7.2",
+    "huggingface-hub==1.32.0",
     "imagesize==1.4.1",
     "invisible-watermark==0.2.0",
     "library",
@@ -25,65 +24,83 @@ dependencies = [
     "lycoris-lora==3.2.0.post2",
     "numpy>=1.26.0,<2",
     "omegaconf==2.3.0",
-    "onnx==1.17.0",
-    "onnxruntime-gpu==1.19.2",
+    "onnx==1.22.0",
     "open-clip-torch==2.32.0",
     "opencv-python==4.10.0.84",
+    "pillow>=13.0.0",
     "pip",
     "prodigy-plus-schedule-free==1.9.2",
     "prodigyopt==1.1.2",
-    "protobuf==4.25.8",
+    "protobuf==5.29.6",
     "py-cpuinfo",
     "pytorch-optimizer==3.10.0",
     "rich>=13.7.1",
-    "safetensors==0.4.5",
-    "schedulefree==1.4",
+    "safetensors==0.8.0",
+    "schedulefree==1.4.1",
     "scipy==1.11.4",
     "sentencepiece==0.2.1",
     "tensorboard>=2.18.0",
-    "tensorflow>=2.16.1",
-    "tensorflow-io-gcs-filesystem==0.31.0; sys_platform == 'win32'",
-    "tensorflow-io-gcs-filesystem>=0.37.1; sys_platform == 'linux'",
     "timm>=0.9.2",
     "tk==0.1.0",
     "toml==0.10.2",
-    "torch>=2.5.0",
-    "torchvision>=0.20.0",
-    "transformers==4.54.1",
-    "triton>=3.1.0; sys_platform == 'linux'",
+    "transformers==5.17.0",
     "voluptuous==0.15.2",
     "wandb==0.18.0",
-    "xformers>=0.0.30",
+]
+
+
+[tool.uv]
+# One GPU stack per install. cuda and macos are marker-gated, so both are safe
+# defaults on every OS; rocm and xpu are opt-in (see docs/Installation/).
+default-groups = ["dev", "cuda", "macos"]
+# torch 2.11 (the newest on the CUDA 12.8 index) declares setuptools<82, which would lock
+# setuptools 81 and its open advisories (fixed in 83.0.0 and 84.1.0). torch only needs
+# setuptools for cpp_extension builds, so keep the patched release.
+override-dependencies = ["setuptools>=84.1.0"]
+conflicts = [
+    [{ group = "cuda" }, { group = "rocm" }],
+    [{ group = "cuda" }, { group = "xpu" }],
+    [{ group = "macos" }, { group = "rocm" }],
+    [{ group = "macos" }, { group = "xpu" }],
+    [{ group = "rocm" }, { group = "xpu" }],
+]
+# macOS Intel has no torch wheels new enough (>=2.6, needed by diffusers 0.40): unsupported.
+environments = [
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "sys_platform == 'linux' and platform_machine == 'aarch64'",
+    "sys_platform == 'win32'",
+    "sys_platform == 'darwin' and platform_machine == 'arm64'",
 ]
 
 [tool.uv.sources]
+library = { path = "sd-scripts" }
 torch = [
-  { index = "pytorch-cu128", marker = "sys_platform == 'linux'" },
-  { index = "pytorch-cu128", marker = "sys_platform == 'win32'" }
+    { index = "pytorch-cu128", group = "cuda" },
+    { index = "pytorch-rocm", group = "rocm" },
+    { index = "pytorch-xpu", group = "xpu" },
 ]
 torchvision = [
-  { index = "pytorch-cu128", marker = "sys_platform == 'linux'" },
-  { index = "pytorch-cu128", marker = "sys_platform == 'win32'" }
+    { index = "pytorch-cu128", group = "cuda" },
+    { index = "pytorch-rocm", group = "rocm" },
+    { index = "pytorch-xpu", group = "xpu" },
 ]
-xformers = [
-  { index = "pytorch-cu128", marker = "sys_platform == 'linux'" },
-  { index = "pytorch-cu128", marker = "sys_platform == 'win32'" }
-]
-library = { path = "sd-scripts" }
-
-[[tool.uv.index]]
-name = "pytorch-cu124"
-url = "https://download.pytorch.org/whl/cu124"
-explicit = true
-
-[[tool.uv.index]]
-name = "pytorch-cu126"
-url = "https://download.pytorch.org/whl/cu126"
-explicit = true
+xformers = { index = "pytorch-cu128", group = "cuda" }
+triton-rocm = { index = "pytorch-rocm", group = "rocm" }
+triton-xpu = { index = "pytorch-xpu", group = "xpu" }
 
 [[tool.uv.index]]
 name = "pytorch-cu128"
 url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-rocm"
+url = "https://download.pytorch.org/whl/rocm7.2"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-xpu"
+url = "https://download.pytorch.org/whl/xpu"
 explicit = true
 
 [dependency-groups]
@@ -91,3 +108,41 @@ dev = [
     "black>=26.5.1",
     "pytest>=9.1.1",
 ]
+# NVIDIA (Linux, Windows). Default.
+cuda = [
+    "bitsandbytes>=0.50.2; sys_platform != 'darwin'",
+    # 1.26.0 is the newest onnxruntime-gpu built for CUDA 12 and has no aarch64 wheel;
+    # the aarch64 wheels (DGX Spark / GB10, CUDA 13 driver stack) start at 1.29.0.
+    "onnxruntime-gpu==1.26.0; sys_platform != 'darwin' and platform_machine != 'aarch64'",
+    "onnxruntime-gpu==1.32.0; sys_platform == 'linux' and platform_machine == 'aarch64'",
+    "torch==2.11.0; sys_platform != 'darwin'",
+    "torchvision==0.26.0; sys_platform != 'darwin'",
+    "triton>=3.1.0; sys_platform == 'linux'",
+    # The binary 0.0.35 wheel has no aarch64 build; sd-scripts falls back to SDPA there.
+    "xformers==0.0.35; sys_platform != 'darwin' and platform_machine != 'aarch64'",
+]
+# macOS Apple Silicon (MPS). torchvision 0.29.1 requires exactly torch 2.14.1.
+# No bitsandbytes (CUDA/ROCm only) and no xformers.
+macos = [
+    "onnxruntime==1.17.1; sys_platform == 'darwin'",
+    "torch==2.14.1; sys_platform == 'darwin'",
+    "torchvision==0.29.1; sys_platform == 'darwin'",
+]
+# AMD ROCm 7.2 (Linux).
+rocm = [
+    "onnxruntime==1.22.0; sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "torch==2.14.1; sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "torchvision==0.29.1; sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "triton-rocm; sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+# Intel Arc / native PyTorch XPU (Linux).
+xpu = [
+    "onnxruntime-openvino==1.22.0; sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "torch==2.14.1; sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "torchvision==0.29.1; sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "triton-xpu; sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+
+[tool.pytest.ini_options]
+# The repo root holds the kohya_gui package; make bare `pytest` find it.
+pythonpath = ["."]

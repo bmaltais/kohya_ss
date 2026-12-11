@@ -3,8 +3,9 @@ try:
 except ImportError:
     pass
 from easygui import msgbox, ynbox
-from typing import Mapping, Optional
+from typing import Mapping, MutableMapping, Optional
 from .custom_logging import setup_logging
+from .redaction import is_secret_key, redact_toml_text
 from .sd_modeltype import SDModelType
 
 import os
@@ -13,7 +14,6 @@ import gradio as gr
 import sys
 import shlex
 import json
-import math
 import shutil
 import toml
 
@@ -101,22 +101,31 @@ def get_executable_path(executable_name: str = None) -> str:
     return ""
 
 
-def calculate_max_train_steps(
-    total_steps: int,
-    train_batch_size: int,
-    gradient_accumulation_steps: int,
-    epoch: int,
-    reg_factor: int,
-):
-    return int(
-        math.ceil(
-            float(total_steps)
-            / int(train_batch_size)
-            / int(gradient_accumulation_steps)
-            * int(epoch)
-            * int(reg_factor)
+def resolve_max_train_epochs(max_train_steps, max_train_epochs, epoch) -> int:
+    """Return the ``max_train_epochs`` value to send to sd-scripts.
+
+    A user-set Max train steps or Max train epoch wins and passes through. With
+    both at 0 the Epoch field is sent as ``max_train_epochs`` so sd-scripts counts
+    the steps per epoch itself: it knows the buckets, so a step count computed
+    here from image counts stops short of the requested epochs (#2965).
+    """
+    steps = int(max_train_steps or 0)
+    epochs = int(max_train_epochs or 0)
+    if steps == 0 and epochs == 0:
+        return int(epoch or 0)
+    return epochs
+
+
+def describe_max_train(max_train_steps, max_train_epochs) -> str:
+    """One log line saying which limit sd-scripts will train to."""
+    if int(max_train_steps or 0) > 0:
+        return f"Max train steps: {max_train_steps}"
+    if int(max_train_epochs or 0) > 0:
+        return (
+            f"Max train epochs: {max_train_epochs} (sd-scripts counts the steps "
+            "per epoch, buckets included)"
         )
-    )
+    return "Max train steps: 0. sd-scripts will therefore default to 1600. Please specify a different value if required."
 
 
 def should_recommend_headless(
@@ -157,6 +166,53 @@ def should_recommend_headless(
             return True
 
     return False
+
+
+_PROXY_VARS = (
+    "HTTP_PROXY",
+    "http_proxy",
+    "HTTPS_PROXY",
+    "https_proxy",
+    "ALL_PROXY",
+    "all_proxy",
+)
+_LOCAL_HOSTS = ("localhost", "127.0.0.1", "::1")
+
+
+def ensure_local_bypasses_proxy(
+    listen: Optional[str] = None,
+    *,
+    environ: Optional[MutableMapping[str, str]] = None,
+) -> None:
+    """
+    Keep Gradio's local startup check off the HTTP proxy (#2399).
+
+    Gradio probes its own URL with httpx, which honours HTTP(S)_PROXY; without a
+    localhost exclusion the probe fails and launch() demands a share link. This
+    appends the local hosts, plus a specific --listen host, to NO_PROXY/no_proxy.
+
+    It acts only when a proxy variable is already set: a lone NO_PROXY makes
+    urllib ignore the Windows registry proxy for the whole process.
+
+    Parameters:
+        listen: The --listen host (a wildcard or local address adds nothing new).
+        environ: Environment to edit (defaults to os.environ; injectable for tests).
+    """
+    env = os.environ if environ is None else environ
+    if not any(env.get(key) for key in _PROXY_VARS):
+        return
+
+    hosts = list(_LOCAL_HOSTS)
+    if listen and listen not in ("0.0.0.0", "::", *_LOCAL_HOSTS):
+        hosts.append(listen)
+    # urllib/httpx prefer the lowercase name when both exist, so both must carry
+    # the union of the user's entries or one of them would hide the other's.
+    merged = []
+    for key in ("NO_PROXY", "no_proxy"):
+        merged += [h.strip() for h in env.get(key, "").split(",") if h.strip()]
+    merged += hosts
+    value = ",".join(dict.fromkeys(merged))
+    env["NO_PROXY"] = env["no_proxy"] = value
 
 
 HEADLESS_RECOMMENDATION_MESSAGE = (
@@ -1446,10 +1502,11 @@ def SaveConfigFile(
         exclusion (list): List of keys to exclude from saving. Defaults to ["file_path", "save_as", "headless", "print_only"].
     """
     # Return the values of the variables as a dictionary
+    # Secrets (HF token, wandb key, ...) are never written to a saved config.
     variables = {
         name: value
         for name, value in sorted(parameters, key=lambda x: x[0])
-        if name not in exclusion
+        if name not in exclusion and not is_secret_key(name)
     }
 
     # Check if the folder path for the file_path is valid
@@ -1581,7 +1638,7 @@ def check_duplicate_filenames(
 
 
 def validate_file_path(file_path: str) -> bool:
-    if file_path == "":
+    if not file_path:
         return True
     msg = f"Validating {file_path} existence..."
     if not os.path.isfile(file_path):
@@ -1596,7 +1653,7 @@ def validate_folder_path(
     can_be_written_to: bool = False,
     create_if_not_exists: bool = False,
 ) -> bool:
-    if folder_path == "":
+    if not folder_path:
         return True
     msg = f"Validating {folder_path} existence{' and writability' if can_be_written_to else ''}..."
     if not os.path.isdir(folder_path):
@@ -1685,6 +1742,12 @@ def write_toml_config(path: str, data: dict, headless: bool = False) -> bool:
         return False
 
 
+def max_token_length_arg(value) -> Optional[int]:
+    """The value for sd-scripts' --max_token_length: 75 is its default, so emit nothing."""
+    value = int(value)
+    return value if value > 75 else None
+
+
 def validate_toml_file(file_path: str) -> bool:
     if file_path == "":
         return True
@@ -1695,7 +1758,7 @@ def validate_toml_file(file_path: str) -> bool:
 
     try:
         toml.load(file_path)
-    except:
+    except Exception:
         log.error(f"{msg} FAILED: is not a valid toml file.")
         return False
     log.info(f"{msg} SUCCESS")
@@ -1770,7 +1833,7 @@ def print_command_and_toml(run_cmd, tmpfilename):
     log.info(f"Showing toml config file: {tmpfilename}")
     print("")
     with open(tmpfilename, "r", encoding="utf-8") as toml_file:
-        log.info(toml_file.read())
+        log.info(redact_toml_text(toml_file.read()))
     log.info(f"end of toml config file: {tmpfilename}")
 
     save_to_file(command_to_run)
@@ -1781,7 +1844,9 @@ def validate_args_setting(input_string):
     # - Empty string is valid
     # - Single or multiple key/value pairs with exactly one space between pairs
     # - No spaces around '=' and no spaces within keys or values
-    pattern = r"^(\S+=\S+)( \S+=\S+)*$|^$"
+    # - Keys cannot contain '=' (the first '=' splits key from value); this keeps
+    #   the pattern unambiguous so it cannot backtrack exponentially (ReDoS).
+    pattern = r"^([^\s=]+=\S+)( [^\s=]+=\S+)*$|^$"
     if re.match(pattern, input_string):
         return True
     else:
@@ -1798,10 +1863,17 @@ def setup_environment():
         rf"{scriptdir}{os.pathsep}{scriptdir}/sd-scripts{os.pathsep}{env.get('PYTHONPATH', '')}"
     )
     env["TF_ENABLE_ONEDNN_OPTS"] = "0"
-    # Suppress TensorFlow C++ INFO (oneDNN notices) in training/caption subprocesses.
+    # Quiet TensorFlow C++ INFO (oneDNN notices) if TF is installed (WD14 Keras path).
     env.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
 
     if os.name == "nt":
         env["XFORMERS_FORCE_DISABLE_TRITON"] = "1"
+        # Windows torch builds without libuv fail the distributed store setup
+        # ("use_libuv was requested but PyTorch was built without libuv", #3295).
+        env.setdefault("USE_LIBUV", "0")
+        # The trainers print Japanese messages; with stdout piped, Windows Python falls back
+        # to the ANSI code page and dies with UnicodeEncodeError (gui-uv.bat sets this only
+        # for the GUI itself, #3598).
+        env.setdefault("PYTHONUTF8", "1")
 
     return env

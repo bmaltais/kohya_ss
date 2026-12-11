@@ -9,8 +9,9 @@ from .custom_logging import setup_logging
 # Set up logging
 log = setup_logging()
 
-# Salesforce/blip2-opt-2.7b tip tokenizer JSON breaks TokenizerFast (ModelWrapper)
-# with transformers==4.54.1. Pin a known-good revision (#2992, #3037, #3367).
+# Salesforce/blip2-opt-2.7b tip tokenizer JSON broke TokenizerFast (ModelWrapper)
+# under transformers 4.54 (#2992, #3037, #3367). Keep the known-good revision
+# pinned; the tip is not re-verified on transformers 5.
 BLIP2_MODEL_ID = "Salesforce/blip2-opt-2.7b"
 BLIP2_HF_REVISION = "51572668da0eb669e01a189dc22abe6088589a24"
 
@@ -48,17 +49,17 @@ def get_blip2_processor_load_kwargs():
     }
 
 
-def get_blip2_model_load_kwargs(torch_dtype=None):
+def get_blip2_model_load_kwargs(dtype=None):
     """Kwargs for Blip2ForConditionalGeneration.from_pretrained."""
     kwargs = {"revision": BLIP2_HF_REVISION}
-    if torch_dtype is not None:
-        kwargs["torch_dtype"] = torch_dtype
+    if dtype is not None:
+        kwargs["dtype"] = dtype
     return kwargs
 
 
 def load_model():
-    # Lazy import: transformers' Blip2 stack pulls TensorFlow at import time
-    # (oneDNN INFO spam + slower GUI cold start). Only needed when captioning.
+    # Lazy import: the transformers Blip2 stack is slow to import and only
+    # needed when captioning, so keep it out of the GUI cold start.
     from transformers import Blip2Processor, Blip2ForConditionalGeneration
 
     device = get_caption_device()
@@ -71,7 +72,7 @@ def load_model():
 
     # Initialize the BLIP2 model
     model = Blip2ForConditionalGeneration.from_pretrained(
-        BLIP2_MODEL_ID, **get_blip2_model_load_kwargs(torch_dtype=torch.float16)
+        BLIP2_MODEL_ID, **get_blip2_model_load_kwargs(dtype=torch.float16)
     )
 
     # Move the model to the specified device

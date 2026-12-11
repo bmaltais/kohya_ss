@@ -2,9 +2,9 @@
 
 #### Manual installation
 
-To install the necessary components for Runpod and run kohya_ss, follow these steps:
+To install `kohya_ss` on a Runpod pod yourself, follow these steps:
 
-1. Select the Runpod pytorch 2.2.0 template. This is important. Other templates may not work.
+1. Pick a pod with a recent NVIDIA driver (R570 or newer, CUDA 12.8). Any PyTorch or Ubuntu template works: `uv` installs its own Python and PyTorch.
 
 2. SSH into the Runpod.
 
@@ -15,26 +15,22 @@ To install the necessary components for Runpod and run kohya_ss, follow these st
    git clone --recursive https://github.com/bmaltais/kohya_ss.git
    ```
 
-4. Run the setup script:
+4. Run the GUI with **`--headless`** (required on Runpod/SSH so native overwrite dialogs do not block training). `gui-uv.sh` offers to install `uv` on first run:
 
    ```shell
    cd kohya_ss
-   ./setup-runpod.sh
-   ```
-
-5. Run the GUI with **`--headless`** (required on Runpod/SSH so native overwrite dialogs do not block training):
-
-   ```shell
-   ./gui.sh --share --headless
+   ./gui-uv.sh --share --headless --username <user> --password <password>
    ```
 
    or with this if you expose 7860 directly via the runpod configuration:
 
    ```shell
-   ./gui.sh --listen=0.0.0.0 --headless
+   ./gui-uv.sh --listen=0.0.0.0 --headless --username <user> --password <password>
    ```
 
-6. Connect to the public URL displayed after the installation process is completed.
+   Always set `--username` and `--password` when you use `--share` or `--listen`. Without them, anyone who finds the URL can run training and read or write files on the pod.
+
+5. Connect to the public URL displayed after the installation process is completed.
 
 #### Pre-built Runpod template
 

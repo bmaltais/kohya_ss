@@ -4,8 +4,12 @@ Covers pure helpers and CommandExecutor.wait_for_training_to_end behavior
 with mocked process handles (no real training).
 """
 
+import collections
+import io
 import os
+import sys
 import tempfile
+import time
 import unittest
 from unittest.mock import MagicMock, patch
 
@@ -31,15 +35,95 @@ class TestTailLines(unittest.TestCase):
 
 class TestDrainStreamToBuffer(unittest.TestCase):
     def test_drains_and_bounds_buffer(self):
-        import collections
-        import io
-
-        stream = io.StringIO("a\nb\nc\nd\n")
+        stream = io.BytesIO(b"a\nb\nc\nd\n")
         buf = collections.deque(maxlen=2)
-        dest = io.StringIO()
+        dest = io.StringIO(newline="")
         ce.drain_stream_to_buffer(stream, buf, dest=dest)
         self.assertEqual(list(buf), ["c", "d"])
         self.assertEqual(dest.getvalue(), "a\nb\nc\nd\n")
+
+    def test_carriage_returns_reach_dest_and_buffer_keeps_last_frame(self):
+        # GH #3607: tqdm redraws one line with \r; it must not become many lines.
+        stream = io.BytesIO(b"\rsteps 0/3\rsteps 1/3\rsteps 2/3\ndone\r\n")
+        buf = collections.deque(maxlen=10)
+        dest = io.StringIO(newline="")
+        ce.drain_stream_to_buffer(stream, buf, dest=dest)
+        self.assertEqual(dest.getvalue(), "\rsteps 0/3\rsteps 1/3\rsteps 2/3\ndone\r\n")
+        self.assertEqual(list(buf), ["steps 2/3", "done"])
+
+    def test_many_progress_frames_without_newline_stay_fast(self):
+        # One long-lived bar: thousands of \r frames, no \n, in small chunks.
+        frames = b"".join(b"\rstep %d/50000" % i for i in range(50000))
+
+        class SmallChunks(io.BytesIO):
+            def read1(self, size=-1):
+                return super().read1(16)
+
+        stream = SmallChunks(frames + b"\n")
+        buf = collections.deque(maxlen=10)
+        start = time.monotonic()
+        ce.drain_stream_to_buffer(stream, buf, dest=io.StringIO(newline=""))
+        self.assertLess(time.monotonic() - start, 1.0)
+        self.assertEqual(list(buf), ["step 49999/50000"])
+
+    def test_crlf_split_across_chunks_keeps_the_frame(self):
+        class Chunks(io.BytesIO):
+            parts = [b"\rframe 1\rframe 2\r", b"\nnext\n"]
+
+            def read1(self, size=-1):
+                return self.parts.pop(0) if self.parts else b""
+
+        buf = collections.deque(maxlen=10)
+        ce.drain_stream_to_buffer(Chunks(), buf)
+        self.assertEqual(list(buf), ["frame 2", "next"])
+
+    def test_unterminated_last_line_is_kept(self):
+        stream = io.BytesIO(b"a\nPartial")
+        buf = collections.deque(maxlen=10)
+        ce.drain_stream_to_buffer(stream, buf)
+        self.assertEqual(list(buf), ["a", "Partial"])
+
+    def test_multibyte_char_split_across_reads_is_decoded(self):
+        class OneByteAtATime(io.BytesIO):
+            def read1(self, size=-1):
+                return super().read1(1)
+
+        stream = OneByteAtATime("\u2588 bar\n".encode("utf-8"))
+        buf = collections.deque(maxlen=10)
+        dest = io.StringIO(newline="")
+        ce.drain_stream_to_buffer(stream, buf, dest=dest)
+        self.assertEqual(dest.getvalue(), "\u2588 bar\n")
+        self.assertEqual(list(buf), ["\u2588 bar"])
+
+    def test_unencodable_console_does_not_stop_draining(self):
+        # A legacy Windows console (cp1252) cannot print the tqdm block chars.
+        stream = io.BytesIO("\u2588\nnext\n".encode("utf-8"))
+        buf = collections.deque(maxlen=10)
+        dest = io.TextIOWrapper(io.BytesIO(), encoding="cp1252", newline="")
+        ce.drain_stream_to_buffer(stream, buf, dest=dest)
+        self.assertEqual(list(buf), ["\u2588", "next"])
+
+
+class TestExecuteCommandTee(unittest.TestCase):
+    def test_child_progress_updates_stay_on_one_line(self):
+        # GH #3607: a real child printing tqdm-style \r updates.
+        code = (
+            "import sys\n"
+            "for i in range(3):\n"
+            "    sys.stdout.write(f'\\rsteps {i}/3'); sys.stdout.flush()\n"
+            "sys.stdout.write('\\n')\n"
+        )
+        with gr.Blocks():
+            executor = ce.CommandExecutor(headless=True)
+        out = io.StringIO(newline="")
+        with patch.object(sys, "stdout", out), patch.object(ce, "log"):
+            executor.execute_command([sys.executable, "-c", code])
+            executor.process.wait(timeout=30)
+            executor._join_tee(timeout=10)
+        # A Windows child writes its final newline as \r\n; the \r frames stay as sent.
+        echoed = out.getvalue().replace("\r\n", "\n")
+        self.assertEqual(echoed, "\rsteps 0/3\rsteps 1/3\rsteps 2/3\n")
+        self.assertEqual(list(executor._output_lines), ["steps 2/3"])
 
 
 class TestReadLogTail(unittest.TestCase):

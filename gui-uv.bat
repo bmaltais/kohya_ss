@@ -1,5 +1,7 @@
 @echo off
 set VIRTUAL_ENV=.venv
+:: Force UTF-8 so Python does not fall back to the Windows ANSI code page (#3598)
+set PYTHONUTF8=1
 echo VIRTUAL_ENV is set to %VIRTUAL_ENV%
 
 :: Check if uv is installed
@@ -16,8 +18,6 @@ if %errorlevel% neq 0 (
 )
 endlocal
 
-set PATH=%PATH%;%~dp0venv\Lib\site-packages\torch\lib
-
 echo Starting the GUI... this might take some time... Especially on 1st run after install or update...
 
 :: Make sure we are on the right sd-scripts commit
@@ -28,9 +28,9 @@ if %errorlevel% equ 0 (
     REM Check if the batch was started via double-click
     IF /i "%comspec% /c %~0 " equ "%cmdcmdline:"=%" (
         REM echo This script was started by double clicking.
-        cmd /k uv run --link-mode=copy --index-strategy unsafe-best-match kohya_gui.py --noverify %*
+        cmd /k uv run --link-mode=copy --index-strategy unsafe-best-match kohya_gui.py %*
     ) ELSE (
         REM echo This script was started from a command prompt.
-        uv run --link-mode=copy --index-strategy unsafe-best-match kohya_gui.py --noverify %*
+        uv run --link-mode=copy --index-strategy unsafe-best-match kohya_gui.py %*
     )
 )

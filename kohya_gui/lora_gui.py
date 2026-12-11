@@ -3,7 +3,6 @@ import json
 import math
 import os
 import time
-import toml
 
 from datetime import datetime
 from .common_gui import (
@@ -11,13 +10,16 @@ from .common_gui import (
     color_aug_changed,
     get_any_file_path,
     get_executable_path,
+    max_token_length_arg,
     get_file_path,
     get_saveasfile_path,
     join_config_path,
     output_message,
     print_command_and_toml,
     require_writable_directory,
+    describe_max_train,
     resolve_lr_warmup_steps,
+    resolve_max_train_epochs,
     run_cmd_advanced_training,
     SaveConfigFile,
     scriptdir,
@@ -68,7 +70,6 @@ executor = None
 
 # Setup huggingface
 huggingface = None
-use_shell = False
 train_state_value = time.time()
 
 # Populated by lora_tab() with the (param_name, component) pairs backing
@@ -1450,16 +1451,16 @@ def train_model(
 
     log.info(f"Start training LoRA {LoRA_type} ...")
 
-    log.info(f"Validating lr scheduler arguments...")
+    log.info("Validating lr scheduler arguments...")
     if not validate_args_setting(lr_scheduler_args):
         return TRAIN_BUTTON_VISIBLE
 
-    log.info(f"Validating optimizer arguments...")
+    log.info("Validating optimizer arguments...")
     if not validate_args_setting(optimizer_args):
         return TRAIN_BUTTON_VISIBLE
 
     if flux1_checkbox:
-        log.info(f"Validating lora type is Flux1 if flux1 checkbox is checked...")
+        log.info("Validating lora type is Flux1 if flux1 checkbox is checked...")
         if (
             (LoRA_type != "Flux1")
             and (LoRA_type != "Flux1 OFT")
@@ -1654,7 +1655,7 @@ def train_model(
             lr_warmup_steps = 0
 
         if max_train_steps == 0:
-            max_train_steps_info = f"Max train steps: 0. sd-scripts will therefore default to 1600. Please specify a different value if required."
+            max_train_steps_info = "Max train steps: 0. sd-scripts will therefore default to 1600. Please specify a different value if required."
         else:
             max_train_steps_info = f"Max train steps: {max_train_steps}"
 
@@ -1663,85 +1664,10 @@ def train_model(
             log.error("Train data dir is empty")
             return TRAIN_BUTTON_VISIBLE
 
-        # Get a list of all subfolders in train_data_dir
-        subfolders = [
-            f
-            for f in os.listdir(train_data_dir)
-            if os.path.isdir(os.path.join(train_data_dir, f))
-        ]
-
-        total_steps = 0
-
-        # Loop through each subfolder and extract the number of repeats
-        for folder in subfolders:
-            try:
-                # Extract the number of repeats from the folder name
-                repeats = int(folder.split("_")[0])
-                log.info(f"Folder {folder}: {repeats} repeats found")
-
-                # Count the number of images in the folder
-                num_images = len(
-                    [
-                        f
-                        for f, lower_f in (
-                            (file, file.lower())
-                            for file in os.listdir(os.path.join(train_data_dir, folder))
-                        )
-                        if lower_f.endswith((".jpg", ".jpeg", ".png", ".webp"))
-                    ]
-                )
-
-                log.info(f"Folder {folder}: {num_images} images found")
-
-                # Calculate the total number of steps for this folder
-                steps = repeats * num_images
-
-                # log.info the result
-                log.info(f"Folder {folder}: {num_images} * {repeats} = {steps} steps")
-
-                total_steps += steps
-
-            except ValueError:
-                # Handle the case where the folder name does not contain an underscore
-                log.info(
-                    f"Error: '{folder}' does not contain an underscore, skipping..."
-                )
-
-        if reg_data_dir == "":
-            reg_factor = 1
-        else:
-            log.warning(
-                "Regularization images are used... Will double the number of steps required..."
-            )
-            reg_factor = 2
-
-        log.info(f"Regularization factor: {reg_factor}")
-
-        if max_train_steps == 0:
-            # calculate max_train_steps
-            max_train_steps = int(
-                math.ceil(
-                    float(total_steps)
-                    / int(train_batch_size)
-                    / int(gradient_accumulation_steps)
-                    * int(epoch)
-                    * int(reg_factor)
-                )
-            )
-            max_train_steps_info = f"max_train_steps ({total_steps} / {train_batch_size} / {gradient_accumulation_steps} * {epoch} * {reg_factor}) = {max_train_steps}"
-        else:
-            if max_train_steps == 0:
-                max_train_steps_info = f"Max train steps: 0. sd-scripts will therefore default to 1600. Please specify a different value if required."
-            else:
-                max_train_steps_info = f"Max train steps: {max_train_steps}"
-
-        # calculate stop encoder training
-        if stop_text_encoder_training == 0:
-            stop_text_encoder_training = 0
-        else:
-            stop_text_encoder_training = math.ceil(
-                float(max_train_steps) / 100 * int(stop_text_encoder_training)
-            )
+        max_train_epochs = resolve_max_train_epochs(
+            max_train_steps, max_train_epochs, epoch
+        )
+        max_train_steps_info = describe_max_train(max_train_steps, max_train_epochs)
 
     # Calculate lr_warmup_steps (coerce str/None from Gradio/config — GH #3455)
     lr_warmup_steps = resolve_lr_warmup_steps(lr_warmup, lr_warmup_steps)
@@ -2152,7 +2078,7 @@ def train_model(
         ),
         "async_upload": async_upload,
         "bucket_no_upscale": bucket_no_upscale,
-        "bucket_reso_steps": bucket_reso_steps,
+        "bucket_reso_steps": int(bucket_reso_steps),
         "cache_latents": cache_latents,
         "cache_latents_to_disk": cache_latents_to_disk,
         "cache_text_encoder_outputs": (
@@ -2194,11 +2120,10 @@ def train_model(
         "color_aug": color_aug,
         "dataset_config": dataset_config,
         "debiased_estimation_loss": debiased_estimation_loss,
-        "dynamo_backend": dynamo_backend,
+        "dynamo_backend": dynamo_backend if dynamo_backend != "no" else None,
         "dim_from_weights": dim_from_weights,
         "disable_mmap_load_safetensors": disable_mmap_load_safetensors_value,
         "enable_bucket": enable_bucket,
-        "epoch": int(epoch),
         "flip_aug": flip_aug,
         "fp8_base": fp8_base,
         "fp8_base_unet": fp8_base_unet if flux1_checkbox else None,
@@ -2242,7 +2167,7 @@ def train_model(
         "max_grad_norm": max_grad_norm,
         "max_timestep": max_timestep if max_timestep != 0 else None,
         "max_token_length": (
-            int(max_token_length)
+            max_token_length_arg(max_token_length)
             if not flux1_checkbox
             and not hunyuan_image_checkbox
             and not anima_checkbox
@@ -2288,7 +2213,6 @@ def train_model(
         "noise_offset_random_strength": (
             noise_offset_random_strength if noise_offset_type == "Original" else None
         ),
-        "noise_offset_type": noise_offset_type,
         "optimizer_type": optimizer,
         "optimizer_args": (
             str(optimizer_args).replace('"', "").split()
@@ -2297,7 +2221,7 @@ def train_model(
         ),
         "output_dir": output_dir,
         "output_name": output_name,
-        "persistent_data_loader_workers": int(persistent_data_loader_workers),
+        "persistent_data_loader_workers": bool(persistent_data_loader_workers),
         "pretrained_model_name_or_path": pretrained_model_name_or_path,
         "prior_loss_weight": prior_loss_weight,
         "random_crop": random_crop,
@@ -2634,16 +2558,12 @@ def lora_tab(
     logging_dir_input=gr.Dropdown(),
     headless=False,
     config: KohyaSSGUIConfig = {},
-    use_shell_flag: bool = False,
 ):
     dummy_db_true = gr.Checkbox(value=True, visible=False)
     dummy_db_false = gr.Checkbox(value=False, visible=False)
     dummy_headless = gr.Checkbox(value=headless, visible=False)
 
-    global use_shell
-    use_shell = use_shell_flag
-
-    with gr.Tab("Training"), gr.Column(variant="compact") as tab:
+    with gr.Tab("Training"), gr.Column(variant="compact"):
         gr.Markdown(
             "Train a custom model using kohya train network LoRA python code..."
         )
@@ -2729,7 +2649,6 @@ def lora_tab(
                             "Kohya LoKr",
                             "LoRA-FA",
                             "Lumina",
-                            "LyCORIS/iA3",
                             "LyCORIS/BOFT",
                             "LyCORIS/Diag-OFT",
                             "LyCORIS/DyLoRA",
@@ -2756,6 +2675,7 @@ def lora_tab(
                             network_weights = gr.Textbox(
                                 label="Network weights",
                                 placeholder="(Optional)",
+                                value="",
                                 info="Path to an existing LoRA network weights to resume training from",
                             )
                             network_weights_file = gr.Button(
@@ -3043,9 +2963,7 @@ def lora_tab(
                 # Show or hide LoCon conv settings depending on LoRA type selection
                 def update_LoRA_settings(
                     LoRA_type,
-                    conv_dim,
-                    network_dim,
-                ):
+                ) -> tuple:
                     log.debug("LoRA type changed...")
 
                     regularizer_vis = regularizer_controls_visible(LoRA_type)
@@ -3215,7 +3133,16 @@ def lora_tab(
                                     }
                                     else 512
                                 ),
-                                "value": conv_dim,  # if conv_dim > 512 else conv_dim,
+                                # GH #3606 / #1846: never echo the slider value
+                                # back here. When a config file is loaded,
+                                # LoRA_type and conv_dim/network_dim are set in
+                                # the same event; reading the slider as an input
+                                # snapshot captures the PRE-load value and
+                                # overwrites the loaded one (the race that made
+                                # Network/Convolution Rank reset to the default
+                                # until the config was loaded a second time).
+                                # Gradio keeps the current value and clamps it
+                                # client-side when the maximum shrinks.
                             },
                         },
                         "network_dim": {
@@ -3232,7 +3159,7 @@ def lora_tab(
                                     }
                                     else 512
                                 ),
-                                "value": network_dim,  # if network_dim > 512 else network_dim,
+                                # See the conv_dim comment above (GH #3606).
                             },
                         },
                         "bypass_mode": {
@@ -3563,8 +3490,6 @@ def lora_tab(
                 update_LoRA_settings,
                 inputs=[
                     LoRA_type,
-                    conv_dim,
-                    network_dim,
                 ],
                 outputs=[
                     network_row,
@@ -4153,7 +4078,7 @@ def lora_tab(
         )
 
     with gr.Tab("Tools"):
-        lora_tools = LoRATools(headless=headless)
+        LoRATools(headless=headless)
 
     with gr.Tab("Guides"):
         gr.Markdown("This section provide Various LoRA guides and information...")

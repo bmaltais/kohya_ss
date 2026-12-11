@@ -2,7 +2,6 @@ import gradio as gr
 
 from .basic_caption_gui import gradio_basic_caption_gui_tab
 from .convert_model_gui import gradio_convert_model_tab
-from .blip_caption_gui import gradio_blip_caption_gui_tab
 from .blip2_caption_gui import gradio_blip2_caption_gui_tab
 from .git_caption_gui import gradio_git_caption_gui_tab
 from .wd14_caption_gui import gradio_wd14_caption_gui_tab
@@ -20,8 +19,11 @@ def utilities_tab(
     config: KohyaSSGUIConfig = {},
 ):
     with gr.Tab("Captioning"):
+        gr.Markdown(
+            "BLIP (v1) captioning is not available: its sd-scripts code does not "
+            "run on transformers 5. Use the BLIP2 or GIT captioning tabs instead."
+        )
         gradio_basic_caption_gui_tab(headless=headless)
-        gradio_blip_caption_gui_tab(headless=headless)
         gradio_blip2_caption_gui_tab(headless=headless)
         gradio_git_caption_gui_tab(headless=headless)
         gradio_wd14_caption_gui_tab(headless=headless, config=config)

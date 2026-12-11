@@ -19,8 +19,8 @@ log = setup_logging()
 old_onnx_value = True
 
 # Same pattern as BLIP captioning: run the tagger with the venv Python.
-# accelerate launch is unnecessary for single-process ONNX tagging and pulls
-# TensorFlow via TensorBoard (#3422 / #3577 Phase 1).
+# accelerate launch is unnecessary for single-process ONNX tagging
+# (#3422 / #3577 Phase 1).
 PYTHON = sys.executable
 
 # Repo IDs exposed in the UI (include changelog models such as eva02 v3).
@@ -97,16 +97,16 @@ def check_keras_backend_ready() -> str | None:
         import numpy as np
     except ImportError:
         return (
-            "NumPy is not installed. Enable ONNX (recommended) or install "
-            'NumPy 1.x: pip install "numpy>=1.26,<2"'
+            "NumPy is not installed. Enable ONNX (recommended) or run "
+            "`uv sync`, which installs the locked NumPy 1.x."
         )
 
     major = int(str(np.__version__).split(".", 1)[0])
     if major >= 2:
         return (
             f"NumPy {np.__version__} is installed; the Keras/TF WD14 path needs "
-            "NumPy 1.x. Enable ONNX (recommended) or run: "
-            'pip install "numpy>=1.26,<2"'
+            "NumPy 1.x. Enable ONNX (recommended) or run `uv sync`, which "
+            "restores the locked NumPy 1.x."
         )
 
     try:

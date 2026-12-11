@@ -18,27 +18,27 @@ Key features of this GUI include:
 *   Support for a wide range of base models: Stable Diffusion 1.5/2.x, SDXL, SD3, Flux.1, Lumina Image 2.0, Anima, and HunyuanImage-2.1.
 *   LECO (concept erasure/editing) training.
 
-Support for Linux and macOS is also available. While Linux support is actively maintained through community contributions, macOS compatibility may vary.
+Windows and Linux (NVIDIA CUDA, AMD ROCm, Intel Arc) are supported, as is Linux ARM64 with an NVIDIA GPU (DGX Spark). macOS on Apple Silicon is available too, but compatibility may vary. Everything installs and runs through [`uv`](https://astral.sh/uv).
 
 ## Table of Contents
 
 - [Installation Options](#installation-options)
   - [Local Installation Overview](#local-installation-overview)
-    - [`uv` vs `pip` – What's the Difference?](#uv-vs-pip--whats-the-difference)
+  - [GPU requirements](#gpu-requirements)
   - [Cloud Installation Overview](#cloud-installation-overview)
     - [Colab](#-colab)
     - [Runpod, Novita, Docker](#runpod-novita-docker)
   - [Offline / air-gapped GUI shell](#offline--air-gapped-gui-shell)
-- [Custom Path Defaults](#custom-path-defaults)
+- [Custom Path Defaults](#custom-path-defaults-with-configtoml)
 - [Server Options](#server-options)
   - [`allowed_paths`](#allowed_paths)
   - [Remote / SSH: use `--headless`](#remote--ssh-use---headless)
+  - [Security: set a username and password](#security-set-a-username-and-password)
 - [LoRA](#lora)
   - [Sample image generation during training](#sample-image-generation-during-training)
   - [Troubleshooting](#troubleshooting)
   - [Page File Limit](#page-file-limit)
   - [No module called tkinter](#no-module-called-tkinter)
-  - [LORA Training on TESLA V100 - GPU Utilization Issue](#lora-training-on-tesla-v100---gpu-utilization-issue)
 - [SDXL training](#sdxl-training)
 - [Masked loss](#masked-loss)
 - [Guides](#guides)
@@ -50,6 +50,8 @@ Support for Linux and macOS is also available. While Linux support is actively m
 - [Contributing](#contributing)
 - [License](#license)
 - [Change History](#change-history)
+  - [Upcoming release (dev)](#upcoming-release-dev)
+  - [v27.0.0](#v2700)
   - [v26.0.0](#v2600)
 
 
@@ -57,7 +59,7 @@ Support for Linux and macOS is also available. While Linux support is actively m
 
 You can run `kohya_ss` either **locally on your machine** or via **cloud-based solutions** like Colab or Runpod.
 
-- If you have a GPU-equipped PC and want full control: install it locally using `uv` or `pip`.
+- If you have a GPU-equipped PC and want full control: install it locally with `uv`.
 - If your system doesn’t meet requirements or you prefer a browser-based setup: use Colab or a paid GPU provider like Runpod or Novita.
 - If you are a developer or DevOps user, Docker is also supported.
 
@@ -65,20 +67,51 @@ You can run `kohya_ss` either **locally on your machine** or via **cloud-based s
 
 ### Local Installation Overview
 
-You can install `kohya_ss` locally using either the `uv` or `pip` method. Choose one depending on your platform and preferences:
+`kohya_ss` installs and runs with [`uv`](https://astral.sh/uv). You need [Git](https://git-scm.com/downloads) and a supported GPU. You do not need to install Python or PyTorch: `uv` downloads Python 3.11 and the right PyTorch build. The launch script offers to install `uv` on the first run.
 
-| Platform     | Recommended Method | Instructions                                |
-|--------------|----------------|---------------------------------------------|
-| Linux        | `uv`           | [uv_linux.md](./docs/Installation/uv_linux.md) |
-| Linux or Mac | `pip`              | [pip_linux.md](./docs/Installation/pip_linux.md)               |
-| Windows      | `uv`           | [uv_windows.md](./docs/Installation/uv_windows.md)             |
-| Windows      | `pip`          | [pip_windows.md](./docs/Installation/pip_windows.md)           |
+Clone the repository with its submodule, then start the GUI.
 
-#### `uv` vs `pip` – What's the Difference?
+Windows:
 
-- `uv` is faster and isolates dependencies more cleanly, ideal if you want minimal setup hassle.
-- `pip` is more traditional, easier to debug if issues arise, and works better with some IDEs or Python tooling.
-- If unsure: try `uv`. If it doesn't work for you, fall back to `pip`.
+```cmd
+git clone --recursive https://github.com/bmaltais/kohya_ss.git
+cd kohya_ss
+gui-uv.bat
+```
+
+Linux and macOS:
+
+```bash
+git clone --recursive https://github.com/bmaltais/kohya_ss.git
+cd kohya_ss
+./gui-uv.sh
+```
+
+The first run creates `.venv` and installs everything from `uv.lock`. Later runs update it automatically. To upgrade, run `git pull`, then `git submodule update --init --recursive`, then the launch script again.
+
+Pick the launch command for your hardware:
+
+| Platform                          | Launch command           | Instructions                                                                         |
+|-----------------------------------|--------------------------|--------------------------------------------------------------------------------------|
+| Windows (NVIDIA)                  | `gui-uv.bat`             | [uv_windows.md](./docs/Installation/uv_windows.md)                                   |
+| Linux x86_64 (NVIDIA)             | `./gui-uv.sh`            | [uv_linux.md](./docs/Installation/uv_linux.md)                                       |
+| Linux x86_64 (AMD ROCm)           | `./gui-uv.sh --use-rocm` | [uv_linux.md](./docs/Installation/uv_linux.md#amd-rocm-and-intel-arc)                |
+| Linux x86_64 (Intel Arc)          | `./gui-uv.sh --use-ipex` | [uv_linux.md](./docs/Installation/uv_linux.md#amd-rocm-and-intel-arc)                |
+| Linux aarch64 (NVIDIA, DGX Spark) | `./gui-uv.sh`            | [uv_linux.md](./docs/Installation/uv_linux.md#linux-arm64-nvidia-dgx-spark--gb10)    |
+| macOS (Apple Silicon)             | `./gui-uv.sh`            | [uv_macos.md](./docs/Installation/uv_macos.md)                                       |
+
+Pass `--use-rocm` or `--use-ipex` on every launch. Intel Macs and Linux ARM64 without an NVIDIA GPU are not supported.
+
+### GPU requirements
+
+| GPU                                   | Requirement                                                                                                            | PyTorch          |
+|---------------------------------------|------------------------------------------------------------------------------------------------------------------------|------------------|
+| NVIDIA (Windows, Linux x86_64, ARM64) | Driver R570 or newer (CUDA 12.8) and a Turing generation GPU or newer: RTX 20xx, GTX 16xx and later, Blackwell included | 2.11.0, cu128    |
+| AMD (Linux x86_64)                    | ROCm 7.2 installed on the host                                                                                         | 2.14.1, ROCm 7.2 |
+| Intel Arc (Linux x86_64)              | Intel GPU drivers and the oneAPI runtime                                                                               | 2.14.1, XPU      |
+| Apple Silicon                         | An M-series Mac (MPS backend). NVIDIA-only features, such as 8-bit optimizers and `xformers`, are not available         | 2.14.1           |
+
+Volta (Tesla V100, Titan V) and Pascal (GTX 10xx) GPUs are not supported. On Linux ARM64 there is no `xformers`, so training uses PyTorch's built-in attention.
 
 ### Cloud Installation Overview
 
@@ -89,7 +122,8 @@ For browser-based training without local setup, use this Colab notebook:
 
 - No installation required
 - Free to use (GPU availability may vary)
-- Maintained by **camenduru**, not the original author
+- Maintained by **camenduru**, not the original author, so it may lag behind this release
+- The free T4 GPU is a Turing card, which meets the [GPU requirements](#gpu-requirements)
 
 | Colab                                                                                                                                                                          | Info               |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------ |
@@ -104,9 +138,9 @@ I would like to express my gratitude to camenduru for their valuable contributio
 
 These options are for users running training on hosted GPU infrastructure or containers.
 
-- **[Runpod setup](docs/installation_runpod.md)** – Ready-made GPU background training via templates.
+- **[Runpod setup](docs/installation_runpod.md)** – Ready-made GPU background training via templates. Pick a pod with an NVIDIA driver R570 or newer.
 - **[Novita setup](docs/installation_novita.md)** – Similar to Runpod, but integrated into the Novita UI.
-- **[Docker setup](docs/installation_docker.md)** – For developers/sysadmins using containerized environments.
+- **[Docker setup](docs/installation_docker.md)** – For developers/sysadmins using containerized environments. NVIDIA GPUs only, with a driver R570 or newer.
 
 ### Offline / air-gapped GUI shell
 
@@ -190,8 +224,8 @@ lc_dataset_dir = "C:/ai_stuff/datasets/my_lora_project"
 
 If you prefer to name your configuration file differently or store it in another location, you can specify its path using the `--config` command-line argument when launching the GUI:
 
-*   On Windows: `gui.bat --config D:/my_configs/kohya_settings.toml`
-*   On Linux/macOS: `./gui.sh --config /home/user/my_configs/kohya_settings.toml`
+*   On Windows: `gui-uv.bat --config D:/my_configs/kohya_settings.toml`
+*   On Linux/macOS: `./gui-uv.sh --config /home/user/my_configs/kohya_settings.toml`
 
 By effectively using `config.toml`, you can significantly speed up your training setup process. Always refer to the `config example.toml` for the most up-to-date list of configurable paths.
 
@@ -225,13 +259,30 @@ Examples:
 
 ```bash
 # Linux / macOS
-./gui.sh --listen 0.0.0.0 --server_port 7860 --headless
+./gui-uv.sh --listen 0.0.0.0 --server_port 7860 --headless
 
 # Windows
-gui.bat --listen 0.0.0.0 --server_port 7860 --headless
+gui-uv.bat --listen 0.0.0.0 --server_port 7860 --headless
 ```
 
 If you start without `--headless` over SSH or without a display, the process logs a warning recommending `--headless`. There is no separate `--skip_overwrite` flag; use `--headless` for that behavior on train start.
+
+### Security: set a username and password
+
+> [!WARNING]
+> `--listen` with a non-local address (such as `0.0.0.0`) or `--share` makes the GUI reachable from other machines. Without `--username` and `--password`, anyone who can reach it can run training and read or write files as the user that runs the GUI. The GUI logs a warning at startup when you do this.
+
+Always set both options when you expose the GUI:
+
+```bash
+# Linux / macOS
+./gui-uv.sh --listen 0.0.0.0 --headless --username <user> --password <password>
+
+# Windows
+gui-uv.bat --listen 0.0.0.0 --headless --username <user> --password <password>
+```
+
+The Hugging Face token and the Weights & Biases key are redacted from the logs, the printed training TOML, and saved GUI configs.
 
 ## LoRA
 
@@ -276,11 +327,7 @@ If you encounter an X error related to the page file, you may need to increase t
 
 ### No module called tkinter
 
-If you encounter an error indicating that the module `tkinter` is not found, try reinstalling Python 3.10 on your system.
-
-### LORA Training on TESLA V100 - GPU Utilization Issue
-
-See [Troubleshooting LORA Training on TESLA V100](docs/troubleshooting_tesla_v100.md) for details.
+If you encounter an error indicating that the module `tkinter` is not found, delete the `.venv` folder and run `gui-uv.sh` / `gui-uv.bat` again.
 
 ## SDXL training
 
@@ -311,7 +358,7 @@ The following are guides extracted from issues discussions
 #### Running Multiple Instances (linux)
 
 - For tracking multiple processes, use separate kohya GUI instances on different ports (e.g., 7860, 7861).
-- Start instances using `nohup ./gui.sh --listen 0.0.0.0 --server_port <port> --headless > log.log 2>&1 &`.
+- Start instances using `nohup ./gui-uv.sh --listen 0.0.0.0 --server_port <port> --headless > log.log 2>&1 &`.
 
 #### Monitoring Processes
 
@@ -328,8 +375,8 @@ To finetune HunyuanDiT models or create LoRAs, visit this [fork](https://github.
 
 Contributions are welcome! If you'd like to contribute to this project, please consider the following:
 - For bug reports or feature requests, please open an issue on the [GitHub Issues page](https://github.com/bmaltais/kohya_ss/issues).
-- If you'd like to submit code changes, please open a pull request. Ensure your changes are well-tested and follow the existing code style.
-- For security-related concerns, please refer to our `SECURITY.md` file.
+- If you'd like to submit code changes, open a pull request against the `dev` branch, not `master`. `master` only moves at a release. See [CONTRIBUTING.md](CONTRIBUTING.md) for the checks to run.
+- For security-related concerns, please refer to our [SECURITY.md](SECURITY.md) file.
 
 ## License
 
@@ -337,36 +384,72 @@ This project is licensed under the Apache License 2.0. See the [LICENSE.md](LICE
 
 ## Change History
 
-Only the upcoming release is detailed here. For the full history of published releases, see [GitHub Releases](https://github.com/bmaltais/kohya_ss/releases).
+The upcoming release and the last published release are detailed here. For the full history of published releases, see [GitHub Releases](https://github.com/bmaltais/kohya_ss/releases).
+
+### Upcoming release (dev)
+
+This entry collects what is on the `dev` branch. The version number is set when the release is tagged. For the full list, see the pull requests merged into [`dev`](https://github.com/bmaltais/kohya_ss/pulls?q=is%3Apr+is%3Amerged+base%3Adev).
+
+Nothing yet.
+
+### v27.0.0
+
+**Breaking changes. Read before you update.**
+- **uv is the only install path.** The pip and venv scripts are gone: `setup.sh`, `setup.bat`, `setup.ps1`, `setup-3.10.bat`, `setup-runpod.sh`, `gui.sh`, `gui.bat`, `gui.ps1`, the `setup/` menu scripts, every `requirements*.txt` and `config_files/`. Point shortcuts and scripts at `gui-uv.sh` or `gui-uv.bat`. The environment lives in `.venv`, so an old `venv` folder is no longer used (#3622).
+- **Python 3.11 only** (`>=3.11,<3.12`). Python 3.10 is dropped. `uv` downloads Python 3.11 for you (#3622).
+- **New GPU requirements.** NVIDIA needs driver R570 or newer (CUDA 12.8) and a Turing generation GPU or newer: RTX 20xx, GTX 16xx and later, Blackwell included. Volta (Tesla V100, Titan V) and Pascal (GTX 10xx) are no longer supported (#3627).
+- **macOS on Intel is dropped.** Apple Silicon is the only supported Mac (#3622).
+- **TensorFlow is removed.** WD14 tagging uses ONNX, which is the default. The legacy Keras path in the WD14 tab now needs a manual TensorFlow install (#3618).
+- **BLIP v1 captioning is hidden.** It cannot run on transformers 5. Use BLIP2 or GIT captioning instead (#3626).
+- **LyCORIS/iA3 is removed** from the LoRA type list, together with its two presets. The pinned LyCORIS release has no iA3 algorithm, so selecting it failed at training start (#3192, #3620).
+- **Launcher flags changed.** `kohya_gui.py` no longer accepts `--noverify`, `--requirements`, `--use-ipex` or `--use-rocm`. `gui-uv.sh` accepts `--use-rocm` and `--use-ipex` instead. Pass them on every launch (#3622).
+
+**New**
+- Linux ARM64 with an NVIDIA GPU, such as the DGX Spark (GB10), is supported. There is no `xformers` there, so training uses PyTorch's built-in attention (#3627).
+- Install guide for macOS Apple Silicon, and ROCm and Intel Arc steps in the Linux guide (#3622).
+- The repository has a `dev` branch that collects the next release. Pull requests target `dev`, and CI runs the tests on every pull request (#3628). See [CONTRIBUTING.md](CONTRIBUTING.md).
+- CI runs the tests on Linux and Windows, plus a short CPU training run on both. A GPU smoke test (`tests/smoke`) trains a few steps of every training mode before each release (#3621, #3631, #3632).
+- A test checks the training command and TOML of every shipped preset against the sd-scripts argument parsers (#3623).
+
+**Security**
+- The Hugging Face token and the Weights & Biases key are redacted from the logs, the printed training TOML, and saved GUI configs (#3603, #3620).
+- The GUI logs a warning when you use `--listen` with a non-local address or `--share` without `--username` and `--password` (#3617).
+- Fixed a regular-expression denial of service in the extra-args validation (#3617).
+- Dropping TensorFlow and bumping patched packages closes 114 of 255 Dependabot alerts. Pillow 13 closes more (#3618, #3627).
+
+**Fixed**
+- LeCo training starts again. `--prompts_file` is now passed on the command line, where sd-scripts requires it (#3625).
+- Training settings that sd-scripts rejected or ignored are fixed (#3625).
+  - `bucket_reso_steps` is written as an integer.
+  - `max_token_length` is no longer written for the default of 75.
+  - `persistent_data_loader_workers` is written as a boolean.
+  - `dynamo_backend` is written only when it is a real backend.
+  - `learning_rate_te` and `train_text_encoder` go only to trainers that have them.
+  - `prior_loss_weight` is no longer sent to `sdxl_train`.
+  - The GUI-only `epoch` and `noise_offset_type` are no longer written to the TOML.
+- The Anima fine-tune tab always sends `attn_mode`, which fixes "Unsupported attention mode: None" (#3590, #3620).
+- The LoRA tab no longer overwrites the Network and Convolution Rank values that a loaded config sets (#3606, #3620).
+- The LoRA tab no longer crashes at train time when Network weights is empty (#3608).
+- Windows training subprocesses set `USE_LIBUV=0`, which fixes the "use_libuv was requested" error (#3295, #3620).
+- `gui-uv.bat` sets `PYTHONUTF8=1`, so non-ASCII paths and config values work on Windows (#3598, #3622).
+- The macOS Apple Silicon install uses a matching torch and torchvision pair and no longer installs `bitsandbytes` (#3281, #3619).
+- BLIP2 captioning uses `dtype`, which transformers 5 requires (#3626).
+- Training now runs for the Epoch count you set when Max train steps and Max train epoch are both 0. The GUI used to compute a step count that ignored bucketing, so training stopped early. sd-scripts now counts the steps itself (#2965).
+- DreamBooth "Stop TE" is now applied as a percentage of the steps. Before, sd-scripts read 50% as "stop at step 50" (#2965).
+- Training progress bars stay on one line in the console instead of printing a new line on every step (#3607).
+- The GUI starts behind an HTTP proxy. It adds localhost to `NO_PROXY` when a proxy is set (#2399).
+- Opening a config in the Finetune tab, or typing your own caption extension, no longer raises a Gradio error (#3160).
+- On Windows, training no longer fails with `UnicodeEncodeError` when the GUI was not started through `gui-uv.bat` (#3632).
+
+**Dependencies**
+- sd-scripts v0.11.1 to v0.13.1 (#3624). The new MOSS-Image trainer and other new sd-scripts options are not in the GUI yet.
+- PyTorch 2.11.0 and torchvision 0.26.0 on CUDA 12.8, with `xformers` 0.0.35 and `bitsandbytes` 0.50.2.
+- PyTorch 2.14.1 and torchvision 0.29.1 for ROCm 7.2, Intel XPU and macOS Apple Silicon.
+- transformers 4.54.1 to 5.17.0, diffusers 0.32.2 to 0.40.0, accelerate to 1.15.0, huggingface-hub 1.32.0 and safetensors 0.8.0 (#3626).
+- gradio 6.17.3 to 6.33.0 and Pillow 13 (#3627).
+- onnx 1.17.0 to 1.22.0 and onnxruntime-gpu 1.19.2 to 1.26.0, or 1.32.0 on Linux ARM64 (#3627).
+- protobuf 5.29.6 (#3618).
 
 ### v26.0.0
 
-**Added**
-- Lumina Image 2.0 LoRA (#3553) and full fine-tune (#3521, #3554) training support.
-- Anima LoRA (#3541), full fine-tune (#3523, #3551), ControlNet-LLLite (#3549), and advanced options: torch.compile, Qwen-Image VAE 2D, timestep visualization (#3542).
-- Native LoHa/LoKr training (`networks.loha`/`networks.lokr`) for SDXL and Anima (#3550).
-- HunyuanImage-2.1 LoRA training support (#3537).
-- LECO (concept erasure/editing) training for SD1.x/2.x and SDXL (#3539).
-- Inpainting model training support for SD1.5/SDXL (#3540).
-- `--show_timesteps` / `--show_timesteps_resolution` exposed in the GUI for DiT training, with a console/matplotlib visualization mode (#3535).
-- `--svd_lowrank_niter` exposed in the Resize LoRA tab (#3534).
-- `wd-eva02-large-tagger-v3` added to the WD14 tagger (#3315).
-- In-app documentation pointer for multi-resolution dataset TOML config (#3536).
-- "Expand all accordions" option (#3310).
-- Flux Kontext manual captioning tool, with aspect-ratio correction, delete button, target-folder suggestion, and pagination fixes (#3346 series).
-- GUI layout polish: `info=` hint text is now hover-revealed instead of always shown, and tool-button icons are bottom-aligned with their input box.
-
-**Changed**
-- Upgraded the `sd-scripts` submodule to v0.11.1 and adjusted GUI args for its refactor (#3519, #3520).
-- Refactored `lora_gui.py`, `leco_gui.py`, and the remaining GUI files onto a `FIELD_REGISTRY` + dict-adapter pattern for positional-argument safety (#3543, #3544, #3545, #3547, #3548).
-- Cleaned up HunyuanImage-2.1 LoRA arg-forwarding cosmetics (#3555).
-- Upgraded PyTorch for XPU (#3366).
-- Updated Intel packages for oneAPI compatibility (#3341).
-
-**Fixed**
-- Console scripts are now found correctly when the venv is not activated (#3552).
-- Fixed requirement installation when using system pip (#3515).
-- Fixed a TensorBoard crash on non-x86 platforms via a cross-platform AVX check (#3345).
-- Fixed installation error on Apple Silicon (M-series) Macs (#3353).
-- Fixed broken documentation links in the README (#3505).
-- Addressed review feedback across the v0.11.1 upgrade, LoRA+/TI, and FIELD_REGISTRY PRs (#3518, #3533, #3546).
+See the [v26.0.0 release notes](https://github.com/bmaltais/kohya_ss/releases/tag/v26.0.0).

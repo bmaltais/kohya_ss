@@ -3,19 +3,20 @@ import json
 import math
 import os
 import time
-import sys
-import toml
 from datetime import datetime
 from .common_gui import (
     check_if_model_exist,
     color_aug_changed,
     get_executable_path,
+    max_token_length_arg,
     get_file_path,
     get_saveasfile_path,
     join_config_path,
     print_command_and_toml,
     require_writable_directory,
+    describe_max_train,
     resolve_lr_warmup_steps,
+    resolve_max_train_epochs,
     run_cmd_advanced_training,
     SaveConfigFile,
     scriptdir,
@@ -61,7 +62,6 @@ executor = None
 
 # Setup huggingface
 huggingface = None
-use_shell = False
 train_state_value = time.time()
 
 # Populated by the tab builder with the (param_name, component) pairs backing
@@ -695,13 +695,13 @@ def train_model(
         log.error("Training is already running. Can't start another training session.")
         return TRAIN_BUTTON_VISIBLE
 
-    log.info(f"Start training Dreambooth...")
+    log.info("Start training Dreambooth...")
 
-    log.info(f"Validating lr scheduler arguments...")
+    log.info("Validating lr scheduler arguments...")
     if not validate_args_setting(lr_scheduler_args):
         return
 
-    log.info(f"Validating optimizer arguments...")
+    log.info("Validating optimizer arguments...")
     if not validate_args_setting(optimizer_args):
         return TRAIN_BUTTON_VISIBLE
 
@@ -765,7 +765,7 @@ def train_model(
         )
 
         if max_train_steps == 0:
-            max_train_steps_info = f"Max train steps: 0. sd-scripts will therefore default to 1600. Please specify a different value if required."
+            max_train_steps_info = "Max train steps: 0. sd-scripts will therefore default to 1600. Please specify a different value if required."
         else:
             max_train_steps_info = f"Max train steps: {max_train_steps}"
     else:
@@ -827,8 +827,10 @@ def train_model(
 
         log.info(f"Regularization factor: {reg_factor}")
 
-        if max_train_steps == 0:
-            # calculate max_train_steps
+        if max_train_steps == 0 and stop_text_encoder_training > 0:
+            # train_db.py counts stop_text_encoder_training in absolute steps, so
+            # the percent needs a step count. This estimate ignores bucketing: it
+            # is the only case where the GUI still computes max_train_steps.
             max_train_steps = int(
                 math.ceil(
                     float(total_steps)
@@ -838,14 +840,20 @@ def train_model(
                     * int(reg_factor)
                 )
             )
-            max_train_steps_info = f"max_train_steps ({total_steps} / {train_batch_size} / {gradient_accumulation_steps} * {epoch} * {reg_factor}) = {max_train_steps}"
+            max_train_steps_info = f"max_train_steps ({total_steps} / {train_batch_size} / {gradient_accumulation_steps} * {epoch} * {reg_factor}) = {max_train_steps} (estimate for Stop TE, ignores bucketing)"
         else:
-            if max_train_steps == 0:
-                max_train_steps_info = f"Max train steps: 0. sd-scripts will therefore default to 1600. Please specify a different value if required."
-            else:
-                max_train_steps_info = f"Max train steps: {max_train_steps}"
+            max_train_epochs = resolve_max_train_epochs(
+                max_train_steps, max_train_epochs, epoch
+            )
+            max_train_steps_info = describe_max_train(max_train_steps, max_train_epochs)
 
         log.info(f"Total steps: {total_steps}")
+
+    # Stop TE is a percent of the total steps in the GUI, an absolute step in train_db.py
+    if stop_text_encoder_training > 0 and max_train_steps > 0:
+        stop_text_encoder_training = math.ceil(
+            float(max_train_steps) / 100 * int(stop_text_encoder_training)
+        )
 
     # Calculate lr_warmup_steps (coerce str/None from Gradio/config — GH #3455)
     lr_warmup_steps = resolve_lr_warmup_steps(lr_warmup, lr_warmup_steps)
@@ -946,7 +954,7 @@ def train_model(
         ),
         "async_upload": async_upload,
         "bucket_no_upscale": bucket_no_upscale,
-        "bucket_reso_steps": bucket_reso_steps,
+        "bucket_reso_steps": int(bucket_reso_steps),
         "cache_latents": cache_latents,
         "cache_latents_to_disk": cache_latents_to_disk,
         "cache_text_encoder_outputs": cache_text_encoder_outputs,
@@ -960,9 +968,8 @@ def train_model(
         "dataset_config": dataset_config,
         "debiased_estimation_loss": debiased_estimation_loss,
         "disable_mmap_load_safetensors": disable_mmap_load_safetensors,
-        "dynamo_backend": dynamo_backend,
+        "dynamo_backend": dynamo_backend if dynamo_backend != "no" else None,
         "enable_bucket": enable_bucket,
-        "epoch": int(epoch),
         "flip_aug": flip_aug,
         "fp8_base": fp8_base,
         "full_bf16": full_bf16,
@@ -985,7 +992,10 @@ def train_model(
         "ip_noise_gamma_random_strength": ip_noise_gamma_random_strength,
         "keep_tokens": int(keep_tokens),
         "learning_rate": learning_rate,  # both for sd1.5 and sdxl
-        "learning_rate_te": learning_rate_te if not sdxl else None,  # only for sd1.5
+        # only train_db.py has learning_rate_te; sdxl has te1/te2, flux_train has none
+        "learning_rate_te": (
+            learning_rate_te if not (sdxl or sd3_checkbox or flux1_checkbox) else None
+        ),
         "learning_rate_te1": learning_rate_te1 if sdxl else None,  # only for sdxl
         "learning_rate_te2": learning_rate_te2 if sdxl else None,  # only for sdxl
         "logging_dir": logging_dir,
@@ -1008,7 +1018,7 @@ def train_model(
         "max_bucket_reso": max_bucket_reso,
         "max_grad_norm": max_grad_norm,
         "max_timestep": max_timestep if max_timestep != 0 else None,
-        "max_token_length": int(max_token_length),
+        "max_token_length": max_token_length_arg(max_token_length),
         "max_train_epochs": (
             int(max_train_epochs) if int(max_train_epochs) != 0 else None
         ),
@@ -1031,7 +1041,6 @@ def train_model(
         "no_token_padding": no_token_padding,
         "noise_offset": noise_offset if noise_offset != 0 else None,
         "noise_offset_random_strength": noise_offset_random_strength,
-        "noise_offset_type": noise_offset_type,
         "optimizer_args": (
             str(optimizer_args).replace('"', "").split()
             if optimizer_args != ""
@@ -1040,9 +1049,12 @@ def train_model(
         "optimizer_type": optimizer,
         "output_dir": output_dir,
         "output_name": output_name,
-        "persistent_data_loader_workers": int(persistent_data_loader_workers),
+        "persistent_data_loader_workers": bool(persistent_data_loader_workers),
         "pretrained_model_name_or_path": pretrained_model_name_or_path,
-        "prior_loss_weight": prior_loss_weight,
+        # sdxl_train.py never applies the per-image loss weight. sd3_train.py and
+        # flux_train.py do, and read prior_loss_weight from the TOML through the
+        # dataset config although they declare no such option.
+        "prior_loss_weight": prior_loss_weight if not sdxl else None,
         "random_crop": random_crop,
         "reg_data_dir": reg_data_dir,
         "resolution": max_resolution,
@@ -1173,7 +1185,7 @@ def train_model(
     if not write_toml_config(tmpfilename, config_toml_data, headless=headless):
         return TRAIN_BUTTON_VISIBLE
 
-    run_cmd.append(f"--config_file")
+    run_cmd.append("--config_file")
     run_cmd.append(rf"{tmpfilename}")
 
     # Initialize a dictionary with always-included keyword arguments
@@ -1223,14 +1235,10 @@ def dreambooth_tab(
     # logging_dir=gr.Textbox(),
     headless=False,
     config: KohyaSSGUIConfig = {},
-    use_shell_flag: bool = False,
 ):
     dummy_db_true = gr.Checkbox(value=True, visible=False)
     dummy_db_false = gr.Checkbox(value=False, visible=False)
     dummy_headless = gr.Checkbox(value=headless, visible=False)
-
-    global use_shell
-    use_shell = use_shell_flag
 
     with gr.Tab("Training"), gr.Column(variant="compact"):
         gr.Markdown("Train a custom model using kohya dreambooth python code...")

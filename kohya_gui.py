@@ -1,13 +1,11 @@
 import os
-import sys
 import argparse
-import subprocess
 import contextlib
 
-# Quiet TensorFlow C++ INFO noise (oneDNN notices) before any import that may
-# pull TF in transitively (e.g. transformers BLIP2 / WD14 Keras path).
-# setdefault keeps user/shell overrides. Matches setup_environment() for train
-# subprocesses (TF_ENABLE_ONEDNN_OPTS).
+# TensorFlow is no longer a dependency (transformers 5 dropped its TF/Jax paths).
+# These only quiet TF's C++ INFO noise (oneDNN notices) when a user installs it
+# for the WD14 Keras path. setdefault keeps user/shell overrides. Matches
+# setup_environment() for train subprocesses (TF_ENABLE_ONEDNN_OPTS).
 os.environ.setdefault("TF_ENABLE_ONEDNN_OPTS", "0")
 os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
 
@@ -26,6 +24,7 @@ from kohya_gui.settings_gui import settings_tab
 from kohya_gui.custom_logging import setup_logging
 from kohya_gui.common_gui import (
     HEADLESS_RECOMMENDATION_MESSAGE,
+    ensure_local_bypasses_proxy,
     should_recommend_headless,
 )
 from kohya_gui.localization_ext import add_javascript
@@ -34,9 +33,6 @@ from kohya_gui.offline_assets import (
     install_offline_template_patches,
     sanitize_readme_for_about,
 )
-
-PYTHON = sys.executable
-project_dir = os.path.dirname(os.path.abspath(__file__))
 
 
 # Function to read file content, suppressing any FileNotFoundError
@@ -49,7 +45,7 @@ def read_file_content(file_path):
 
 # Function to initialize the Gradio UI interface
 def initialize_ui_interface(
-    config, config_file_path, headless, use_shell, release_info, readme_content
+    config, config_file_path, headless, release_info, readme_content
 ):
     # Load custom CSS if available
     css = read_file_content("./assets/style.css")
@@ -84,19 +80,17 @@ def initialize_ui_interface(
                 reg_data_dir_input,
                 output_dir_input,
                 logging_dir_input,
-            ) = dreambooth_tab(
-                headless=headless, config=config, use_shell_flag=use_shell
-            )
+            ) = dreambooth_tab(headless=headless, config=config)
         with gr.Tab("LoRA"):
-            lora_tab(headless=headless, config=config, use_shell_flag=use_shell)
+            lora_tab(headless=headless, config=config)
         with gr.Tab("LECO"):
-            leco_tab(headless=headless, config=config, use_shell_flag=use_shell)
+            leco_tab(headless=headless, config=config)
         with gr.Tab("Anima LLLite"):
-            anima_lllite_tab(headless=headless, config=config, use_shell_flag=use_shell)
+            anima_lllite_tab(headless=headless, config=config)
         with gr.Tab("Textual Inversion"):
-            ti_tab(headless=headless, config=config, use_shell_flag=use_shell)
+            ti_tab(headless=headless, config=config)
         with gr.Tab("Finetuning"):
-            finetune_tab(headless=headless, config=config, use_shell_flag=use_shell)
+            finetune_tab(headless=headless, config=config)
         with gr.Tab("Utilities"):
             # Utilities tab requires inputs from the Dreambooth tab
             utilities_tab(
@@ -146,19 +140,11 @@ def UI(**kwargs):
     if config.is_config_loaded():
         log.info(f"Loaded default GUI values from '{config_file_path}'...")
 
-    # Determine if shell should be used for running external commands
-    use_shell = not kwargs.get("do_not_use_shell", False) and config.get(
-        "settings.use_shell", True
-    )
-    if use_shell:
-        log.info("Using shell=True when running external commands...")
-
     # Initialize the Gradio UI interface (shell css/head/theme come back for launch)
     ui_interface, shell_params = initialize_ui_interface(
         config,
         config_file_path,
         headless,
-        use_shell,
         release_info,
         readme_content,
     )
@@ -187,6 +173,21 @@ def UI(**kwargs):
 
     # This line filters out any key-value pairs from `launch_params` where the value is `None`, ensuring only valid parameters are passed to the `launch` function.
     launch_params = {k: v for k, v in launch_params.items() if v is not None}
+
+    exposed = launch_params.get("share") or launch_params.get("server_name") not in (
+        None,
+        "127.0.0.1",
+        "localhost",
+        "::1",
+    )
+    if exposed and "auth" not in launch_params:
+        log.warning(
+            "The GUI is reachable from other machines (--listen/--share) without --username and --password: "
+            "anyone who can reach it can run training and read or write files as this user."
+        )
+
+    # Gradio's local startup check must not go through an HTTP proxy (#2399)
+    ensure_local_bypasses_proxy(launch_params.get("server_name"))
 
     # Launch the Gradio interface with the specified parameters
     ui_interface.launch(**launch_params)
@@ -232,33 +233,18 @@ def initialize_arg_parser():
         "--language", type=str, default=None, help="Set custom language"
     )
     parser.add_argument(
-        "--use-ipex",
-        action="store_true",
-        help="Use native PyTorch XPU environment for Intel Arc GPUs (legacy flag name)",
-    )
-    parser.add_argument("--use-rocm", action="store_true", help="Use ROCm environment")
-    parser.add_argument(
         "--do_not_use_shell",
         action="store_true",
-        help="Enforce not to use shell=True when running external commands",
+        help="Accepted for compatibility; has no effect because commands never use a shell",
     )
     parser.add_argument(
         "--do_not_share", action="store_true", help="Do not share the gradio UI"
-    )
-    parser.add_argument(
-        "--requirements",
-        type=str,
-        default=None,
-        help="requirements file to use for validation",
     )
     parser.add_argument(
         "--root_path",
         type=str,
         default=None,
         help="`root_path` for Gradio to enable reverse proxy support. e.g. /kohya_ss",
-    )
-    parser.add_argument(
-        "--noverify", action="store_true", help="Disable requirements verification"
     )
     return parser
 
@@ -270,22 +256,6 @@ if __name__ == "__main__":
 
     # Set up logging based on the debug flag
     log = setup_logging(debug=args.debug)
-
-    # Verify requirements unless `noverify` flag is set.
-    # gui-uv.* always passes --noverify (uv owns deps); log at info, not warning.
-    if args.noverify:
-        log.info("Skipping requirements verification.")
-    else:
-        # Run the validation command to verify requirements
-        validation_command = [
-            PYTHON,
-            os.path.join(project_dir, "setup", "validate_requirements.py"),
-        ]
-
-        if args.requirements is not None:
-            validation_command.append(f"--requirements={args.requirements}")
-
-        subprocess.run(validation_command, check=True)
 
     # Launch the UI with the provided arguments
     UI(**vars(args))

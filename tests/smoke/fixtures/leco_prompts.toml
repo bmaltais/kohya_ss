@@ -1,0 +1,9 @@
+# One erase pair, 128 px, for the LECO smoke case (sd-scripts/docs/train_leco.md).
+[[prompts]]
+target = "a painting of a skull"
+positive = "a painting of a skull"
+neutral = ""
+action = "erase"
+guidance_scale = 1.0
+resolution = 128
+batch_size = 1

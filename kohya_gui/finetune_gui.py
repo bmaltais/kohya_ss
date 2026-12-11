@@ -1,22 +1,23 @@
 import gradio as gr
 import json
-import math
 import os
 import subprocess
 import time
 import sys
-import toml
 from datetime import datetime
 from .common_gui import (
     check_if_model_exist,
     color_aug_changed,
     get_executable_path,
+    max_token_length_arg,
     get_file_path,
     get_saveasfile_path,
     join_config_path,
     print_command_and_toml,
     require_writable_directory,
+    describe_max_train,
     resolve_lr_warmup_steps,
+    resolve_max_train_epochs,
     run_cmd_advanced_training,
     SaveConfigFile,
     scriptdir,
@@ -58,7 +59,6 @@ executor = None
 
 # Setup huggingface
 huggingface = None
-use_shell = False
 train_state_value = time.time()
 
 # Populated by the tab builder with the (param_name, component) pairs backing
@@ -575,12 +575,10 @@ def open_configuration(
         log.info(f"Applying preset {training_preset}...")
         file_path = rf"{presets_dir}/finetune/{training_preset}.json"
     else:
-        # If not applying a preset, set the `training_preset` field to an empty string
-        # Find the index of the `training_preset` parameter using the `index()` method
+        # If not applying a preset, reset the `training_preset` field to "none"
+        # (a choice of the Presets dropdown; Gradio 6 rejects values outside its choices)
         training_preset_index = parameters.index(("training_preset", training_preset))
-
-        # Update the value of `training_preset` by directly assigning an empty string value
-        parameters[training_preset_index] = ("training_preset", "")
+        parameters[training_preset_index] = ("training_preset", "none")
 
     original_file_path = file_path
 
@@ -847,13 +845,13 @@ def train_model(
 
     log.debug(f"headless = {headless} ; print_only = {print_only}")
 
-    log.info(f"Start Finetuning...")
+    log.info("Start Finetuning...")
 
-    log.info(f"Validating lr scheduler arguments...")
+    log.info("Validating lr scheduler arguments...")
     if not validate_args_setting(lr_scheduler_args):
         return TRAIN_BUTTON_VISIBLE
 
-    log.info(f"Validating optimizer arguments...")
+    log.info("Validating optimizer arguments...")
     if not validate_args_setting(optimizer_args):
         return TRAIN_BUTTON_VISIBLE
 
@@ -911,7 +909,7 @@ def train_model(
         )
 
         if max_train_steps == 0:
-            max_train_steps_info = f"Max train steps: 0. sd-scripts will therefore default to 1600. Please specify a different value if required."
+            max_train_steps_info = "Max train steps: 0. sd-scripts will therefore default to 1600. Please specify a different value if required."
         else:
             max_train_steps_info = f"Max train steps: {max_train_steps}"
     else:
@@ -994,39 +992,10 @@ def train_model(
             log.error("Image folder dir is empty")
             return TRAIN_BUTTON_VISIBLE
 
-        image_num = len(
-            [
-                f
-                for f, lower_f in (
-                    (file, file.lower()) for file in os.listdir(image_folder)
-                )
-                if lower_f.endswith((".jpg", ".jpeg", ".png", ".webp"))
-            ]
+        max_train_epochs = resolve_max_train_epochs(
+            max_train_steps, max_train_epochs, epoch
         )
-        log.info(f"image_num = {image_num}")
-
-        repeats = int(image_num) * int(dataset_repeats)
-        log.info(f"repeats = {str(repeats)}")
-
-        if max_train_steps == 0:
-            # calculate max_train_steps
-            max_train_steps = int(
-                math.ceil(
-                    float(repeats)
-                    / int(train_batch_size)
-                    / int(gradient_accumulation_steps)
-                    * int(epoch)
-                )
-            )
-
-        # Divide by two because flip augmentation create two copied of the source images
-        if flip_aug and max_train_steps:
-            max_train_steps = int(math.ceil(float(max_train_steps) / 2))
-
-        if max_train_steps == 0:
-            max_train_steps_info = f"Max train steps: 0. sd-scripts will therefore default to 1600. Please specify a different value if required."
-        else:
-            max_train_steps_info = f"Max train steps: {max_train_steps}"
+        max_train_steps_info = describe_max_train(max_train_steps, max_train_epochs)
 
     log.info(max_train_steps_info)
 
@@ -1130,7 +1099,7 @@ def train_model(
         "async_upload": async_upload,
         "block_lr": block_lr,
         "bucket_no_upscale": bucket_no_upscale,
-        "bucket_reso_steps": bucket_reso_steps,
+        "bucket_reso_steps": int(bucket_reso_steps),
         "cache_latents": cache_latents,
         "cache_latents_to_disk": cache_latents_to_disk,
         "cache_text_encoder_outputs": cache_text_encoder_outputs,
@@ -1149,7 +1118,7 @@ def train_model(
         "dataset_repeats": int(dataset_repeats),
         "debiased_estimation_loss": debiased_estimation_loss,
         "disable_mmap_load_safetensors": disable_mmap_load_safetensors,
-        "dynamo_backend": dynamo_backend,
+        "dynamo_backend": dynamo_backend if dynamo_backend != "no" else None,
         "enable_bucket": True,
         "flip_aug": flip_aug,
         "fp8_base": fp8_base,
@@ -1178,15 +1147,29 @@ def train_model(
         "ip_noise_gamma_random_strength": ip_noise_gamma_random_strength,
         "keep_tokens": int(keep_tokens),
         "learning_rate": learning_rate,  # both for sd1.5 and sdxl
+        # only fine_tune.py has learning_rate_te; sdxl_train has te1/te2, sd3_train has
+        # te1/te2/te3 (CLIP-L, CLIP-G, T5; T5 stays frozen), the others none
         "learning_rate_te": (
-            learning_rate_te if not sdxl_checkbox else None
-        ),  # only for sd1.5
+            learning_rate_te
+            if not (
+                sdxl_checkbox
+                or sd3_checkbox
+                or flux1_checkbox
+                or anima_checkbox
+                or lumina_checkbox
+            )
+            else None
+        ),
         "learning_rate_te1": (
-            learning_rate_te1 if sdxl_checkbox else None
-        ),  # only for sdxl
+            learning_rate_te1
+            if sdxl_checkbox
+            else learning_rate_te if sd3_checkbox else None
+        ),
         "learning_rate_te2": (
-            learning_rate_te2 if sdxl_checkbox else None
-        ),  # only for sdxl
+            learning_rate_te2
+            if sdxl_checkbox
+            else learning_rate_te if sd3_checkbox else None
+        ),
         "logging_dir": logging_dir,
         "log_config": log_config,
         "log_tracker_name": log_tracker_name,
@@ -1200,7 +1183,7 @@ def train_model(
         "max_bucket_reso": int(max_bucket_reso),
         "max_timestep": max_timestep if max_timestep != 0 else None,
         "max_token_length": (
-            int(max_token_length)
+            max_token_length_arg(max_token_length)
             if not anima_checkbox and not lumina_checkbox
             else None
         ),
@@ -1225,12 +1208,11 @@ def train_model(
         "no_half_vae": no_half_vae,
         "noise_offset": noise_offset if noise_offset != 0 else None,
         "noise_offset_random_strength": noise_offset_random_strength,
-        "noise_offset_type": noise_offset_type,
         "optimizer_type": optimizer,
         "optimizer_args": str(optimizer_args).replace('"', "").split(),
         "output_dir": output_dir,
         "output_name": output_name,
-        "persistent_data_loader_workers": int(persistent_data_loader_workers),
+        "persistent_data_loader_workers": bool(persistent_data_loader_workers),
         "pretrained_model_name_or_path": pretrained_model_name_or_path,
         "random_crop": random_crop,
         "resolution": max_resolution,
@@ -1270,7 +1252,12 @@ def train_model(
         "train_batch_size": train_batch_size,
         "train_data_dir": image_folder,
         "train_inpainting": train_inpainting,
-        "train_text_encoder": train_text_encoder,
+        # flux_train, anima_train and lumina_train never train a text encoder
+        "train_text_encoder": (
+            train_text_encoder
+            if not (flux1_checkbox or anima_checkbox or lumina_checkbox)
+            else None
+        ),
         "log_with": log_with,
         "v2": v2,
         "v_parameterization": v_parameterization,
@@ -1366,9 +1353,8 @@ def train_model(
             if lumina_checkbox
             else float(anima_sigmoid_scale) if anima_checkbox else None
         ),
-        "attn_mode": (
-            anima_attn_mode if anima_checkbox and anima_attn_mode != "torch" else None
-        ),
+        # Always emitted for Anima: anima_train.py has no None -> "torch" fallback.
+        "attn_mode": anima_attn_mode if anima_checkbox else None,
         "split_attn": anima_split_attn if anima_checkbox else None,
         "vae_chunk_size": (
             int(anima_vae_chunk_size)
@@ -1501,14 +1487,10 @@ def train_model(
 def finetune_tab(
     headless=False,
     config: KohyaSSGUIConfig = {},
-    use_shell_flag: bool = False,
 ):
     dummy_db_true = gr.Checkbox(value=True, visible=False)
     dummy_db_false = gr.Checkbox(value=False, visible=False)
     dummy_headless = gr.Checkbox(value=headless, visible=False)
-
-    global use_shell
-    use_shell = use_shell_flag
 
     with gr.Tab("Training"), gr.Column(variant="compact"):
         gr.Markdown("Train a custom model using kohya finetune python code...")

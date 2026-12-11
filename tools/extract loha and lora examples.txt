@@ -59,7 +59,7 @@ E:/lora/sdxl/dreamshaperXL_alpha2Xl10_loha_1e-7.safetensors `
 --rank_search_strategy binary_search_min_rank `
 --probe_aggressive_early_stop
 
-D:\kohya_ss\venv\Scripts\python.exe D:\kohya_ss\tools\model_diff_report.py `
+D:\kohya_ss\.venv\Scripts\python.exe D:\kohya_ss\tools\model_diff_report.py `
 E:/models/sdxl/base/sd_xl_base_1.0_0.9vae.safetensors `
 E:/models/sdxl/dreamshaperXL_alpha2Xl10.safetensors `
 --top_n_diff 15 --plot_histograms --plot_histograms_top_n 3 --output_dir ./analysis_results

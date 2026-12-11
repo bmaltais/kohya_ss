@@ -74,13 +74,11 @@ RUN --mount=type=cache,id=uv-$TARGETARCH$TARGETVARIANT,sharing=locked,target=/ro
     uv venv --system-site-packages /venv && \
     uv pip install --no-deps \
     # torch (1.0GiB)
-    torch==2.7.0+cu128 \ 
+    torch==2.11.0+cu128 \ 
     # triton (149.3MiB)
-    triton>=3.1.0 \
-    # tensorflow (615.0MiB)
-    tensorflow>=2.16.1 \
+    "triton>=3.1.0" \
     # onnxruntime-gpu (215.7MiB)
-    onnxruntime-gpu==1.19.2
+    onnxruntime-gpu==1.26.0
 
 # Install dependencies
 RUN --mount=type=cache,id=uv-$TARGETARCH$TARGETVARIANT,sharing=locked,target=/root/.cache/uv \
@@ -162,7 +160,7 @@ STOPSIGNAL SIGINT
 
 # Use dumb-init as PID 1 to handle signals properly
 ENTRYPOINT ["dumb-init", "--"]
-CMD ["python3", "kohya_gui.py", "--listen", "0.0.0.0", "--server_port", "7860", "--headless", "--noverify"]
+CMD ["python3", "kohya_gui.py", "--listen", "0.0.0.0", "--server_port", "7860", "--headless"]
 
 ARG VERSION
 ARG RELEASE
