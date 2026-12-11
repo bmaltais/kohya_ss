@@ -87,11 +87,14 @@ def reference_rows(tab):
     return result
 
 
-def parser_dests(script):
+def parser_for(script):
     if SD_SCRIPTS_DIR not in sys.path:
         sys.path.insert(0, SD_SCRIPTS_DIR)
-    parser = importlib.import_module(script).setup_parser()
-    return {a.dest for a in parser._actions if a.dest != "help"}
+    return importlib.import_module(script).setup_parser()
+
+
+def parser_dests(script):
+    return {a.dest for a in parser_for(script)._actions if a.dest != "help"}
 
 
 def sync_section(tab, heading, body):
