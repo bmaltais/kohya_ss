@@ -313,10 +313,15 @@ class _ErrorLog(logging.Handler):
         self.messages.append(record.getMessage())
 
 
-def build_command(case: Case, root: Path) -> tuple[list[str], dict]:
-    """Run the tab's print-command entry; return (argv, TOML contents)."""
-    h = harness(case.tab)
-    values = scratch_paths(_gui_values(h, case), root)
+def print_command(
+    tab: str, values: dict, accelerate: str = "accelerate"
+) -> tuple[list[str], dict]:
+    """Run the tab's print-command entry on ``values``; return (argv, TOML contents).
+
+    ``accelerate`` is the launcher the GUI puts first in the command; the smoke
+    runner (tests/smoke) passes the real executable so it can run the argv.
+    """
+    h = harness(tab)
     c = h.components
     data = {comp: values[name] for name, comp in h.registry}
     data[c["dummy_headless"]] = True
@@ -325,7 +330,7 @@ def build_command(case: Case, root: Path) -> tuple[list[str], dict]:
     captured, errors = [], _ErrorLog()
     logging.getLogger().addHandler(errors)
     with (
-        patch.object(h.module, "get_executable_path", return_value="accelerate"),
+        patch.object(h.module, "get_executable_path", return_value=accelerate),
         patch.object(
             h.module,
             "print_command_and_toml",
@@ -340,6 +345,12 @@ def build_command(case: Case, root: Path) -> tuple[list[str], dict]:
     run_cmd, toml_path = captured[0]
     with open(toml_path, encoding="utf-8") as f:
         return [str(a) for a in run_cmd], toml.load(f)
+
+
+def build_command(case: Case, root: Path) -> tuple[list[str], dict]:
+    """Case -> (argv, TOML contents) with every environment path made scratch."""
+    values = scratch_paths(_gui_values(harness(case.tab), case), root)
+    return print_command(case.tab, values)
 
 
 # ------------------------------------------------------ sd-scripts validation

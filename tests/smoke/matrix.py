@@ -1,0 +1,291 @@
+"""The smoke matrix: one row per run, in the GUI's own field names.
+
+A case names a training tab, the GUI fields to set on top of the tab defaults
+(``SMOKE_BASE`` and the family's fields come first) and what the output should
+look like. Add a family by adding a ``FAMILY_*`` dict, a case by adding a row.
+A field value ``Env("KOHYA_SMOKE_X")`` is read from that environment variable at
+run time and the case is skipped when it is unset.
+
+sd-scripts builds SD1/SDXL/Flux from fixed architectures, so the tiny
+hf-internal-testing pipes cannot be trained: every family needs a real
+checkpoint (see tests/AGENTS.md for the variables).
+"""
+
+from dataclasses import dataclass, field
+from pathlib import Path
+
+FIXTURES = Path(__file__).resolve().parent / "fixtures"
+
+
+@dataclass(frozen=True)
+class Env:
+    name: str
+
+
+@dataclass
+class Case:
+    id: str
+    tab: str  # key of test_preset_commands.TABS
+    family: str  # sd15 | sdxl | flux
+    fields: dict = field(default_factory=dict)
+    kind: str = "lora"  # lora | model | embedding
+    # lora: key suffix whose shape[rank_axis] is the rank, and the expected rank.
+    rank_key: str = ".lora_down.weight"
+    rank_axis: int = 0
+    rank: int = 8
+    other_ranks: tuple = ()  # ranks of the conv modules, when they differ
+    # Why loading the output back is known to fail (strict xfail), or "".
+    load_xfail: str = ""
+    steps: int = 4
+
+
+STEPS = 4
+
+# Applied to every run: tiny, fast, no sampling, one save at the end.
+SMOKE_BASE = {
+    "max_train_steps": STEPS,
+    "max_resolution": "128,128",
+    "enable_bucket": False,
+    "train_batch_size": 1,
+    "epoch": 1,
+    "max_train_epochs": 0,
+    "save_every_n_epochs": 0,
+    "sample_every_n_steps": 0,
+    "sample_every_n_epochs": 0,
+    "save_model_as": "safetensors",
+}
+
+LORA_BASE = {"network_dim": 8, "network_alpha": 4}
+
+FAMILY_SD15 = {
+    "pretrained_model_name_or_path": Env("KOHYA_SMOKE_SD15"),
+    "mixed_precision": "fp16",
+    "save_precision": "fp16",
+}
+FAMILY_SDXL = {
+    "sdxl": True,
+    "pretrained_model_name_or_path": Env("KOHYA_SMOKE_SDXL"),
+    "mixed_precision": "bf16",
+    "save_precision": "bf16",
+    "gradient_checkpointing": True,
+}
+FAMILY_FLUX_LORA = {
+    "flux1_checkbox": True,
+    "LoRA_type": "Flux1",
+    "pretrained_model_name_or_path": Env("KOHYA_SMOKE_FLUX"),
+    "ae": Env("KOHYA_SMOKE_FLUX_AE"),
+    "clip_l": Env("KOHYA_SMOKE_FLUX_CLIP_L"),
+    "t5xxl": Env("KOHYA_SMOKE_FLUX_T5XXL"),
+    "mixed_precision": "bf16",
+    "save_precision": "bf16",
+    "fp8_base": True,
+    "gradient_checkpointing": True,
+    "flux1_cache_text_encoder_outputs": True,
+    "flux1_cache_text_encoder_outputs_to_disk": False,
+}
+FAMILIES = {"sd15": FAMILY_SD15, "sdxl": FAMILY_SDXL, "flux": FAMILY_FLUX_LORA}
+
+
+def lora(
+    id,
+    family,
+    lora_type="Standard",
+    rank_key=None,
+    rank_axis=0,
+    other_ranks=(),
+    load_xfail="",
+    **fields,
+):
+    case_fields = {**LORA_BASE, "LoRA_type": lora_type, **fields}
+    kwargs = {"rank_key": rank_key} if rank_key else {}
+    return Case(
+        id,
+        "lora",
+        family,
+        case_fields,
+        rank_axis=rank_axis,
+        other_ranks=other_ranks,
+        load_xfail=load_xfail,
+        **kwargs,
+    )
+
+
+PRODIGY = {
+    "optimizer": "Prodigy",
+    "learning_rate": 1.0,
+    "unet_lr": 1.0,
+    "text_encoder_lr": 1.0,
+    "optimizer_args": "decouple=True weight_decay=0.01 d_coef=2 use_bias_correction=True safeguard_warmup=True",
+}
+ADAFACTOR = {
+    "optimizer": "Adafactor",
+    "optimizer_args": "scale_parameter=False relative_step=False warmup_init=False",
+}
+DADAPT = {
+    "optimizer": "DAdaptAdam",
+    "learning_rate": 1.0,
+    "unet_lr": 1.0,
+    "text_encoder_lr": 1.0,
+    "optimizer_args": "decouple=True weight_decay=0.01 use_bias_correction=True",
+}
+
+LYCORIS_LOKR_CONV = (
+    "lycoris 3.2.0.post2 LoKr make_module_from_state_dict cannot rebuild the Conv2d 3x3 "
+    "modules it saved (it re-derives the factor from shapes that exclude the kernel), so "
+    "create_network_from_weights fails: --network_weights and resume break for a LyCORIS "
+    "LoKr trained with the GUI's default full preset"
+)
+
+CASES = [
+    # family x network type, one optimizer each, so that the rows also spread
+    # optimizer / scheduler / precision.
+    lora("sd15-lora-standard", "sd15", optimizer="AdamW8bit", lr_scheduler="cosine"),
+    lora(
+        "sd15-lora-locon",
+        "sd15",
+        "Kohya LoCon",
+        other_ranks=(4,),
+        conv_dim=4,
+        conv_alpha=1,
+        lr_scheduler="constant",
+        **PRODIGY,
+    ),
+    lora(
+        "sd15-lycoris-loha",
+        "sd15",
+        "LyCORIS/LoHa",
+        rank_key=".hada_w1_b",
+        other_ranks=(4,),
+        conv_dim=4,
+        conv_alpha=1,
+        optimizer="Lion",
+        lr_scheduler="linear",
+        learning_rate=1e-5,
+        unet_lr=1e-5,
+        text_encoder_lr=1e-5,
+    ),
+    lora(
+        "sd15-lycoris-lokr",
+        "sd15",
+        "LyCORIS/LoKr",
+        rank_key=".lokr_w2_a",
+        rank_axis=1,
+        other_ranks=(1,),
+        lr_scheduler="constant",
+        load_xfail=LYCORIS_LOKR_CONV,
+        **ADAFACTOR,
+    ),
+    lora(
+        "sdxl-lora-standard",
+        "sdxl",
+        optimizer="PagedAdamW8bit",
+        lr_scheduler="cosine_with_restarts",
+    ),
+    lora(
+        "sdxl-kohya-loha",
+        "sdxl",
+        "Kohya LoHa",
+        rank_key=".hada_w1_b",
+        other_ranks=(1,),
+        lr_scheduler="polynomial",
+        **DADAPT,
+    ),
+    lora(
+        "sdxl-lycoris-locon",
+        "sdxl",
+        "LyCORIS/LoCon",
+        other_ranks=(4,),
+        conv_dim=4,
+        conv_alpha=1,
+        optimizer="AdamWScheduleFree",
+        lr_scheduler="constant",
+    ),
+    lora("flux-lora", "flux", "Flux1", lr_scheduler="constant", **ADAFACTOR),
+    # Optimizer spread on the cheapest family: the optimizers the rows above skip.
+    lora(
+        "sd15-opt-sgdnesterov",
+        "sd15",
+        optimizer="SGDNesterov",
+        learning_rate=1e-3,
+        unet_lr=1e-3,
+        text_encoder_lr=1e-3,
+        lr_scheduler="constant_with_warmup",
+        optimizer_args="momentum=0.9",
+    ),
+    lora(
+        "sd15-opt-lion8bit",
+        "sd15",
+        optimizer="Lion8bit",
+        learning_rate=1e-5,
+        unet_lr=1e-5,
+        text_encoder_lr=1e-5,
+        lr_scheduler="polynomial",
+    ),
+    lora(
+        "sd15-opt-came",
+        "sd15",
+        optimizer="pytorch_optimizer.CAME",
+        lr_scheduler="cosine_with_restarts",
+    ),
+    lora(
+        "sd15-opt-prodigyplus",
+        "sd15",
+        optimizer="prodigyplus.ProdigyPlusScheduleFree",
+        learning_rate=1.0,
+        unet_lr=1.0,
+        text_encoder_lr=1.0,
+        lr_scheduler="constant",
+    ),
+    # Other training modes.
+    Case(
+        "sd15-dreambooth",
+        "dreambooth",
+        "sd15",
+        {
+            "optimizer": "AdamW8bit",
+            "learning_rate": 1e-6,
+            "learning_rate_te": 1e-6,
+            "gradient_checkpointing": True,
+        },
+        kind="model",
+    ),
+    Case(
+        "sd15-textual-inversion",
+        "textual_inversion",
+        "sd15",
+        {
+            "token_string": "smoketoken",
+            "init_word": "painting",
+            "num_vectors_per_token": 2,
+            "template": "object template",
+            "optimizer": "AdamW8bit",
+            "learning_rate": 1e-4,
+        },
+        kind="embedding",
+        rank=2,
+    ),
+    Case(
+        "sd15-leco",
+        "leco",
+        "sd15",
+        {
+            **LORA_BASE,
+            "prompts_file": str(FIXTURES / "leco_prompts.toml"),
+            "max_denoising_steps": 2,
+            "optimizer": "AdamW8bit",
+            "gradient_checkpointing": True,
+        },
+    ),
+    Case(
+        "sd15-finetune",
+        "finetune",
+        "sd15",
+        {
+            "dataset_config": str(FIXTURES / "dataset_config.toml"),
+            "optimizer": "AdamW8bit",
+            "learning_rate": 1e-6,
+            "gradient_checkpointing": True,
+        },
+        kind="model",
+    ),
+]

@@ -16,6 +16,16 @@ Mirrors `kohya_gui/` — tests here target that package's pure-Python logic (e.g
 
 - `test_preset_commands.py` is the layer-1 command check of #3621: it drives each training tab's own print-command entry for every shipped preset, the tab defaults and every LoRA type, then checks the command and TOML against the target sd-scripts script's `setup_parser()`. It needs the `sd-scripts` submodule checked out. A new tab goes in `TABS`; a preset under `presets/<tab>/` is picked up by itself. A mismatch that is a real bug to triage goes in `KNOWN_MISMATCHES` (strict xfail, with the reason); a key the GUI consumes itself that never reaches sd-scripts goes in `GUI_ONLY_TOML_KEYS`.
 
+## Smoke runner (`tests/smoke/`, layer 2 of #3621)
+
+Opt-in GPU runs that prove each training mode still starts and trains 4 steps: `uv run pytest -m smoke tests/smoke` (a plain `pytest tests/` deselects them). One run at a time, about 9 minutes for the whole matrix on a 24 GB card (Flux is 2 of them when its 24 GB file is not in the page cache). It needs network the first time (sd-scripts fetches the CLIP tokenizers).
+
+- `matrix.py` is the table: one `Case` per run, in the GUI's own field names, on top of `SMOKE_BASE` (4 steps, 128 px, batch 1, no sampling) and the family's fields. `Env("KOHYA_SMOKE_X")` reads a path from the environment and skips the case when it is unset. The command comes from the tab's print-command entry (`test_preset_commands.print_command`, the layer-1 path), then runs for real.
+- Models: sd-scripts builds SD1/SDXL/Flux from fixed architectures, so the tiny `hf-internal-testing` pipes do not train; every family needs a real checkpoint. Variables: `KOHYA_SMOKE_SD15`, `KOHYA_SMOKE_SDXL` (single-file checkpoints), `KOHYA_SMOKE_FLUX` (bf16 `flux1-dev.safetensors`), `KOHYA_SMOKE_FLUX_AE`, `KOHYA_SMOKE_FLUX_CLIP_L`, `KOHYA_SMOKE_FLUX_T5XXL`. No local model, no case: SD3, Anima, Lumina, HunyuanImage and MOSS are not in the matrix yet. Add one with a `FAMILY_*` dict and a row.
+- Each run asserts exit code 0, 4 steps with a finite loss, the output file, and its contents: LoRA keys and rank (`network_dim`, plus the conv rank in `other_ranks`) and a load-back through the network module's own `create_network_from_weights` on the family's architecture built without weights (no missing or extra key); a model save keeps the base checkpoint's keys and shapes; a textual-inversion file is `emb_params` with `num_vectors` rows.
+- A known failure is a strict xfail with its reason (`load_xfail` on the case): today the LyCORIS LoKr load-back. Fixing it fails the run until the entry is removed.
+- The dataset is `fixtures/img with spaces/1_smoke subject` (4 captioned 128 px images, so path quoting is exercised). `dataset_config.toml` and `finetune_metadata.json` feed the fine-tune case, `leco_prompts.toml` the LECO case.
+
 ## Work Guidance
 
 - New pure-logic additions to `kohya_gui/` (config parsing, capability detection, validation helpers) should get a unit test here rather than only being smoke-tested through the GUI.
