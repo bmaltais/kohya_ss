@@ -45,7 +45,7 @@ def read_file_content(file_path):
 
 # Function to initialize the Gradio UI interface
 def initialize_ui_interface(
-    config, config_file_path, headless, use_shell, release_info, readme_content
+    config, config_file_path, headless, release_info, readme_content
 ):
     # Load custom CSS if available
     css = read_file_content("./assets/style.css")
@@ -80,19 +80,17 @@ def initialize_ui_interface(
                 reg_data_dir_input,
                 output_dir_input,
                 logging_dir_input,
-            ) = dreambooth_tab(
-                headless=headless, config=config, use_shell_flag=use_shell
-            )
+            ) = dreambooth_tab(headless=headless, config=config)
         with gr.Tab("LoRA"):
-            lora_tab(headless=headless, config=config, use_shell_flag=use_shell)
+            lora_tab(headless=headless, config=config)
         with gr.Tab("LECO"):
-            leco_tab(headless=headless, config=config, use_shell_flag=use_shell)
+            leco_tab(headless=headless, config=config)
         with gr.Tab("Anima LLLite"):
-            anima_lllite_tab(headless=headless, config=config, use_shell_flag=use_shell)
+            anima_lllite_tab(headless=headless, config=config)
         with gr.Tab("Textual Inversion"):
-            ti_tab(headless=headless, config=config, use_shell_flag=use_shell)
+            ti_tab(headless=headless, config=config)
         with gr.Tab("Finetuning"):
-            finetune_tab(headless=headless, config=config, use_shell_flag=use_shell)
+            finetune_tab(headless=headless, config=config)
         with gr.Tab("Utilities"):
             # Utilities tab requires inputs from the Dreambooth tab
             utilities_tab(
@@ -142,19 +140,11 @@ def UI(**kwargs):
     if config.is_config_loaded():
         log.info(f"Loaded default GUI values from '{config_file_path}'...")
 
-    # Determine if shell should be used for running external commands
-    use_shell = not kwargs.get("do_not_use_shell", False) and config.get(
-        "settings.use_shell", True
-    )
-    if use_shell:
-        log.info("Using shell=True when running external commands...")
-
     # Initialize the Gradio UI interface (shell css/head/theme come back for launch)
     ui_interface, shell_params = initialize_ui_interface(
         config,
         config_file_path,
         headless,
-        use_shell,
         release_info,
         readme_content,
     )
@@ -245,7 +235,7 @@ def initialize_arg_parser():
     parser.add_argument(
         "--do_not_use_shell",
         action="store_true",
-        help="Enforce not to use shell=True when running external commands",
+        help="Accepted for compatibility; has no effect because commands never use a shell",
     )
     parser.add_argument(
         "--do_not_share", action="store_true", help="Do not share the gradio UI"

@@ -2,7 +2,6 @@ import gradio as gr
 import json
 import os
 import time
-import toml
 
 from datetime import datetime
 from .common_gui import (
@@ -43,7 +42,6 @@ log = setup_logging()
 # Setup command executor
 executor = None
 
-use_shell = False
 train_state_value = time.time()
 
 # Populated by leco_tab() with the (param_name, component) pairs backing
@@ -579,10 +577,8 @@ def train_model(
 def leco_tab(
     headless=False,
     config: KohyaSSGUIConfig = {},
-    use_shell_flag: bool = False,
 ):
-    global use_shell, executor
-    use_shell = use_shell_flag
+    global executor
 
     dummy_db_true = gr.Checkbox(value=True, visible=False)
     dummy_db_false = gr.Checkbox(value=False, visible=False)
