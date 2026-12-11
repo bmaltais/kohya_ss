@@ -6,7 +6,7 @@ the live client-side parameter filter.
 
 CRITICAL CONTRACT: components may be *created* in section order, but every
 event's input/output list is rebuilt from ``registry.names()`` order so
-save/open/train never mis-zip values.
+save/open/train never misalign values.
 """
 
 from __future__ import annotations
