@@ -132,3 +132,7 @@ xpu = [
     "torch==2.7.1; sys_platform == 'linux' and platform_machine == 'x86_64'",
     "torchvision==0.22.1; sys_platform == 'linux' and platform_machine == 'x86_64'",
 ]
+
+[tool.pytest.ini_options]
+# The repo root holds the kohya_gui package; make bare `pytest` find it.
+pythonpath = ["."]

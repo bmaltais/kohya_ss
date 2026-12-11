@@ -20,7 +20,7 @@ Mirrors `kohya_gui/` — tests here target that package's pure-Python logic (e.g
 
 ## Verification
 
-- Run with `pytest tests/`.
+- Run with `uv run pytest tests/`.
 
 ## Child DOX Index
 
