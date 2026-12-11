@@ -11,7 +11,7 @@ Gradio-based GUI and CLI front end for [kohya-ss/sd-scripts](https://github.com/
 
 ## Local Contracts
 
-- Python 3.10–3.11 (`pyproject.toml`), dependency management via `uv` (never bare `pip`).
+- Python 3.11 (`pyproject.toml`), dependency management via `uv` only (`gui-uv.sh` / `gui-uv.bat`, `pyproject.toml`, `uv.lock`; never bare `pip`). Torch builds are `uv` dependency groups: `cuda` and `macos` (default), `rocm` and `xpu` (opt-in).
 - `kohya_gui.py` is the launcher entry point; it shares a name with the `kohya_gui/` package, so anything loading it dynamically (see `test/test_allowed_paths.py`) must import by file path, not `import kohya_gui`.
 - Config precedence: `config.toml` (user, gitignored) vs `config example.toml` (tracked template) — copy, don't edit the example in place.
 - Secrets (API tokens, HF keys) go through env vars / `config.toml`, never hardcoded.
@@ -26,7 +26,7 @@ Gradio-based GUI and CLI front end for [kohya-ss/sd-scripts](https://github.com/
 
 - `.github/workflows/typos.yaml` runs `crate-ci/typos` on push/PR — fix flagged typos before merging.
 - `tests/` holds the pytest regression suite; `test/test_allowed_paths.py` is a standalone unittest. Run both before shipping GUI changes (`pytest tests/ test/test_allowed_paths.py`).
-- No `tsc`/`eslint` equivalent exists (pure Python project) — rely on the tests above plus manual GUI smoke-test via `gui.sh` / `gui.bat`.
+- No `tsc`/`eslint` equivalent exists (pure Python project) — rely on the tests above plus manual GUI smoke-test via `gui-uv.sh` / `gui-uv.bat`.
 
 ## Child DOX Index
 
