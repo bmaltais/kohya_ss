@@ -17,6 +17,7 @@ need no training-type-specific branch for "no architecture selector".
 from ..accelerate_launch_fields import accelerate_launch_fields
 from ..arch_scope import scope_archs
 from ..fields import FieldRegistry, FieldSpec, Widget
+from ..essentials import arrange_first_view
 from ..ready_defaults import ready_to_train
 from ..run_coercers import with_v1_run_coercers
 from .anima_lllite_derivations import derive as derive_anima_lllite
@@ -51,10 +52,13 @@ GUI_ONLY_FIELDS = [
 _ARCH_SCOPES = {"v2": set(), "v_parameterization": set()}
 
 ANIMA_LLLITE_REGISTRY = FieldRegistry(
-    ready_to_train(
-        GUI_ONLY_FIELDS
-        + accelerate_launch_fields("anima_lllite")
-        + scope_archs(with_v1_run_coercers(ANIMA_LLLITE_FIELDS), _ARCH_SCOPES),
+    arrange_first_view(
+        ready_to_train(
+            GUI_ONLY_FIELDS
+            + accelerate_launch_fields("anima_lllite")
+            + scope_archs(with_v1_run_coercers(ANIMA_LLLITE_FIELDS), _ARCH_SCOPES),
+            "anima_lllite",
+        ),
         "anima_lllite",
     )
 )

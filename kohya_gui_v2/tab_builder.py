@@ -40,6 +40,7 @@ from kohya_gui.redaction import is_secret_key, redact_command
 
 from .builder import build_components, initial_value
 from .config_io import build_run_config, load_config, save_config
+from .essentials import ESSENTIALS, ESSENTIALS_HELP, ESSENTIALS_SECTION
 from .fields import FieldRegistry, FieldSpec
 from .layout_map import (
     OPEN_BY_DEFAULT,
@@ -315,14 +316,20 @@ def build_training_tab(
     config_placeholder: str = "",
     default_arch: str = "sd15",
     required_cli_fields: Optional[frozenset] = None,
+    description: str = "",
 ):
     """Build one full training tab. Returns (architecture, ordered_names, ordered_components).
 
     ``required_cli_fields``: optional set of arg names that must appear on
     argv (not only in --config_file TOML) — used by LeCo for prompts_file.
+
+    ``description``: the one line shown at the top of the tab (v1's wording).
     """
 
     with gr.Column(elem_classes=["v2-training-tab"]):
+        if description:
+            gr.Markdown(description, elem_classes=["v2-tab-description"])
+
         with gr.Accordion("Configuration File", open=False, elem_classes=["v2-config"]):
             with gr.Row():
                 config_file_name = gr.Textbox(
@@ -342,6 +349,8 @@ def build_training_tab(
                 label="Architecture",
                 elem_id=f"v2_{training_type}_architecture",
                 scale=2,
+                # One choice (Anima LLLite) leaves nothing to pick.
+                visible=len(arch_choices) > 1,
             )
             gr.Textbox(
                 label="Filter parameters",
@@ -397,8 +406,19 @@ def build_training_tab(
                 elem_id=section_id,
             ) as acc:
                 section_accordions[section] = acc
-                # Cluster shared row keys before packing (registry order is alpha)
-                for row_specs in _pack_rows(_sort_specs_for_rows(section_specs)):
+                if section == ESSENTIALS_SECTION:
+                    # In the order of the ESSENTIALS table, one field a row.
+                    order = ESSENTIALS[training_type]
+                    section_rows = [
+                        [s]
+                        for s in sorted(
+                            section_specs, key=lambda s: order.index(s.name)
+                        )
+                    ]
+                else:
+                    # Cluster shared row keys before packing (registry order is alpha)
+                    section_rows = _pack_rows(_sort_specs_for_rows(section_specs))
+                for row_specs in section_rows:
                     # "v2-row-group" is always present (Row or Column) so a
                     # packed row whose fields are all hidden (by architecture
                     # or by the filter) collapses instead of leaving an empty
@@ -446,7 +466,15 @@ def build_training_tab(
                                     single,
                                     config=config,
                                     elem_id_prefix=f"v2_{training_type}",
-                                    elem_classes=["v2-field"],
+                                    elem_classes=["v2-field"]
+                                    + (
+                                        # a required task field's help is
+                                        # shown, not only on hover
+                                        ["v2-help-inline"]
+                                        if spec.name
+                                        in ESSENTIALS_HELP.get(training_type, {})
+                                        else []
+                                    ),
                                     visible=initial_visible[spec.name],
                                     arch_key=arch_default,
                                 )
@@ -504,8 +532,12 @@ def build_training_tab(
             elem_classes=["v2-filter-map-host"],
         )
 
-        button_print = gr.Button("Print training command")
-        executor = CommandExecutor(headless=headless)
+        # Sticky at the bottom of the tab (assets/style_v2.css), so Start is in
+        # reach however far down the page the person is.
+        with gr.Row(elem_classes=["v2-action-bar"]):
+            executor = CommandExecutor(headless=headless)
+            button_print = gr.Button("Print training command")
+            button_save_config = gr.Button("Save config")
         run_state = gr.Textbox(value="0", visible=False)
 
     ordered_names = [n for n in registry.names() if n != "architecture"]
@@ -586,17 +618,16 @@ def build_training_tab(
         components[n] for n in ordered_names if n in visibility_dep_names
     ]
 
-    architecture.change(
+    # One event for every trigger: each event carries every field in and out,
+    # and a page with an event apiece takes seconds longer to serve (Gradio
+    # builds its API description per event, and its own startup check times out).
+    gr.on(
+        triggers=[architecture.change]
+        + [trigger.change for trigger in visibility_trigger_components],
         fn=apply_visibility,
         inputs=[architecture] + ordered_components,
         outputs=arch_outputs,
     )
-    for trigger in visibility_trigger_components:
-        trigger.change(
-            fn=apply_visibility,
-            inputs=[architecture] + ordered_components,
-            outputs=arch_outputs,
-        )
 
     # A pick in a field with `on_input_set` sets other fields. `.input` fires
     # on a person's pick only, so Open never overwrites a loaded value.
@@ -779,12 +810,17 @@ def build_training_tab(
             gr.Textbox(value=str(time.time())),
         )
 
-    button_save.click(
-        do_save,
-        inputs=[architecture, config_file_name, gr.Checkbox(value=False, visible=False)]
-        + ordered_components,
-        outputs=[config_file_name],
-    )
+    for save_button in (button_save, button_save_config):
+        save_button.click(
+            do_save,
+            inputs=[
+                architecture,
+                config_file_name,
+                gr.Checkbox(value=False, visible=False),
+            ]
+            + ordered_components,
+            outputs=[config_file_name],
+        )
     button_save_as.click(
         do_save,
         inputs=[architecture, config_file_name, gr.Checkbox(value=True, visible=False)]

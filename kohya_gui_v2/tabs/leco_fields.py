@@ -22,8 +22,9 @@ TOML key.
 """
 
 from ..accelerate_launch_fields import accelerate_launch_fields
-from ..arch_scope import scope_archs
+from ..arch_scope import hide_fields, scope_archs
 from ..fields import FieldRegistry, FieldSpec, Widget
+from ..essentials import arrange_first_view
 from ..ready_defaults import ready_to_train
 from ..run_coercers import with_v1_run_coercers
 from .leco_derivations import derive as derive_leco
@@ -63,11 +64,28 @@ REQUIRED_CLI_FIELDS = frozenset({"prompts_file"})
 # there and on SDXL; the generated specs mark both as universal.
 _ARCH_SCOPES = {"v2": {"sd15", "sd2"}, "v_parameterization": {"sd15", "sd2"}}
 
+# train_leco.py defines `cache_latents` and `cache_latents_to_disk` as suppressed
+# stubs and reads no epoch setting (v1 leco_gui.py: "LECO is step-based only;
+# epochs are not supported"), so a person cannot use them. Gradient
+# accumulation stays: the trainer accumulates per step.
+_NOT_READ = {
+    "cache_latents",
+    "cache_latents_to_disk",
+    "max_train_epochs",
+    "save_every_n_epochs",
+    "save_n_epoch_ratio",
+}
+
 LECO_REGISTRY = FieldRegistry(
-    ready_to_train(
-        GUI_ONLY_FIELDS
-        + accelerate_launch_fields("leco")
-        + scope_archs(with_v1_run_coercers(LECO_FIELDS), _ARCH_SCOPES),
+    arrange_first_view(
+        ready_to_train(
+            GUI_ONLY_FIELDS
+            + accelerate_launch_fields("leco")
+            + hide_fields(
+                scope_archs(with_v1_run_coercers(LECO_FIELDS), _ARCH_SCOPES), _NOT_READ
+            ),
+            "leco",
+        ),
         "leco",
     )
 )

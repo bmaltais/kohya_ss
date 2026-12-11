@@ -184,6 +184,7 @@ ACCELERATE_FIELDS = frozenset(
 )
 
 SECTION_TITLES = {
+    "essentials": "Essentials",
     "model": "Model",
     "folders": "Folders",
     "dataset": "Dataset",
@@ -197,6 +198,7 @@ SECTION_TITLES = {
 }
 
 SECTION_ORDER = [
+    "essentials",
     "model",
     "folders",
     "dataset",
@@ -209,7 +211,9 @@ SECTION_ORDER = [
     "accelerate_launch",
 ]
 
-OPEN_BY_DEFAULT = frozenset({"model", "folders", "basic"})
+# Essentials (kohya_gui_v2/essentials.py) is the one open section: what a person
+# sets, first. The rest open on demand (or when the filter matches).
+OPEN_BY_DEFAULT = frozenset({"essentials"})
 
 # Curated dropdown choices (legacy GUI free-text→dropdown); allow_custom noted in builder
 CURATED_CHOICES = {

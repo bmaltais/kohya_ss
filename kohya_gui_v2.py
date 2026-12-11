@@ -14,7 +14,6 @@ from kohya_gui.launcher_common import (
 from kohya_gui.offline_assets import build_offline_theme, sanitize_readme_for_about
 from kohya_gui.settings_gui import settings_tab
 
-from kohya_gui_v2.placeholder_tab import placeholder_tab
 from kohya_gui_v2.tabs.anima_lllite_tab import anima_lllite_tab
 from kohya_gui_v2.tabs.dreambooth_tab import dreambooth_tab
 from kohya_gui_v2.tabs.finetune_tab import finetune_tab
@@ -106,9 +105,6 @@ document.addEventListener("mouseover", function (e) {
 
         with gr.Tab("Anima LLLite"):
             anima_lllite_tab(headless=headless, config=config)
-
-        with gr.Tab("Preview"):
-            placeholder_tab()
 
         # v1's own Settings and About tabs, reused as they are.
         with gr.Tab("Settings"):

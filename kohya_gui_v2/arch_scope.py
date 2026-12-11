@@ -13,6 +13,10 @@ from typing import Iterable
 
 from .fields import FieldSpec
 
+# The architectures whose trainer loads its VAE from `--ae` (flux_train*.py,
+# lumina_train*.py) and never reads `--vae`; every other trainer reads `--vae`.
+AE_ARCHS = frozenset({"flux1", "lumina"})
+
 
 def scope_archs(specs: Iterable[FieldSpec], scopes: dict) -> list:
     """Return `specs` with `archs` replaced for each name in `scopes`.
@@ -28,6 +32,42 @@ def scope_archs(specs: Iterable[FieldSpec], scopes: dict) -> list:
         replace(s, archs=frozenset(scopes[s.name])) if s.name in scopes else s
         for s in specs
     ]
+
+
+def vae_scope(arch_choices: Iterable[str]) -> dict:
+    """The `scope_archs` entry that leaves one VAE field per architecture: `vae`
+    only on the architectures whose trainer reads `--vae`, so it hides where
+    `ae` shows. Both components stay, so a config that holds both keys still
+    round-trips through Open and Save; only the trainer's own key reaches its
+    run config. For the tabs that have an `ae` field."""
+    return {"vae": set(arch_choices) - AE_ARCHS}
+
+
+def label_vae(specs: Iterable[FieldSpec]) -> list:
+    """`specs` with the VAE fields named as the trainers name them: "VAE path"
+    for `vae` and "AE path" for `ae` (Flux, Lumina)."""
+    changes = {
+        "vae": {
+            "label": "VAE path",
+            "info": "A VAE checkpoint to use instead of the one in the model "
+            "(optional for Stable Diffusion models)",
+        },
+        "ae": {"label": "AE path"},
+    }
+    return [replace(s, **changes[s.name]) if s.name in changes else s for s in specs]
+
+
+def hide_fields(specs: Iterable[FieldSpec], names: Iterable[str]) -> list:
+    """Return `specs` with the named fields `hidden`: they keep their
+    component, so a config that holds them still opens and saves, but the page
+    never shows them. Raises if a name is not among `specs`, like `scope_archs`.
+    """
+    specs = list(specs)
+    names = set(names)
+    unknown = names - {s.name for s in specs}
+    if unknown:
+        raise ValueError(f"hidden fields not among the specs: {sorted(unknown)}")
+    return [replace(s, hidden=True) if s.name in names else s for s in specs]
 
 
 # Dropdown choices the generated specs offer as the union over every trainer's

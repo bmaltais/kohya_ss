@@ -23,5 +23,6 @@ def dreambooth_tab(headless: bool = False, config=None):
         headless=headless,
         config=config,
         config_placeholder="./config_dreambooth_v2.toml",
+        description=("Train a custom model using kohya dreambooth python code."),
         default_arch="sd15",
     )

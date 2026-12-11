@@ -26,6 +26,9 @@ def leco_tab(headless: bool = False, config=None):
         headless=headless,
         config=config,
         config_placeholder="./config_leco_v2.toml",
+        description=(
+            "Train a LECO (Low-rank adaptation for Erasing COncepts) LoRA using only text prompts — no image dataset is required. See sd-scripts/docs/train_leco.md for details."
+        ),
         default_arch="sd15",
         required_cli_fields=REQUIRED_CLI_FIELDS,
     )

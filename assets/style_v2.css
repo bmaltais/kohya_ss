@@ -265,6 +265,26 @@
     outline: none;
 }
 
+/* ── a required task field shows its help under the label, not only on hover
+   (the hover tooltip's own rules are in style.css) ───────────────────────── */
+.v2-help-inline .info-text {
+    position: static;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    color: var(--body-text-color-subdued);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
 /* ── live filter hide (class only — never touch style.display, so arch-
    driven visibility from tab_builder.py's gr.update(visible=...) always
    wins once the filter is cleared) ─────────────────────────────────────── */
@@ -283,6 +303,28 @@
     min-width: 2.5rem;
     max-width: 2.5rem;
     padding: 0;
+}
+
+/* ── action bar: Start, Stop, Print, Save config stay at the bottom of the
+   viewport on a long page (sticky inside the tab's column) ──────────────── */
+/* Gradio clips the page with `overflow: hidden`, which makes the container a
+   scroll container and the bar stick to it (it never scrolls) instead of to
+   the viewport. `clip` clips the same way without being one. */
+.gradio-container {
+    overflow: clip !important;
+}
+.v2-action-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    align-items: center;
+    padding: 0.5rem 0.75rem;
+    background: var(--background-fill-primary);
+    border-top: 1px solid var(--border-color-primary);
+    box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.08);
+}
+.dark .v2-action-bar {
+    box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.3);
 }
 
 /* ── filter map host: zero-footprint data carrier for the filter JS ────── */

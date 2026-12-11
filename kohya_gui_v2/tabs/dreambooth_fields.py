@@ -15,8 +15,9 @@ which script runs (matrix line 16).
 """
 
 from ..accelerate_launch_fields import accelerate_launch_fields
-from ..arch_scope import scope_archs
+from ..arch_scope import scope_archs, vae_scope
 from ..fields import FieldRegistry, FieldSpec, Widget
+from ..essentials import arrange_first_view
 from ..ready_defaults import ready_to_train
 from ..run_coercers import with_v1_run_coercers
 from .dreambooth_derivations import derive as derive_dreambooth
@@ -48,13 +49,20 @@ GUI_ONLY_FIELDS = [
 
 # sd-scripts reads `v2` only on its SD1/SD2 trainers and `v_parameterization`
 # there and on SDXL; the generated specs mark both as universal.
-_ARCH_SCOPES = {"v2": {"sd15", "sd2"}, "v_parameterization": {"sd15", "sd2", "sdxl"}}
+_ARCH_SCOPES = {
+    "v2": {"sd15", "sd2"},
+    "v_parameterization": {"sd15", "sd2", "sdxl"},
+    **vae_scope(ARCHITECTURE_CHOICES),
+}
 
 DREAMBOOTH_REGISTRY = FieldRegistry(
-    ready_to_train(
-        GUI_ONLY_FIELDS
-        + accelerate_launch_fields("dreambooth")
-        + scope_archs(with_v1_run_coercers(DREAMBOOTH_FIELDS), _ARCH_SCOPES),
+    arrange_first_view(
+        ready_to_train(
+            GUI_ONLY_FIELDS
+            + accelerate_launch_fields("dreambooth")
+            + scope_archs(with_v1_run_coercers(DREAMBOOTH_FIELDS), _ARCH_SCOPES),
+            "dreambooth",
+        ),
         "dreambooth",
     )
 )

@@ -11,8 +11,9 @@ from dataclasses import replace
 from kohya_gui.lora_gui import LORA_TYPES_MODULE_DROPOUT, LORA_TYPES_RANK_DROPOUT
 
 from ..accelerate_launch_fields import accelerate_launch_fields
-from ..arch_scope import scope_archs, scope_choices
+from ..arch_scope import scope_archs, scope_choices, vae_scope
 from ..fields import FieldRegistry, FieldSpec, VisibleWhen, Widget
+from ..essentials import arrange_first_view
 from ..ready_defaults import ready_to_train
 from ..run_coercers import with_v1_run_coercers
 from .lora_derivations import LYCORIS_PRESETS_CHOICES
@@ -733,7 +734,11 @@ GUI_ONLY_FIELDS = [
 
 # sd-scripts reads `v2` only on its SD1/SD2 trainers and `v_parameterization`
 # there and on SDXL; the generated specs mark both as universal.
-_ARCH_SCOPES = {"v2": {"sd15", "sd2"}, "v_parameterization": {"sd15", "sd2", "sdxl"}}
+_ARCH_SCOPES = {
+    "v2": {"sd15", "sd2"},
+    "v_parameterization": {"sd15", "sd2", "sdxl"},
+    **vae_scope(ARCHITECTURE_CHOICES),
+}
 
 
 def _chroma_selected(values: dict) -> bool:
@@ -786,11 +791,16 @@ def _with_spec_changes(specs):
 
 
 LORA_REGISTRY = FieldRegistry(
-    ready_to_train(
-        GUI_ONLY_FIELDS
-        + accelerate_launch_fields("lora")
-        + _with_spec_changes(
-            scope_choices(scope_archs(with_v1_run_coercers(LORA_FIELDS), _ARCH_SCOPES))
+    arrange_first_view(
+        ready_to_train(
+            GUI_ONLY_FIELDS
+            + accelerate_launch_fields("lora")
+            + _with_spec_changes(
+                scope_choices(
+                    scope_archs(with_v1_run_coercers(LORA_FIELDS), _ARCH_SCOPES)
+                )
+            ),
+            "lora",
         ),
         "lora",
     )

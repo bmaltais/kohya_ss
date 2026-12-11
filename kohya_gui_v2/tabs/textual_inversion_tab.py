@@ -20,5 +20,6 @@ def textual_inversion_tab(headless: bool = False, config=None):
         headless=headless,
         config=config,
         config_placeholder="./config_textual_inversion_v2.toml",
+        description=("Train a TI using kohya textual inversion python code."),
         default_arch="sd_v1v2",
     )
