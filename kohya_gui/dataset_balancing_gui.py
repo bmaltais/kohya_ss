@@ -10,11 +10,6 @@ from .custom_logging import setup_logging
 log = setup_logging()
 
 
-import os
-import re
-import logging as log
-from easygui import msgbox
-
 def dataset_balancing(concept_repeats, folder, insecure):
 
     if not concept_repeats > 0:
@@ -85,7 +80,9 @@ def dataset_balancing(concept_repeats, folder, insecure):
 
             # Check if the new folder name already exists
             if os.path.exists(new_name):
-                log.warning(f"Destination folder {new_name} already exists. Skipping...")
+                log.warning(
+                    f"Destination folder {new_name} already exists. Skipping..."
+                )
             else:
                 os.rename(old_name, new_name)
         else:
@@ -94,7 +91,6 @@ def dataset_balancing(concept_repeats, folder, insecure):
             )
 
     msgbox("Dataset balancing completed...")
-
 
 
 def warning(insecure):

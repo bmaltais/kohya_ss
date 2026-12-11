@@ -7,7 +7,7 @@ gets built, the order component values are wired into event handlers, and
 how a value round-trips through TOML.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import Enum
 from typing import Any, Callable, Optional
 

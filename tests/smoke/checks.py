@@ -5,7 +5,6 @@ import math
 import sys
 from collections import Counter
 
-import torch
 from accelerate import init_empty_weights
 from safetensors import safe_open
 from safetensors.torch import load_file

@@ -1,11 +1,7 @@
 import gradio as gr
 from typing import Tuple
 from .common_gui import (
-    get_folder_path,
     get_any_file_path,
-    list_files,
-    list_dirs,
-    create_refresh_button,
     document_symbol,
 )
 
@@ -73,7 +69,13 @@ class sd3Training:
                 with gr.Row():
                     self.weighting_scheme = gr.Dropdown(
                         label="Weighting Scheme",
-                        choices=["logit_normal", "sigma_sqrt", "mode", "cosmap", "uniform"],
+                        choices=[
+                            "logit_normal",
+                            "sigma_sqrt",
+                            "mode",
+                            "cosmap",
+                            "uniform",
+                        ],
                         value=self.config.get("sd3.weighting_scheme", "logit_normal"),
                         interactive=True,
                     )
@@ -201,21 +203,21 @@ class sd3Training:
                         value=self.config.get("sd3.clip_l_dropout_rate", 0.0),
                         interactive=True,
                         minimum=0.0,
-                        info="Dropout rate for CLIP-L encoder"
+                        info="Dropout rate for CLIP-L encoder",
                     )
                     self.clip_g_dropout_rate = gr.Number(
                         label="CLIP-G Dropout Rate",
                         value=self.config.get("sd3.clip_g_dropout_rate", 0.0),
                         interactive=True,
                         minimum=0.0,
-                        info="Dropout rate for CLIP-G encoder"
+                        info="Dropout rate for CLIP-G encoder",
                     )
                     self.t5_dropout_rate = gr.Number(
                         label="T5 Dropout Rate",
                         value=self.config.get("sd3.t5_dropout_rate", 0.0),
                         interactive=True,
                         minimum=0.0,
-                        info="Dropout rate for T5-XXL encoder"
+                        info="Dropout rate for T5-XXL encoder",
                     )
                 with gr.Row():
                     self.sd3_fused_backward_pass = gr.Checkbox(
@@ -227,7 +229,9 @@ class sd3Training:
                     self.disable_mmap_load_safetensors = gr.Checkbox(
                         label="Disable mmap load safe tensors",
                         info="Disable memory mapping when loading the model's .safetensors in SDXL.",
-                        value=self.config.get("sd3.disable_mmap_load_safetensors", False),
+                        value=self.config.get(
+                            "sd3.disable_mmap_load_safetensors", False
+                        ),
                     )
                     self.enable_scaled_pos_embed = gr.Checkbox(
                         label="Enable Scaled Positional Embeddings",
@@ -239,7 +243,7 @@ class sd3Training:
                         value=self.config.get("sd3.pos_emb_random_crop_rate", 0.0),
                         interactive=True,
                         minimum=0.0,
-                        info="Random crop rate for positional embeddings"
+                        info="Random crop rate for positional embeddings",
                     )
 
                 self.sd3_checkbox.change(

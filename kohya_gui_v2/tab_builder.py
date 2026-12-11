@@ -343,7 +343,7 @@ def build_training_tab(
                 elem_id=f"v2_{training_type}_architecture",
                 scale=2,
             )
-            filter_box = gr.Textbox(
+            gr.Textbox(
                 label="Filter parameters",
                 placeholder="Type to filter…",
                 value="",

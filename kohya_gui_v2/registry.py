@@ -23,7 +23,7 @@ is a clean process kill; (d) sd-scripts entry points are __main__-style
 CLIs, not libraries. See the plan file for the full validated rationale.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Callable, Optional
 
 

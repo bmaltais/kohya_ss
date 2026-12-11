@@ -130,7 +130,7 @@ class TensorboardManager:
                 visible=visibility and self.headless,
                 elem_id="myTensorButtonStop",
             )
-            button_open_tensorboard = gr.Button(
+            gr.Button(
                 value="Open tensorboard",
                 elem_id="myTensorButton",
                 visible=not visibility,

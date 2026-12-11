@@ -1,6 +1,5 @@
 import os
 import gradio as gr
-import shlex
 
 from .custom_logging import setup_logging
 from .class_gui_config import KohyaSSGUIConfig

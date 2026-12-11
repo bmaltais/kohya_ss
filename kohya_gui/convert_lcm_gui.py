@@ -7,7 +7,8 @@ from .common_gui import (
     get_file_path,
     scriptdir,
     list_files,
-    create_refresh_button, setup_environment
+    create_refresh_button,
+    setup_environment,
 )
 from .custom_logging import setup_logging
 
@@ -17,7 +18,7 @@ log = setup_logging()
 folder_symbol = "\U0001f4c2"  # 📂
 refresh_symbol = "\U0001f504"  # 🔄
 save_style_symbol = "\U0001f4be"  # 💾
-document_symbol = "\U0001F4C4"  # 📄
+document_symbol = "\U0001f4c4"  # 📄
 
 PYTHON = sys.executable
 
@@ -41,8 +42,8 @@ def convert_lcm(
         name = os.path.join(name, "lcm.safetensors")
     if os.path.normpath(model_path) == os.path.normpath(name):
         # same path. silently ignore but rename output
-        path, ext = os.path.splitext(save_to)
-        save_to = f"{path}_lcm{ext}"
+        path, ext = os.path.splitext(name)
+        name = f"{path}_lcm{ext}"
 
     # Construct the command to run the script
     run_cmd = [
