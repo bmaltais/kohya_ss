@@ -153,8 +153,9 @@ DADAPT = {
 }
 
 LYCORIS_LOKR_CONV = (
-    "lycoris 3.2.0.post2 LoKr make_module_from_state_dict cannot rebuild the Conv2d 3x3 "
-    "modules it saved (it re-derives the factor from shapes that exclude the kernel), so "
+    "lycoris 3.2.0.post2 LoKr make_module_from_state_dict cannot rebuild Conv2d(1920, 640, 3) "
+    "(it counts the 3x3 kernel as input channels when re-deriving the factor; "
+    "KohakuBlueleaf/LyCORIS#293), so "
     "create_network_from_weights fails: --network_weights and resume break for a LyCORIS "
     "LoKr trained with the GUI's default full preset"
 )
