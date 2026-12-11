@@ -1,0 +1,12 @@
+# Fine-tune dataset for the finetune smoke case (the GUI's "dataset config" path
+# skips building the metadata json). Paths are relative to the repo root, where
+# the runner starts the trainer; the folder name keeps its spaces.
+[[datasets]]
+resolution = 128
+batch_size = 1
+enable_bucket = false
+
+[[datasets.subsets]]
+image_dir = "tests/smoke/fixtures/img with spaces/1_smoke subject"
+metadata_file = "tests/smoke/fixtures/finetune_metadata.json"
+num_repeats = 1
