@@ -188,6 +188,18 @@ def UI(**kwargs):
     # This line filters out any key-value pairs from `launch_params` where the value is `None`, ensuring only valid parameters are passed to the `launch` function.
     launch_params = {k: v for k, v in launch_params.items() if v is not None}
 
+    exposed = launch_params.get("share") or launch_params.get("server_name") not in (
+        None,
+        "127.0.0.1",
+        "localhost",
+        "::1",
+    )
+    if exposed and "auth" not in launch_params:
+        log.warning(
+            "The GUI is reachable from other machines (--listen/--share) without --username and --password: "
+            "anyone who can reach it can run training and read or write files as this user."
+        )
+
     # Launch the Gradio interface with the specified parameters
     ui_interface.launch(**launch_params)
 

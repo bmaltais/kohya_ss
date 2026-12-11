@@ -1781,7 +1781,9 @@ def validate_args_setting(input_string):
     # - Empty string is valid
     # - Single or multiple key/value pairs with exactly one space between pairs
     # - No spaces around '=' and no spaces within keys or values
-    pattern = r"^(\S+=\S+)( \S+=\S+)*$|^$"
+    # - Keys cannot contain '=' (the first '=' splits key from value); this keeps
+    #   the pattern unambiguous so it cannot backtrack exponentially (ReDoS).
+    pattern = r"^([^\s=]+=\S+)( [^\s=]+=\S+)*$|^$"
     if re.match(pattern, input_string):
         return True
     else:
