@@ -27,6 +27,15 @@ Opt-in GPU runs that prove each training mode still starts and trains 4 steps: `
 - A known failure is a strict xfail with its reason (`load_xfail` on the case): today the LyCORIS LoKr load-back. Fixing it fails the run until the entry is removed.
 - The dataset is `fixtures/img with spaces/1_smoke subject` (4 captioned 128 px images, so path quoting is exercised). `dataset_config.toml` and `finetune_metadata.json` feed the fine-tune case, `leco_prompts.toml` the LECO case.
 
+## Browser tests (`tests/browser/`)
+
+Opt-in headless-Chromium checks of the v2 GUI (`kohya_gui_v2.py`): `uv run pytest -m browser tests/browser` (about 25 s; a plain `pytest tests/` deselects them, like `smoke`). They assert what a person sees: real DOM visibility (an element has a layout box), not Gradio's config. Cover per-tab default-architecture fields, switching the architecture, the live filter and its three ways of clearing, and console errors.
+
+- `conftest.py` registers the `browser` marker and holds the fixtures. `gui_url` (module scope) launches `kohya_gui_v2.py --headless` on a free localhost port with `GRADIO_ANALYTICS_ENABLED=False` and a config path that does not exist (never the user's `config.toml`), and kills it by PID at teardown. `page` is a fresh page per test; a console error or uncaught page error fails the test.
+- Playwright for Python (a dev dependency, pinned to a release whose Chromium build is the one already cached: `uv run playwright install chromium` fetches it). One GUI launch per module; keep the file near 20 s by sharing a page across steps of one scenario, not by raising timeouts.
+- Gradio renders a closed accordion's fields only when it is opened, and a hidden component not at all. Open the sections (`open_sections`) before listing visible fields, and poll for a state (`eventually`) after an action rather than sleeping.
+- Visibility rules that need no browser (`kohya_gui_v2/visibility.py`, the per-architecture LoRA types, the `v2` scoping) are unit-tested in `test_v2_visibility.py`.
+
 ## Work Guidance
 
 - New pure-logic additions to `kohya_gui/` (config parsing, capability detection, validation helpers) should get a unit test here rather than only being smoke-tested through the GUI.
