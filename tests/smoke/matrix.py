@@ -161,12 +161,15 @@ LYCORIS_LOKR_CONV = (
 
 CASES = [
     # The one case that needs no download and no GPU (CI runs it on Linux and Windows).
+    # Max train steps 0 takes the Epoch path (#2965): the GUI sends max_train_epochs and
+    # sd-scripts counts the steps, 4 images x 1 repeat x 1 epoch = STEPS.
     lora(
         "cpu-sd15-lora",
         "sd15",
         cpu=True,
         optimizer="AdamW",
         lr_scheduler="constant",
+        max_train_steps=0,
         **CPU_SD15,
     ),
     # family x network type, one optimizer each, so that the rows also spread
