@@ -33,7 +33,10 @@ def resolve_values(
 def field_visibility(
     specs: Iterable[FieldSpec], arch_key: Optional[str], raw_values: dict
 ) -> dict:
-    """name -> visible, from the architecture, `hidden` and `visible_when`."""
+    """name -> visible, from the architecture, `hidden` and `visible_when`.
+
+    A `visible_when` predicate also sees the architecture, as `architecture`."""
+    raw_values = {**raw_values, "architecture": arch_key}
     return {
         spec.name: (
             not spec.hidden

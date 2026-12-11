@@ -230,8 +230,8 @@ def _composite_source_keys_for(training_type: str) -> set:
 def detect_training_type(cfg: dict) -> str:
     """Detect which of the six training types a legacy JSON preset belongs
     to, using keys unique to that type's `train_model()` signature
-    (confirmed via direct `inspect.signature` introspection -- see the
-    Move 8 recon note in wargame/2026-07-11-musubi-style-gui-v2.md).
+    (confirmed via direct `inspect.signature` introspection of each
+    tab's `train_model`).
 
     Checks run most-distinctive-first: `token_string`/`init_word` only
     exist on Textual Inversion; `prompts_file` + `network_module` only
@@ -272,7 +272,7 @@ def import_json(path: str, training_type: str = None) -> ImportResult:
     Keys present in the JSON that neither the rename map nor the target
     registry recognizes are collected into `unrecognized_keys` instead of
     being silently dropped, so callers (the Open-dialog wiring) can warn
-    the user (per the wargame plan's counter-move for this Move).
+    the user.
     """
     with open(path, "r", encoding="utf-8") as f:
         cfg = json.load(f)

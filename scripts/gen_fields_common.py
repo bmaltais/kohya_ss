@@ -19,6 +19,13 @@ if ROOT not in sys.path:
 _CJK_RE = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
 
 
+# Fields whose legitimate 0 / 0.0 must reach the trainer: the run-config falsy
+# filter would drop them and sd-scripts would apply its own default instead
+# (max_data_loader_n_workers 0 -> 8, guidance_scale 0.0 -> 3.5). Emitted as
+# `keep_if_falsy=True`; a cleared widget ("" or None) is still omitted.
+KEEP_IF_FALSY = frozenset({"max_data_loader_n_workers", "guidance_scale"})
+
+
 def _normalize_choice(c):
     """Replace literal None choice with empty string for Gradio safety."""
     return "" if c is None else c
@@ -233,10 +240,11 @@ def emit_field_spec_line(
     elif coercer != "None":
         coerce_kwargs = f", to_toml={coercer}, from_toml={coercer}"
     choices_kwargs = f", choices={choices_repr}" if choices_repr else ""
+    keep_kwargs = ", keep_if_falsy=True" if name in KEEP_IF_FALSY else ""
     info_kwargs = f", info={info_repr}" if info_repr != "None" else ""
     return (
         f"    FieldSpec(name={name!r}, widget=Widget.{widget}, default={default_repr}, "
         f"label={label_repr}{info_kwargs}, "
         f"archs={archs_repr}, training_types=frozenset({{{training_type!r}}}), "
-        f"group={group!r}{coerce_kwargs}{choices_kwargs}),"
+        f"group={group!r}{coerce_kwargs}{choices_kwargs}{keep_kwargs}),"
     )

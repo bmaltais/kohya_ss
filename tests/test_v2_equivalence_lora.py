@@ -44,12 +44,6 @@ COSMETIC_ALLOWLIST = {
     # there are prompts. With no prompt text and no sample_every_n_*, the
     # trainer ignores both.
     "sample_prompts",
-    # REAL DIVERGENCE (v2 bug, to fix in a later step): v1 always writes
-    # max_data_loader_n_workers, so a user-set 0 ("no worker processes",
-    # needed on Windows) reaches the trainer. v2's falsy-drop removes the 0,
-    # and sd-scripts then falls back to its own default of 8. Fix needs
-    # keep_if_falsy on the FieldSpec (generator + a blank-widget guard).
-    "max_data_loader_n_workers",
 }
 
 # GUI kwarg name -> v2 FieldSpec (TOML key) name, for the handful of keys

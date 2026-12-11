@@ -1,6 +1,5 @@
 """Pure derivation functions for Anima LLLite fields that are not a direct
-1:1 FieldSpec -> TOML key mapping (per wargame plan Move 5's counter-move
-for derived/composite fields; see kohya_gui_v2/reference/arch-matrix-anima_lllite.md
+1:1 FieldSpec -> TOML key mapping (see kohya_gui_v2/reference/arch-matrix-anima_lllite.md
 section 3 for the source documentation of each derivation).
 
 `derive(values, arch_key)` takes the raw widget-value dict and returns a
@@ -15,7 +14,7 @@ functions but unused here.
 reimplemented here: build_run_config's default falsy-drop already treats
 0 as falsy (`0 == False`), matching the old GUI's blanket
 `["", False, None]` filter exactly -- this is the same "falsy-keep pitfall"
-the wargame plan flags, ported faithfully rather than fixed.
+the LoRA tab's derivations note, ported faithfully rather than fixed.
 """
 
 
@@ -35,11 +34,12 @@ def derive(values: dict, arch_key: str) -> dict:
         out["min_bucket_reso"] = None
         out["max_bucket_reso"] = None
 
-    # attn_mode: the literal default "torch" is translated to None on
-    # write so the trainer's own default applies -- a value-based special
-    # case, not an emptiness check (arch-matrix-anima_lllite.md #74).
-    if values.get("attn_mode") == "torch":
-        out["attn_mode"] = None
+    # attn_mode: always emitted (a blank widget means "torch").
+    # anima_train_control_net_lllite.py passes args.attn_mode (default None)
+    # straight to the model loader, which fails with "Unsupported attention
+    # mode: None" -- the bug v1 fixed for Finetune in 84a63809 (GH #3590).
+    # v1's LLLite tab still drops "torch"; v2 does not repeat that.
+    out["attn_mode"] = values.get("attn_mode") or "torch"
 
     # compile_backend/compile_mode/compile_dynamic/compile_fullgraph/
     # compile_cache_size_limit: all gated on the parent `compile` checkbox;

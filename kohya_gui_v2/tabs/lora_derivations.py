@@ -1,6 +1,5 @@
 """Pure derivation functions for LoRA fields that are not a direct 1:1
-FieldSpec -> TOML key mapping (per wargame plan Move 5's counter-move for
-derived/composite fields; see kohya_gui_v2/reference/arch-matrix-lora.md section
+FieldSpec -> TOML key mapping (see kohya_gui_v2/reference/arch-matrix-lora.md section
 3 for the source documentation of each derivation).
 
 `derive(values, arch_key)` takes the raw widget-value dict (including
@@ -14,6 +13,7 @@ below), mirroring `kohya_gui/lora_gui.py:1626-1860`.
 """
 
 from kohya_gui.common_gui import resolve_lr_warmup_steps, resolve_max_train_epochs
+from kohya_gui.lora_gui import append_rank_module_dropout_network_args
 
 SHOW_TIMESTEPS_ARCHS = {"flux1", "sd3", "anima", "lumina"}
 NO_CLIP_SKIP_ARCHS = {"hunyuan_image", "anima", "lumina"}
@@ -121,7 +121,6 @@ def _derive_network_module_and_args(values: dict, arch_key: str) -> tuple:
     factor = values.get("factor", -1)
     use_cp = values.get("use_cp")
     decompose_both = values.get("decompose_both")
-    train_on_input = values.get("train_on_input")
 
     network_module = None
     network_args = ""
@@ -141,10 +140,6 @@ def _derive_network_module_and_args(values: dict, arch_key: str) -> tuple:
     if lora_type == "LyCORIS/GLoRA":
         network_module = "lycoris.kohya"
         network_args = f' preset={lycoris_preset} conv_dim={conv_dim} conv_alpha={conv_alpha} use_tucker={use_tucker} rank_dropout={rank_dropout} module_dropout={module_dropout} rank_dropout_scale={rank_dropout_scale} algo="glora" train_norm={train_norm}'
-
-    if lora_type == "LyCORIS/iA3":
-        network_module = "lycoris.kohya"
-        network_args = f" preset={lycoris_preset} conv_dim={conv_dim} conv_alpha={conv_alpha} train_on_input={train_on_input} algo=ia3"
 
     if lora_type in ("LoCon", "LyCORIS/LoCon"):
         network_module = "lycoris.kohya"
@@ -195,6 +190,10 @@ def _derive_network_module_and_args(values: dict, arch_key: str) -> tuple:
             if value:
                 network_args += f" {key}={value}"
 
+        network_args = append_rank_module_dropout_network_args(
+            network_args, rank_dropout, module_dropout
+        )
+
     if lora_type == "Flux1 OFT":
         network_module = "networks.oft_flux"
         if values.get("enable_all_linear"):
@@ -202,12 +201,21 @@ def _derive_network_module_and_args(values: dict, arch_key: str) -> tuple:
 
     if lora_type == "HunyuanImage-2.1":
         network_module = "networks.lora_hunyuan_image"
+        network_args = append_rank_module_dropout_network_args(
+            network_args, rank_dropout, module_dropout
+        )
 
     if lora_type == "Anima":
         network_module = "networks.lora_anima"
+        network_args = append_rank_module_dropout_network_args(
+            network_args, rank_dropout, module_dropout
+        )
 
     if lora_type == "Lumina":
         network_module = "networks.lora_lumina"
+        network_args = append_rank_module_dropout_network_args(
+            network_args, rank_dropout, module_dropout
+        )
 
     if lora_type == "Kohya LoHa":
         network_module = "networks.loha"
@@ -315,6 +323,15 @@ def _derive_network_module_and_args(values: dict, arch_key: str) -> tuple:
     return network_module, network_args.strip()
 
 
+def _as_number(value) -> float:
+    """A widget value as a number: the learning rates are textboxes, so "0"
+    must count as zero. Blank or unparsable is 0."""
+    try:
+        return float(value) if value not in (None, "") else 0.0
+    except (TypeError, ValueError):
+        return 0.0
+
+
 def derive(values: dict, arch_key: str) -> dict:
     out = {}
 
@@ -361,8 +378,8 @@ def derive(values: dict, arch_key: str) -> dict:
     # network_train_unet_only / network_train_text_encoder_only derived from
     # the text_encoder_lr vs unet_lr comparison (0 on one side => only the
     # other is trained), with a hunyuan_image override forcing unet-only.
-    text_encoder_lr = values.get("text_encoder_lr") or 0
-    unet_lr = values.get("unet_lr") or 0
+    text_encoder_lr = _as_number(values.get("text_encoder_lr"))
+    unet_lr = _as_number(values.get("unet_lr"))
     if arch_key == "hunyuan_image":
         out["network_train_unet_only"] = True
         out["network_train_text_encoder_only"] = None
@@ -455,14 +472,23 @@ def derive(values: dict, arch_key: str) -> dict:
     # text_encoder_lr: GUI single value -> 2-element list [te_lr, te_lr]
     # (t5xxl_lr override is a further per-arch composite not yet ported --
     # tracked as a known gap, see DERIVATION_IN_PROGRESS in the harness).
-    te_lr = values.get("text_encoder_lr")
-    if te_lr not in (None, "", 0):
-        out["text_encoder_lr"] = [te_lr, te_lr]
-    else:
-        out["text_encoder_lr"] = None
+    out["text_encoder_lr"] = (
+        [text_encoder_lr, text_encoder_lr] if text_encoder_lr else None
+    )
 
     network_module, network_args = _derive_network_module_and_args(values, arch_key)
     out["network_module"] = network_module
     out["network_args"] = network_args
+
+    # Chroma (flux_train_network --model_type=chroma, v1 67960b33): model_type
+    # is written only for chroma, so a Flux run stays as it was (sd-scripts
+    # defaults to flux). Chroma has no CLIP-L, and flux_train_network asserts
+    # apply_t5_attn_mask. guidance_scale=0.0 survives the falsy filter through
+    # the field's keep_if_falsy.
+    is_chroma = arch_key == "flux1" and values.get("model_type") == "chroma"
+    out["model_type"] = "chroma" if is_chroma else None
+    if is_chroma:
+        out["clip_l"] = None
+        out["apply_t5_attn_mask"] = True
 
     return out

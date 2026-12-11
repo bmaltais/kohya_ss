@@ -6,9 +6,14 @@ scripts/gen_lora_fields.py from the Move 4 gap analysis; regenerate with
 `uv run python scripts/gen_lora_fields.py` after any gap-analysis change.
 """
 
+from dataclasses import replace
+
+from kohya_gui.lora_gui import LORA_TYPES_MODULE_DROPOUT, LORA_TYPES_RANK_DROPOUT
+
 from ..accelerate_launch_fields import accelerate_launch_fields
 from ..arch_scope import scope_archs
 from ..fields import FieldRegistry, FieldSpec, VisibleWhen, Widget
+from ..run_coercers import with_v1_run_coercers
 from .lora_derivations import LYCORIS_PRESETS_CHOICES
 from .lora_derivations import derive as derive_lora
 from .lora_fields_generated import LORA_FIELDS
@@ -35,7 +40,6 @@ _LORA_TYPES = [
     "Kohya LoKr",
     "LoRA-FA",
     "Lumina",
-    "LyCORIS/iA3",
     "LyCORIS/BOFT",
     "LyCORIS/Diag-OFT",
     "LyCORIS/DyLoRA",
@@ -122,47 +126,13 @@ _TRAIN_NORM_TYPES = frozenset(
     }
 )
 _DECOMPOSE_BOTH_TYPES = frozenset({"LyCORIS/LoKr"})
-_TRAIN_ON_INPUT_TYPES = frozenset({"LyCORIS/iA3"})
-_RANK_DROPOUT_TYPES = frozenset(
-    {
-        "LoCon",
-        "Kohya DyLoRA",
-        "Kohya LoHa",
-        "Kohya LoKr",
-        "LyCORIS/BOFT",
-        "LyCORIS/Diag-OFT",
-        "LyCORIS/GLoRA",
-        "LyCORIS/LoCon",
-        "LyCORIS/LoHa",
-        "LyCORIS/LoKr",
-        "Kohya LoCon",
-        "LoRA-FA",
-        "LyCORIS/Native Fine-Tuning",
-        "Standard",
-    }
-)
-_MODULE_DROPOUT_TYPES = frozenset(
-    {
-        "LoCon",
-        "LyCORIS/BOFT",
-        "LyCORIS/Diag-OFT",
-        "Kohya DyLoRA",
-        "Kohya LoHa",
-        "Kohya LoKr",
-        "LyCORIS/GLoRA",
-        "LyCORIS/LoCon",
-        "LyCORIS/LoHa",
-        "LyCORIS/LoKr",
-        "Kohya LoCon",
-        "LyCORIS/Native Fine-Tuning",
-        "LoRA-FA",
-        "Standard",
-    }
-)
+# Rank/module dropout: the same sets v1 shows, which since GH #3389 (b1cce441)
+# include the modern native types (Flux1, Anima, Lumina, HunyuanImage-2.1).
+_RANK_DROPOUT_TYPES = LORA_TYPES_RANK_DROPOUT
+_MODULE_DROPOUT_TYPES = LORA_TYPES_MODULE_DROPOUT
 _LYCORIS_PRESET_TYPES = frozenset(
     {
         "LyCORIS/DyLoRA",
-        "LyCORIS/iA3",
         "LyCORIS/BOFT",
         "LyCORIS/Diag-OFT",
         "LyCORIS/GLoRA",
@@ -407,15 +377,17 @@ GUI_ONLY_FIELDS = [
         training_types=frozenset({"lora"}),
         visible_when=_lora_type_in(_DECOMPOSE_BOTH_TYPES),
     ),
+    # LyCORIS/iA3 is no longer offered (v1 7e1f1513, GH #3192: the pinned
+    # lycoris has no ia3 algorithm). Kept, never shown, so a preset that carries
+    # the key still loads without an "ignored key" warning, as in v1.
     FieldSpec(
         name="train_on_input",
         widget=Widget.CHECKBOX,
         default=True,
-        label="iA3 train on input",
         gui_only=True,
         group="network",
         training_types=frozenset({"lora"}),
-        visible_when=_lora_type_in(_TRAIN_ON_INPUT_TYPES),
+        visible_when=VisibleWhen(deps=frozenset(), predicate=lambda values: False),
     ),
     FieldSpec(
         name="rank_dropout",
@@ -762,10 +734,50 @@ GUI_ONLY_FIELDS = [
 # there and on SDXL; the generated specs mark both as universal.
 _ARCH_SCOPES = {"v2": {"sd15", "sd2"}, "v_parameterization": {"sd15", "sd2", "sdxl"}}
 
+
+def _chroma_selected(values: dict) -> bool:
+    return (
+        values.get("architecture") == "flux1" and values.get("model_type") == "chroma"
+    )
+
+
+# Picking "chroma" sets the Chroma-safe defaults v1 sets (guidance_scale 0.0,
+# T5 attention mask on, sigmoid timestep sampling); a Chroma run has no CLIP-L,
+# so that field hides (v1 67960b33, GH #3227).
+_CHROMA_SPEC_CHANGES = {
+    "model_type": {
+        "on_input_set": {
+            "chroma": {
+                "guidance_scale": 0.0,
+                "apply_t5_attn_mask": True,
+                "timestep_sampling": "sigmoid",
+            }
+        }
+    },
+    "clip_l": {
+        "visible_when": VisibleWhen(
+            deps=frozenset({"model_type"}),
+            predicate=lambda values: not _chroma_selected(values),
+        )
+    },
+}
+
+
+def _with_chroma(specs):
+    return [
+        (
+            replace(s, **_CHROMA_SPEC_CHANGES[s.name])
+            if s.name in _CHROMA_SPEC_CHANGES
+            else s
+        )
+        for s in specs
+    ]
+
+
 LORA_REGISTRY = FieldRegistry(
     GUI_ONLY_FIELDS
     + accelerate_launch_fields("lora")
-    + scope_archs(LORA_FIELDS, _ARCH_SCOPES)
+    + _with_chroma(scope_archs(with_v1_run_coercers(LORA_FIELDS), _ARCH_SCOPES))
 )
 
 

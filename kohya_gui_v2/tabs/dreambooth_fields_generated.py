@@ -629,6 +629,7 @@ DREAMBOOTH_FIELDS = [
         group="advanced",
         to_toml=_to_float,
         from_toml=_to_float,
+        keep_if_falsy=True,
     ),
     FieldSpec(
         name="highvram",
@@ -1096,6 +1097,7 @@ DREAMBOOTH_FIELDS = [
         group="advanced",
         to_toml=_to_int,
         from_toml=_to_int,
+        keep_if_falsy=True,
     ),
     FieldSpec(
         name="max_grad_norm",

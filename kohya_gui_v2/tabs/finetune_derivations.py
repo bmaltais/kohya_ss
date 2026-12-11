@@ -1,6 +1,5 @@
 """Pure derivation functions for Finetune fields that are not a direct 1:1
-FieldSpec -> TOML key mapping (per wargame plan Move 5's counter-move for
-derived/composite fields; see kohya_gui_v2/reference/arch-matrix-finetune.md
+FieldSpec -> TOML key mapping (see kohya_gui_v2/reference/arch-matrix-finetune.md
 section 4 for the source documentation of each derivation).
 
 `derive(values, arch_key)` takes the raw widget-value dict (including
@@ -22,7 +21,7 @@ Architecture keys: base (fine_tune.py), sdxl, sd3, flux1, anima, lumina --
 see finetune_fields.py's ARCHITECTURE_CHOICES.
 """
 
-from kohya_gui.common_gui import resolve_max_train_epochs
+from kohya_gui.common_gui import resolve_lr_warmup_steps, resolve_max_train_epochs
 
 NO_HALF_VAE_ARCHS = {"sdxl"}
 TRAIN_INPAINTING_SUPPRESSED_ARCHS = {"sd3", "flux1", "anima", "lumina"}
@@ -91,14 +90,10 @@ def derive(values: dict, arch_key: str) -> dict:
     # (percent widget) is treated as a bare fraction, NOT multiplied by
     # max_train_steps (finetune_gui.py:1030-1042 -- flagged in the matrix as
     # a possible pre-existing quirk, ported faithfully, not "fixed" here).
-    raw_lr_warmup_steps = values.get("lr_warmup_steps") or 0
-    lr_warmup_pct = values.get("lr_warmup") or 0
-    if raw_lr_warmup_steps and float(raw_lr_warmup_steps) > 0:
-        out["lr_warmup_steps"] = int(raw_lr_warmup_steps)
-    elif lr_warmup_pct:
-        out["lr_warmup_steps"] = float(lr_warmup_pct) / 100
-    else:
-        out["lr_warmup_steps"] = 0
+    # v1's helper reads blank or unparsable text as 0 (GH #3455).
+    out["lr_warmup_steps"] = resolve_lr_warmup_steps(
+        values.get("lr_warmup"), values.get("lr_warmup_steps")
+    )
 
     # train_inpainting: forced off for sd3/flux1/anima/lumina regardless of
     # the checkbox; when effectively True, also forces cache_latents and
@@ -238,10 +233,11 @@ def derive(values: dict, arch_key: str) -> dict:
         out["show_timesteps"] = None
         out["show_timesteps_resolution"] = None
 
-    # attn_mode: anima-only, only emitted when set to something other than
-    # the trainer's own default ("torch").
-    if arch_key == "anima" and values.get("attn_mode") == "torch":
-        out["attn_mode"] = None
+    # attn_mode: always emitted for Anima (a blank widget means "torch").
+    # anima_train.py has no None -> "torch" fallback and fails with
+    # "Unsupported attention mode: None" (v1 84a63809, GH #3590).
+    if arch_key == "anima":
+        out["attn_mode"] = values.get("attn_mode") or "torch"
 
     # compile_backend/compile_mode/compile_dynamic/compile_fullgraph/
     # compile_cache_size_limit: anima-only, all gated on `compile` itself

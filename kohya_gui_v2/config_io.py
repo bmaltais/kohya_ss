@@ -2,11 +2,10 @@
 
 The file the GUI saves via `save_config` is, byte-for-byte, a file that
 `sd-scripts/library/args.py::read_config_from_file` can consume via
-`--config_file` (see wargame plan, Move 1 recon: confirmed via
-tests/test_v2_config_file_tolerance.py that all six trainer parsers tolerate
-unknown keys, so GUI-only bookkeeping keys like "architecture" and
-"training_type" can live directly in the same flat TOML without a filtered
-sibling copy -- Fork R1 in the plan is not active).
+`--config_file`: tests/test_v2_config_file_tolerance.py confirms that all six
+trainer parsers tolerate unknown keys, so GUI-only bookkeeping keys like
+"architecture" and "training_type" can live directly in the same flat TOML
+without a filtered sibling copy.
 """
 
 import os
@@ -95,7 +94,8 @@ def build_run_config(
     --config_file. Drops GUI-only keys, drops keys not applicable to the
     selected architecture/training type, and drops falsy values (""/False/
     None) unless the FieldSpec opts out via keep_if_falsy=True or the
-    backend's keep_falsy_default is True.
+    backend's keep_falsy_default is True. An opt-out keeps a real 0 / 0.0 /
+    False, but "" and None (a cleared widget) are always omitted.
 
     `zero_survives_false` controls whether the False check uses identity
     (`value is False`) or equality (`value == False`, which also matches
@@ -119,7 +119,11 @@ def build_run_config(
             continue
         if spec.name not in values:
             continue
-        value = spec.coerce_to_toml(values[spec.name])
+        value = spec.coerce_to_run_toml(values[spec.name])
+        if value is None or value == "":
+            # Unset (a cleared widget): never written, even for keep_if_falsy
+            # fields, which keep only a real 0 / 0.0 / False.
+            continue
         if not (spec.keep_if_falsy or keep_falsy_default):
             if zero_survives_false:
                 if value == "" or value is None or value is False:

@@ -54,6 +54,10 @@ def test_open_loads_a_token_the_file_does_hold(lora_open, tmp_path):
 def lora(tmp_path, monkeypatch):
     """The v2 LoRA tab's `do_train` and a helper that builds its argument list."""
     monkeypatch.chdir(tmp_path)
+    # A valid N_name image folder, so v1's layout preflight passes.
+    subject = tmp_path / "images" / "10_subject"
+    subject.mkdir(parents=True)
+    (subject / "a.png").write_bytes(b"")
     with gr.Blocks() as demo:
         arch, names, components = lora_tab(headless=True)
     do_train = next(

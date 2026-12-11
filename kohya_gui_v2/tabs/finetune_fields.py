@@ -6,7 +6,7 @@ scripts/gen_finetune_fields.py from the Move 4 gap analysis; regenerate
 with `uv run python scripts/gen_finetune_fields.py` after any gap-analysis
 change.
 
-Per wargame/reference/arch-matrix-finetune.md #1, this tab supports 6
+Per kohya_gui_v2/reference/arch-matrix-finetune.md #1, this tab supports 6
 architectures: base (SD1.x/SD2.x, `fine_tune.py`), sdxl, sd3, flux1, anima,
 lumina -- selected via mutually-exclusive checkboxes with `base` as the
 fallback when none are set (no separate script per SD1.x vs SD2.x, unlike
@@ -17,6 +17,7 @@ here too).
 from ..accelerate_launch_fields import accelerate_launch_fields
 from ..arch_scope import scope_archs
 from ..fields import FieldRegistry, FieldSpec, Widget
+from ..run_coercers import with_v1_run_coercers
 from .finetune_derivations import derive as derive_finetune
 from .finetune_fields_generated import FINETUNE_FIELDS
 
@@ -51,7 +52,7 @@ _ARCH_SCOPES = {"v2": {"base"}, "v_parameterization": {"base", "sdxl"}}
 FINETUNE_REGISTRY = FieldRegistry(
     GUI_ONLY_FIELDS
     + accelerate_launch_fields("finetune")
-    + scope_archs(FINETUNE_FIELDS, _ARCH_SCOPES)
+    + scope_archs(with_v1_run_coercers(FINETUNE_FIELDS), _ARCH_SCOPES)
 )
 
 

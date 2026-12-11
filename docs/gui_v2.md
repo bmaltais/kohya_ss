@@ -108,33 +108,29 @@ converter). Run `uv run python tools/convert_presets_to_toml.py --dry-run`
 to preview what would be converted, or without `--dry-run` to write the
 `.toml` files. The original `.json` presets are never deleted.
 
-## Known-defect register
+## Where v2 differs from v1 on purpose
 
-**Maintainer decision (2026-07-11): leave `kohya_gui/` as-is for now.**
-Every entry below is an old-GUI bug that v2 already avoids by construction
-(v2's behavior needs no further change); fixing the corresponding bug in
-the existing `kohya_gui/*_gui.py` code is separate work with its own
-review/testing burden, and is explicitly out of scope for this branch
-(Abort Condition #2). Revisit if/when the old GUI itself gets a maintenance
-pass -- the LeCo `prompts_file` crash is the most severe (breaks every run
-launched from that tab today) and would be the natural first pick.
+v1 (`kohya_gui/`) has since fixed most of the defects the first equivalence
+runs found (LeCo `prompts_file` on the command line, the LoRA `lr_warmup_steps`
+formula, dead keys such as DreamBooth `split_mode` and Textual Inversion
+`epoch`), and v2 carries v1's later trainer fixes (`max_token_length` 75 and
+`dynamo_backend` "no" left out of the TOML, Anima Finetune `attn_mode`, no
+LyCORIS/iA3, Chroma, `rank_dropout`/`module_dropout` for the native modern
+LoRA types, the image-folder check). `tests/test_v2_v1_parity.py` pins them and
+`tests/test_v2_equivalence_*.py` diffs v1 and v2 over the presets. What is left
+is where v1 is wrong, or where v2 is stricter, and each row is allowed in the
+harness only for that reason:
 
-The Move 7 equivalence harnesses (old GUI vs. v2, run over the `presets/`
-corpus plus hand-built fixtures for LeCo/Textual Inversion/Anima LLLite)
-found the following places where v2 *intentionally* differs from the
-current `kohya_gui/*_gui.py` behavior, because the old GUI is provably
-wrong there. Each entry cites the old-GUI location and the parser evidence
-that confirms it:
-
-| Training type | Key(s) | Old-GUI behavior | v2 behavior | Evidence |
+| Training type | Key(s) | v1 behavior | v2 behavior | Evidence |
 |---|---|---|---|---|
-| LeCo | `prompts_file` | Never passed on the CLI, only written to the TOML. Both `train_leco.py` and `sdxl_train_leco.py` declare `--prompts_file` as `required=True`, and argparse enforces this during its *first* `parse_args()` call -- before `--config_file`'s TOML is ever read. Every LeCo run launched from the old GUI currently fails with `SystemExit(2)`. | `leco_tab.py`'s `do_train` always emits `--prompts_file <value>` directly on the accelerate-launch command line, in addition to the TOML key. | `sd-scripts/train_leco.py:59`, `sd-scripts/sdxl_train_leco.py:61` (both `required=True`); `sd-scripts/library/args.py:1122-1186` (`read_config_from_file` only runs after the first `parse_args()` call). |
-| LoRA | `lr_warmup_steps` | `lora_gui.py`'s non-`dataset_config` branch computes `lr_warmup_steps = lr_warmup / 100`, omitting `* max_train_steps` -- producing a near-zero warmup instead of a percentage of total training steps. | `lora_derivations.py` implements the correct formula (`lr_warmup / 100 * max_train_steps`). | `kohya_gui/lora_gui.py` ~line 1552. |
-| DreamBooth | `split_mode`, `train_blocks` | GUI widgets exist and round-trip through JSON save/open, but their value is hardcoded to `None` before reaching `config_toml_data` -- `flux_train.py` (this tab's only FLUX.1 target) doesn't accept them; they're LoRA-only (`flux_train_network.py`) args. | v2 never emits these for DreamBooth (`dreambooth_fields.py`/`dreambooth_derivations.py` don't generate FieldSpecs for them). | `kohya_gui/dreambooth_gui.py` (comment citing `flux_train_network.py`-only status); confirmed via `kohya_gui_v2/reference/arch-matrix-dreambooth.md` lines 166-167, 200. |
-| DreamBooth | `prior_loss_weight`, `stop_text_encoder_training`, `no_token_padding`, `learning_rate_te` (SDXL/SD3/FLUX.1 only) | Old GUI writes these universally, but SDXL/SD3/FLUX.1 reuse Finetune's entry scripts (`sdxl_train.py`/`sd3_train.py`/`flux_train.py`), which don't declare these DreamBooth-specific args at all. | v2's FieldSpecs for these keys are scoped to `sd15`/`sd2` only (confirmed via direct `setup_parser()` introspection, not just the gap-analysis doc). | `kohya_gui_v2/reference/gap-analysis-dreambooth.md` summary; `sd3_train.py`'s `setup_parser()` (checked directly for `learning_rate_te`). |
-| Textual Inversion | `epoch`, `noise_offset_type` | Written universally, but neither `train_textual_inversion.py` nor `sdxl_train_textual_inversion.py` declare these args -- dead keys tolerated only because `--config_file` ignores unknown namespace attributes. | v2 omits both from every architecture's FieldSpecs. | `kohya_gui_v2/reference/gap-analysis-textual_inversion.md`. |
-| Textual Inversion | `stop_text_encoder_training_pct` | Present in `train_model`'s signature and the JSON save/open round-trip (via a param-name alias), but explicitly commented out of `config_toml_data` -- neither trainer script accepts it. | Modeled as `gui_only=True` in `textual_inversion_fields.py`: preserved in the widget/JSON space, never projected into the run TOML. | `kohya_gui/textual_inversion_gui.py` (inline comment + `_TRAIN_TO_CONFIG_ALIASES`). |
-| Finetune | `noise_offset_type` | Written universally; no finetune-family parser (`sdxl_train.py`/`sd3_train.py`/`flux_train.py`/`anima_train.py`/`lumina_train.py`/`fine_tune.py`) declares this arg. | v2 omits it from every architecture's FieldSpecs. | `kohya_gui_v2/reference/gap-analysis-finetune.md` summary. |
+| Anima LLLite | `attn_mode` | Drops the default `"torch"`. `anima_train_control_net_lllite.py` passes `args.attn_mode` (default `None`) straight to the model loader, so a default run fails with "Unsupported attention mode: None" (the Finetune bug GH #3590, fixed in v1 for Finetune only). | Always emits `attn_mode`; a blank widget means `"torch"`. | `sd-scripts/anima_train_control_net_lllite.py` (`load_anima_model`), `sd-scripts/library/attention.py`; `V2_FIXES_OLD_GUI_BUG` in `tests/test_v2_equivalence_anima_lllite.py`. |
+| LoRA (Flux) | `guidance_scale` | The run-config filter drops a `0.0` (`0.0 in [False]`), except for Chroma, so a Flux run asking for 0 trains at sd-scripts' 3.5. | `keep_if_falsy`: a `0.0` reaches the trainer for every Flux run. | `kohya_gui/lora_gui.py` Chroma comment; `KEEP_IF_FALSY` in `scripts/gen_fields_common.py`. |
+| All | `max_data_loader_n_workers` | Writes `int(...)` always (a blank widget counts as `0` in DreamBooth, Finetune and Textual Inversion). | `keep_if_falsy`: a `0` is written, as in v1; a cleared widget (`""` or `None`) is left out, so sd-scripts' default applies. | `tests/test_v2_v1_parity.py`. |
+| DreamBooth | `prior_loss_weight`, `stop_text_encoder_training`, `no_token_padding`, `learning_rate_te` (SDXL/SD3/FLUX.1 only) | Writes these for every family, but SDXL/SD3/FLUX.1 reuse Finetune's entry scripts (`sdxl_train.py`/`sd3_train.py`/`flux_train.py`), which declare none of them. | The specs are scoped to `sd15`/`sd2` (checked against each `setup_parser()`). | `kohya_gui_v2/reference/gap-analysis-dreambooth.md`; `KNOWN_DEFECT_OLD_GUI_ONLY` in `tests/test_v2_equivalence_dreambooth.py`. |
+
+The Textual Inversion `stop_text_encoder_training_pct` widget is `gui_only` in
+v2: kept when you save and open a config, never written to the run TOML (v1
+does not forward it either, and neither trainer accepts it).
 
 ## `defer`-tagged gap args (maintainer follow-up)
 
