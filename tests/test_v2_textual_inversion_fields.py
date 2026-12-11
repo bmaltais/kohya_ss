@@ -7,8 +7,8 @@ Three directions, per the wargame plan:
     sd-scripts parser;
 (3) every exclude disposition carries a reason string in the fixture.
 
-Reference: wargame/reference/gap-analysis-textual_inversion.md,
-wargame/reference/arch-matrix-textual_inversion.md. This gap-analysis file
+Reference: kohya_gui_v2/reference/gap-analysis-textual_inversion.md,
+kohya_gui_v2/reference/arch-matrix-textual_inversion.md. This gap-analysis file
 uses the same header/row vocabulary as LoRA's: "## Architecture: <key>
 (`<script>.py`, N args)", disposition "n/a" for port rows, "gap candidate"
 (space) category.
@@ -21,26 +21,23 @@ import sys
 
 import pytest
 
+from kohya_gui_v2.reference import gap_analysis_path
 from kohya_gui_v2.tabs.textual_inversion_derivations import derive
 from kohya_gui_v2.tabs.textual_inversion_fields import TEXTUAL_INVERSION_REGISTRY
 
-pytest.importorskip(
-    "torch", reason="sd-scripts entry modules import torch at module load time"
-)
+# sd-scripts entry modules import torch at load time; a missing torch must
+# fail the suite, not skip it.
+import torch  # noqa: E402,F401
 
 SD_SCRIPTS_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "sd-scripts")
-GAP_FILE = os.path.join(
-    os.path.dirname(os.path.dirname(__file__)),
-    "wargame",
-    "reference",
-    "gap-analysis-textual_inversion.md",
-)
+GAP_FILE = gap_analysis_path("textual_inversion")
 
 ARCH_SCRIPTS = {
     "sd_v1v2": "train_textual_inversion",
     "sdxl": "sdxl_train_textual_inversion",
 }
 
+# sd-scripts meta args the generator excludes (ALWAYS_EXCLUDE).
 NO_FIELDSPEC_EXPECTED = {"config_file", "output_config"}
 
 

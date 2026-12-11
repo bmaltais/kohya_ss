@@ -11,10 +11,10 @@ Plus a dedicated check for the confirmed LeCo bug this checkpoint exists to
 avoid reproducing: `prompts_file` must carry `required_cli=True` treatment
 (leco_fields.py's REQUIRED_CLI_FIELDS) so v2's command builder always
 passes it on argv, not only inside the --config_file TOML (see
-wargame/reference/arch-matrix-leco.md section 3).
+kohya_gui_v2/reference/arch-matrix-leco.md section 3).
 
-Reference: wargame/reference/gap-analysis-leco.md,
-wargame/reference/arch-matrix-leco.md. Same header/row vocabulary as
+Reference: kohya_gui_v2/reference/gap-analysis-leco.md,
+kohya_gui_v2/reference/arch-matrix-leco.md. Same header/row vocabulary as
 LoRA's, except the base architecture section is shared by sd15 and sd2
 ("## Architecture: sd15/sd2 (...)").
 """
@@ -26,20 +26,16 @@ import sys
 
 import pytest
 
+from kohya_gui_v2.reference import gap_analysis_path
 from kohya_gui_v2.tabs.leco_derivations import derive
 from kohya_gui_v2.tabs.leco_fields import LECO_REGISTRY, REQUIRED_CLI_FIELDS
 
-pytest.importorskip(
-    "torch", reason="sd-scripts entry modules import torch at module load time"
-)
+# sd-scripts entry modules import torch at load time; a missing torch must
+# fail the suite, not skip it.
+import torch  # noqa: E402,F401
 
 SD_SCRIPTS_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "sd-scripts")
-GAP_FILE = os.path.join(
-    os.path.dirname(os.path.dirname(__file__)),
-    "wargame",
-    "reference",
-    "gap-analysis-leco.md",
-)
+GAP_FILE = gap_analysis_path("leco")
 
 ARCH_SCRIPTS = {
     "sd15": "train_leco",

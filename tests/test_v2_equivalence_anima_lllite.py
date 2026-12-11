@@ -26,18 +26,7 @@ FIXTURES = sorted(glob.glob(os.path.join(FIXTURE_DIR, "*.json")))
 
 ARCH_KEY = "anima_lllite"
 
-COSMETIC_ALLOWLIST = {
-    "output_dir",
-    "output_name",
-    "wandb_run_name",
-    # old GUI always writes an empty list for an unset optimizer/scheduler
-    # args textbox; v2's FieldSpec.to_toml (_to_arg_list) returns None for
-    # an empty string, which the falsy-drop filter omits entirely. Both
-    # `optimizer_args = []` and an absent key are no-ops to sd-scripts
-    # (`args.optimizer_args is not None and len(args.optimizer_args) > 0`).
-    "lr_scheduler_args",
-    "optimizer_args",
-}
+COSMETIC_ALLOWLIST: set = set()
 
 RENAME_MAP = {
     "optimizer": "optimizer_type",
@@ -141,7 +130,7 @@ NUMERIC_FIXUPS = (
 @pytest.mark.parametrize(
     "fixture_path", FIXTURES, ids=[os.path.basename(p) for p in FIXTURES]
 )
-def test_anima_lllite_equivalence(fixture_path):
+def test_anima_lllite_equivalence(fixture_path, tmp_path):
     kwargs = build_train_model_kwargs(
         anima_lllite_gui.train_model,
         fixture_path,
@@ -194,7 +183,14 @@ def test_anima_lllite_equivalence(fixture_path):
     if not os.path.isdir(str(kwargs.get("conditioning_data_dir") or "")):
         kwargs["conditioning_data_dir"] = kwargs["train_data_dir"]
 
-    old_toml = run_train_model_and_load_toml(anima_lllite_gui, kwargs)
+    # Both sides run against the same scratch output dir and name, so the
+    # path-derived keys (output_dir, output_name, sample_prompts,
+    # wandb_run_name) are compared for real.
+    kwargs["output_dir"] = str(tmp_path)
+    kwargs["output_name"] = "testout"
+    old_toml = run_train_model_and_load_toml(
+        anima_lllite_gui, kwargs, output_dir=tmp_path
+    )
 
     raw_values = dict(kwargs)
     for gui_name, v2_name in RENAME_MAP.items():

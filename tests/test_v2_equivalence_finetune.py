@@ -14,6 +14,7 @@ import os
 import pytest
 
 from conftest import (
+    registry_defaults,
     build_train_model_kwargs,
     run_train_model_and_load_toml,
 )
@@ -28,59 +29,23 @@ PRESETS = sorted(p for p in glob.glob(os.path.join(PRESET_DIR, "*.json")))
 
 # Tier 1: cosmetic, structural differences that are correct-by-design.
 COSMETIC_ALLOWLIST = {
-    "max_data_loader_n_workers",
-    "output_dir",
-    "output_name",
-    "sample_prompts",
-    "wandb_run_name",
-    # persistent_data_loader_workers is a real store_true boolean
-    # (sd-scripts/library/args.py:352) but old GUI's widget is a Number
-    # with an explicit int() cast (arch-matrix-finetune.md), so old TOML
-    # holds a literal 0/1 while v2's correctly-typed CHECKBOX FieldSpec
-    # omits a False default -- both are behaviorally the trainer's
-    # store_true default; the int-vs-omitted encoding is cosmetic only.
-    "persistent_data_loader_workers",
-    # These fields are absent from all four finetune preset fixtures.
-    # build_train_model_kwargs' generic "default missing params to 0"
-    # fallback doesn't match their real widget types/defaults (booleans
-    # get a synthetic int 0 that survives old GUI's identity-based filter;
-    # string fields get a synthetic int 0 instead of "" or their real
-    # non-empty default). A test-harness fixture artifact (would not occur
-    # with a real Gradio session where every widget has its true default),
-    # not a genuine GUI-vs-v2 equivalence concern -- same category as
-    # DreamBooth's fp8_base/train_inpainting/huber_scale/max_grad_norm.
-    "debiased_estimation_loss",
-    "fp8_base",
-    "full_bf16",
-    "ip_noise_gamma_random_strength",
-    "log_tracker_name",
-    "masked_loss",
-    "noise_offset_random_strength",
-    "save_model_as",
-    "scale_v_pred_loss_like_noise_pred",
-    "train_inpainting",
-    "wandb_api_key",
-    "weighted_captions",
-    "huber_c",
-    "huber_scale",
-    "multires_noise_discount",
-    "sample_sampler",
-    # in_json's source `train_dir` widget (metadata storage folder, distinct
-    # from train_data_dir) is absent from all four presets; conftest
-    # defaults it to a synthetic int 0 (not a string), which old GUI
-    # formats unconditionally into "0/<caption_metadata_filename>" while
-    # v2's falsy check on the same synthetic 0 correctly treats it as unset.
-    # Fixture artifact, not a real equivalence concern -- none of the
-    # available finetune presets actually exercise the caption/latent
-    # metadata pre-training pipeline.
-    "in_json",
-    # old GUI always writes an empty list for an unset optimizer/scheduler
-    # args textbox; v2's FieldSpec.to_toml (_to_arg_list) returns None for
-    # an empty string, which the falsy-drop filter omits entirely. Both
-    # `optimizer_args = []` and an absent key are no-ops to sd-scripts
-    # (`args.optimizer_args is not None and len(args.optimizer_args) > 0`).
+    # v1 always writes an empty list for an unset optimizer/scheduler args
+    # textbox; v2's FieldSpec.to_toml (_to_arg_list) returns None for an empty
+    # string, which the falsy-drop filter omits. `optimizer_args = []` and an
+    # absent key are the same to sd-scripts (`args.optimizer_args is not None
+    # and len(args.optimizer_args) > 0`).
     "lr_scheduler_args",
     "optimizer_args",
+    # v1 always writes a prompt file under output_dir (even with blank
+    # prompts) and sets sample_prompts to its path; v2 sets the key only when
+    # there are prompts. With no prompt text and no sample_every_n_*, the
+    # trainer ignores both.
+    "sample_prompts",
+    # v1 formats in_json as f"{train_dir}/{caption_metadata_filename}"
+    # unconditionally, so a blank train_dir yields "/" or "/meta_lat.json";
+    # v2 omits the key when there is no metadata folder. None of the shipped
+    # finetune presets uses the caption/latent metadata pipeline.
+    "in_json",
 }
 
 # GUI kwarg name -> v2 FieldSpec (TOML key) name.
@@ -90,12 +55,11 @@ RENAME_MAP = {
     "sd3_text_encoder_batch_size": "text_encoder_batch_size",
 }
 
-# Move 7 known-defect register (tier 2): old GUI provably emits a key no
-# Finetune-family sd-scripts parser accepts (Move 4 gap analysis,
-# wargame/reference/gap-analysis-finetune.md).
-KNOWN_DEFECT_OLD_GUI_ONLY = {
-    "noise_offset_type",  # dead across all 6 archs (gap-analysis summary)
-}
+# Tier 2: keys v1 writes that the target sd-scripts parser does not declare,
+# so v2 correctly omits them (one-directional: present in v1, absent in v2).
+# Empty means every dead key v1 used to write is gone from v1 too; the
+# mechanism stays so a reintroduced one has to be listed with its reason.
+KNOWN_DEFECT_OLD_GUI_ONLY: set = set()
 
 NUMERIC_FIXUPS = (
     "max_train_steps",
@@ -198,12 +162,13 @@ def _architecture_for(kwargs: dict) -> str:
 @pytest.mark.parametrize(
     "preset_path", PRESETS, ids=[os.path.basename(p) for p in PRESETS]
 )
-def test_finetune_equivalence(preset_path):
+def test_finetune_equivalence(preset_path, tmp_path):
     kwargs = build_train_model_kwargs(
         finetune_gui.train_model,
         preset_path,
         numeric_fixups=NUMERIC_FIXUPS,
         string_overrides=STRING_OVERRIDES,
+        defaults=registry_defaults(FINETUNE_REGISTRY, RENAME_MAP),
     )
     for key, value in list(kwargs.items()):
         if isinstance(value, str):
@@ -229,14 +194,16 @@ def test_finetune_equivalence(preset_path):
     ):
         kwargs["pretrained_model_name_or_path"] = ""
 
-    # train_dir (metadata storage folder) may carry the preset author's
-    # local path; finetune_gui.py os.mkdir()'s it unconditionally when
-    # non-empty, which fails for a path outside this machine's filesystem
-    # root. Treat a non-existent train_dir as unset, like the model path.
-    if kwargs.get("train_dir") and not os.path.isdir(
-        os.path.dirname(str(kwargs["train_dir"])) or "."
-    ):
-        kwargs["train_dir"] = ""
+    # train_dir (metadata storage folder) and logging_dir may carry the preset
+    # author's local path (e.g. /kohya_ss/output/...); finetune_gui.py creates
+    # them unconditionally when non-empty, which fails for a path outside this
+    # machine's filesystem root (os.makedirs on "/"). Treat a path whose parent
+    # does not exist as unset, like the model path.
+    for key in ("train_dir", "logging_dir"):
+        path = str(kwargs.get(key) or "")
+        if path and not os.path.isdir(os.path.dirname(path) or "."):
+            path = ""
+        kwargs[key] = path
 
     kwargs.setdefault("image_folder", "")
     if not os.path.isdir(kwargs["image_folder"]):
@@ -246,7 +213,12 @@ def test_finetune_equivalence(preset_path):
             os.path.dirname(os.path.dirname(__file__)), "test", "img"
         )
 
-    old_toml = run_train_model_and_load_toml(finetune_gui, kwargs)
+    # Both sides run against the same scratch output dir and name, so the
+    # path-derived keys (output_dir, output_name, sample_prompts,
+    # wandb_run_name) are compared for real.
+    kwargs["output_dir"] = str(tmp_path)
+    kwargs["output_name"] = "testout"
+    old_toml = run_train_model_and_load_toml(finetune_gui, kwargs, output_dir=tmp_path)
 
     arch_key = _architecture_for(kwargs)
 
@@ -271,6 +243,8 @@ def test_finetune_equivalence(preset_path):
     # LoRA/DreamBooth harnesses) -- both sides always receive a real path,
     # so it's never a genuine "gap-added field" concern.
     cfg_keys.add("train_data_dir")
+    # output_dir/output_name are likewise always supplied by the harness.
+    cfg_keys.update(("output_dir", "output_name"))
     if "xformers" in cfg_keys:
         cfg_keys.add("sdpa")
 

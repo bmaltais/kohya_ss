@@ -7,8 +7,8 @@ Three directions, per the wargame plan:
     sd-scripts parser;
 (3) every exclude disposition carries a reason string in the fixture.
 
-Reference: wargame/reference/gap-analysis-finetune.md,
-wargame/reference/arch-matrix-finetune.md. Note this gap-analysis file uses
+Reference: kohya_gui_v2/reference/gap-analysis-finetune.md,
+kohya_gui_v2/reference/arch-matrix-finetune.md. Note this gap-analysis file uses
 a different vocabulary than DreamBooth's: category is "port" / "defect/dead"
 / "gap candidate" (space, not hyphen), and port rows' disposition column is
 literally "port" (not "n/a").
@@ -21,20 +21,16 @@ import sys
 
 import pytest
 
+from kohya_gui_v2.reference import gap_analysis_path
 from kohya_gui_v2.tabs.finetune_derivations import derive
 from kohya_gui_v2.tabs.finetune_fields import FINETUNE_REGISTRY
 
-pytest.importorskip(
-    "torch", reason="sd-scripts entry modules import torch at module load time"
-)
+# sd-scripts entry modules import torch at load time; a missing torch must
+# fail the suite, not skip it.
+import torch  # noqa: E402,F401
 
 SD_SCRIPTS_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "sd-scripts")
-GAP_FILE = os.path.join(
-    os.path.dirname(os.path.dirname(__file__)),
-    "wargame",
-    "reference",
-    "gap-analysis-finetune.md",
-)
+GAP_FILE = gap_analysis_path("finetune")
 
 ARCH_SCRIPTS = {
     "sdxl": "sdxl_train",
@@ -54,6 +50,9 @@ ARCH_SECTION = {
     "base": "Base SD1.x/SD2.x (",
 }
 
+# split_mode/train_blocks: v1 widgets that round-trip through save/open but
+# never reach the TOML for this tab (arch-matrix-finetune.md lines 198-199).
+# config_file/output_config: sd-scripts meta args the generator excludes.
 NO_FIELDSPEC_EXPECTED = {"split_mode", "train_blocks", "config_file", "output_config"}
 
 

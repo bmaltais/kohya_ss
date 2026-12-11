@@ -16,7 +16,6 @@ support in Phase A. If any parser here fails, Fork R1 in the wargame plan
 GUI-only keys, and train-time writes a filtered sibling copy instead.
 """
 
-import argparse
 import importlib
 import os
 import sys
@@ -26,9 +25,9 @@ from unittest.mock import patch
 import pytest
 import toml
 
-pytest.importorskip(
-    "torch", reason="sd-scripts entry modules import torch at module load time"
-)
+# sd-scripts entry modules import torch at load time; a missing torch must
+# fail the suite, not skip it.
+import torch  # noqa: E402,F401
 
 SD_SCRIPTS_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "sd-scripts")
 

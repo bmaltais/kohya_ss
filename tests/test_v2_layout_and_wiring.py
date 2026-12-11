@@ -162,8 +162,7 @@ def test_generated_lora_infos_have_no_cjk():
 
 def test_dataset_config_info_not_truncated():
     """Regression: pure-English help containing ' / ' must survive generation."""
-    if "dataset_config" not in LORA_REGISTRY.names():
-        pytest.skip("dataset_config not in LoRA registry")
+    assert "dataset_config" in LORA_REGISTRY.names()
     info = LORA_REGISTRY["dataset_config"].info or ""
     assert "Multi-resolution" in info
     # Must retain the rest of the sentence, not stop at the first slash phrase

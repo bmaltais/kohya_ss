@@ -1,7 +1,7 @@
 """Pure derivation functions for Textual Inversion fields that are not a
 direct 1:1 FieldSpec -> TOML key mapping (per wargame plan Move 5's
 counter-move for derived/composite fields; see
-wargame/reference/arch-matrix-textual_inversion.md section 3 for the source
+kohya_gui_v2/reference/arch-matrix-textual_inversion.md section 3 for the source
 documentation of each derivation).
 
 `derive(values, arch_key)` takes the raw widget-value dict and returns a
@@ -16,61 +16,22 @@ meaningful under sdxl; the falsy-drop already hides them for sd_v1v2 since
 the source widgets default to off there) -- no extra gating code needed.
 """
 
-import math
-import os
-
-
-def _count_dataset_steps(train_data_dir: str) -> int:
-    """Sum `repeats * image_count` across `<repeats>_<name>` subfolders,
-    matching the old GUI's folder-naming convention
-    (textual_inversion_gui.py:607-696).
-    """
-    if not train_data_dir or not os.path.isdir(train_data_dir):
-        return 0
-    total = 0
-    for folder in os.listdir(train_data_dir):
-        folder_path = os.path.join(train_data_dir, folder)
-        if not os.path.isdir(folder_path):
-            continue
-        try:
-            repeats = int(folder.split("_")[0])
-        except ValueError:
-            continue
-        num_images = len(
-            [
-                f
-                for f in os.listdir(folder_path)
-                if f.lower().endswith((".jpg", ".jpeg", ".png", ".webp"))
-            ]
-        )
-        total += repeats * num_images
-    return total
+from kohya_gui.common_gui import resolve_max_train_epochs
 
 
 def derive(values: dict, arch_key: str) -> dict:
     out = {}
 
-    # max_train_steps: skipped entirely when dataset_config is set (raw
-    # widget value passes through); otherwise recomputed from the dataset
-    # folder when the widget is 0 (textual_inversion_gui.py:607-696).
-    raw_max_train_steps = values.get("max_train_steps")
-    if not values.get("dataset_config") and raw_max_train_steps in (None, "", 0):
-        train_data_dir = values.get("train_data_dir") or ""
-        total_steps = _count_dataset_steps(train_data_dir)
-        train_batch_size = int(values.get("train_batch_size") or 1)
-        grad_accum = int(values.get("gradient_accumulation_steps") or 1)
-        epoch = int(values.get("epoch") or 0)
-        reg_factor = 2 if values.get("reg_data_dir") else 1
-        if total_steps and epoch:
-            out["max_train_steps"] = int(
-                math.ceil(
-                    float(total_steps)
-                    / train_batch_size
-                    / grad_accum
-                    * epoch
-                    * reg_factor
-                )
-            )
+    # Without a dataset_config, max_train_steps is never computed here: with
+    # steps and epochs both 0, Epoch is sent as max_train_epochs so sd-scripts
+    # counts the steps per epoch itself, buckets included (v1 #2965/#3636,
+    # reusing v1's helper). With a dataset_config the raw values pass through.
+    if not values.get("dataset_config"):
+        out["max_train_epochs"] = resolve_max_train_epochs(
+            values.get("max_train_steps"),
+            values.get("max_train_epochs"),
+            values.get("epoch"),
+        )
 
     # lr_warmup_steps: absolute step count wins if > 0; else lr_warmup
     # (percent widget) is treated as a bare fraction, not multiplied by

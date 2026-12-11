@@ -12,6 +12,7 @@ import os
 import pytest
 
 from conftest import (
+    registry_defaults,
     build_train_model_kwargs,
     run_train_model_and_load_toml,
 )
@@ -26,40 +27,18 @@ PRESETS = sorted(glob.glob(os.path.join(PRESET_DIR, "*.json")))
 
 # Tier 1: cosmetic, structural differences that are correct-by-design.
 COSMETIC_ALLOWLIST = {
-    "max_data_loader_n_workers",
-    "output_dir",
-    "output_name",
-    "sample_prompts",
-    "wandb_run_name",
-    # persistent_data_loader_workers is a real store_true boolean in every
-    # DreamBooth-family parser (sd-scripts/library/args.py:352), but the old
-    # GUI's widget is a Number with an explicit int() cast
-    # (arch-matrix-dreambooth.md), so old TOML holds a literal 0/1 while v2's
-    # FieldSpec (correctly typed as Widget.CHECKBOX from real parser
-    # introspection) treats a False widget value as a real boolean and omits
-    # it -- both are behaviorally False/absent to the trainer's store_true
-    # default; the int-vs-omitted encoding is cosmetic only.
-    "persistent_data_loader_workers",
-    # fp8_base/train_inpainting/huber_scale/max_grad_norm are absent from
-    # both dreambooth preset fixtures entirely (not GUI-vs-v2 behavior --
-    # build_train_model_kwargs' generic "default missing numeric-ish params
-    # to 0" fallback doesn't match these fields' real widget defaults, e.g.
-    # huber_scale/max_grad_norm default to 1.0 in the real GUI). Old GUI's
-    # identity-based filter faithfully preserves that synthetic 0; v2 uses
-    # the FieldSpec's real default instead. A test-harness fixture artifact,
-    # not a genuine equivalence concern -- would not occur with a real
-    # Gradio session where every widget always has its true default value.
-    "fp8_base",
-    "train_inpainting",
-    "huber_scale",
-    "max_grad_norm",
-    # old GUI always writes an empty list for an unset optimizer/scheduler
-    # args textbox; v2's FieldSpec.to_toml (_to_arg_list) returns None for
-    # an empty string, which the falsy-drop filter omits entirely. Both
-    # `optimizer_args = []` and an absent key are no-ops to sd-scripts
-    # (`args.optimizer_args is not None and len(args.optimizer_args) > 0`).
+    # v1 always writes an empty list for an unset optimizer/scheduler args
+    # textbox; v2's FieldSpec.to_toml (_to_arg_list) returns None for an empty
+    # string, which the falsy-drop filter omits. `optimizer_args = []` and an
+    # absent key are the same to sd-scripts (`args.optimizer_args is not None
+    # and len(args.optimizer_args) > 0`).
     "lr_scheduler_args",
     "optimizer_args",
+    # v1 always writes a prompt file under output_dir (even with blank
+    # prompts) and sets sample_prompts to its path; v2 sets the key only when
+    # there are prompts. With no prompt text and no sample_every_n_*, the
+    # trainer ignores both.
+    "sample_prompts",
 }
 
 # GUI kwarg name -> v2 FieldSpec (TOML key) name.
@@ -69,26 +48,14 @@ RENAME_MAP = {
     "sd3_text_encoder_batch_size": "text_encoder_batch_size",
 }
 
-# Move 7 known-defect register (tier 2): old GUI provably emits a key no
-# DreamBooth-family sd-scripts parser accepts (Move 4 gap analysis,
-# wargame/reference/gap-analysis-dreambooth.md).
+# Tier 2: keys v1 writes that the target sd-scripts parser does not declare,
+# so v2 correctly omits them (one-directional: present in v1, absent in v2;
+# kohya_gui_v2/reference/gap-analysis-dreambooth.md).
 KNOWN_DEFECT_OLD_GUI_ONLY = {
-    "epoch",
-    "noise_offset_type",
-    "disable_mmap_load_safetensors",  # SD1.x/2.x-only defect
-    "fused_optimizer_groups",  # SD1.x/2.x-only defect
-    # SDXL/SD3/FLUX.1-only defects: these three architectures reuse
-    # Finetune's entry script, which lacks these DreamBooth-specific
-    # concepts (gap-analysis-dreambooth.md summary). Old GUI emits them
-    # universally; only train_db.py's parser actually declares them.
+    # SD3 (the shipped presets) reuses Finetune's entry script, which has no
+    # DreamBooth-specific prior_loss_weight (gap-analysis-dreambooth.md
+    # summary); v1 writes it for every family, only train_db.py declares it.
     "prior_loss_weight",
-    "stop_text_encoder_training",
-    "no_token_padding",
-    # learning_rate_te: matrix-documented "SD1.x/2.x only (not sdxl)" gating
-    # means old GUI still writes it for sd3/flux1 (only sdxl nulls it), but
-    # neither sd3_train.py nor flux_train.py declare this arg -- a genuine
-    # defect for those two archs, confirmed via gap-analysis-dreambooth.md.
-    "learning_rate_te",
 }
 
 NUMERIC_FIXUPS = (
@@ -180,16 +147,60 @@ def _architecture_for(kwargs: dict) -> str:
     return "sd15"
 
 
+# The two shipped presets set max_train_steps, so they never reach v1's
+# step-budget logic (#2965/#3636). These variants force it, on an SD1.5 base
+# (the only family whose parser has stop_text_encoder_training).
+SD15_ARCH = {"sdxl": False, "sd3_checkbox": False, "flux1_checkbox": False}
+BUDGET_VARIANTS = {
+    "epochs-sent-when-steps-and-epochs-are-0": {
+        "max_train_steps": 0,
+        "max_train_epochs": 0,
+        "stop_text_encoder_training": 0,
+    },
+    "user-epochs-pass-through": {
+        "max_train_steps": 0,
+        "max_train_epochs": 3,
+        "stop_text_encoder_training": 0,
+    },
+    "user-steps-pass-through": {
+        "max_train_steps": 100,
+        "max_train_epochs": 0,
+        "stop_text_encoder_training": 0,
+    },
+    "stop-te-percent-estimates-steps": {
+        "max_train_steps": 0,
+        "max_train_epochs": 0,
+        "stop_text_encoder_training": 50,
+    },
+    "stop-te-percent-of-user-steps": {
+        "max_train_steps": 100,
+        "max_train_epochs": 0,
+        "stop_text_encoder_training": 50,
+    },
+}
+
+
 @pytest.mark.parametrize(
     "preset_path", PRESETS, ids=[os.path.basename(p) for p in PRESETS]
 )
-def test_dreambooth_equivalence(preset_path):
+def test_dreambooth_equivalence(preset_path, tmp_path):
+    _check_equivalence(preset_path, tmp_path, {})
+
+
+@pytest.mark.parametrize("variant", sorted(BUDGET_VARIANTS))
+def test_dreambooth_step_budget_equivalence(variant, tmp_path):
+    _check_equivalence(PRESETS[0], tmp_path, {**SD15_ARCH, **BUDGET_VARIANTS[variant]})
+
+
+def _check_equivalence(preset_path, tmp_path, overrides):
     kwargs = build_train_model_kwargs(
         dreambooth_gui.train_model,
         preset_path,
         numeric_fixups=NUMERIC_FIXUPS,
         string_overrides=STRING_OVERRIDES,
+        defaults=registry_defaults(DREAMBOOTH_REGISTRY, RENAME_MAP),
     )
+    kwargs.update(overrides)
     for key, value in list(kwargs.items()):
         if isinstance(value, str):
             try:
@@ -221,7 +232,14 @@ def test_dreambooth_equivalence(preset_path):
             os.path.dirname(os.path.dirname(__file__)), "test", "img"
         )
 
-    old_toml = run_train_model_and_load_toml(dreambooth_gui, kwargs)
+    # Both sides run against the same scratch output dir and name, so the
+    # path-derived keys (output_dir, output_name, sample_prompts,
+    # wandb_run_name) are compared for real.
+    kwargs["output_dir"] = str(tmp_path)
+    kwargs["output_name"] = "testout"
+    old_toml = run_train_model_and_load_toml(
+        dreambooth_gui, kwargs, output_dir=tmp_path
+    )
 
     arch_key = _architecture_for(kwargs)
 
