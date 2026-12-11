@@ -202,4 +202,8 @@ def test_run_uses_the_shared_training_environment(lora, monkeypatch):
     train(False)
     assert seen["env"] == common_gui.setup_environment()
     assert seen["env"]["TF_ENABLE_ONEDNN_OPTS"] == "0"
-    assert os.path.join(common_gui.scriptdir, "sd-scripts") in seen["env"]["PYTHONPATH"]
+    # Compare normalised entries: on Windows scriptdir uses "/" and os.path.join "\\".
+    entries = [
+        os.path.normpath(p) for p in seen["env"]["PYTHONPATH"].split(os.pathsep) if p
+    ]
+    assert os.path.normpath(os.path.join(common_gui.scriptdir, "sd-scripts")) in entries
