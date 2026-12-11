@@ -17,9 +17,9 @@ from packaging.version import Version
 
 _repo_root = Path(__file__).resolve().parents[1]
 
-# Align with uv.lock resolved versions (gradio 6.17.3 / client 2.5.0)
-_GRADIO_EXPECTED = Version("6.17.3")
-_GRADIO_CLIENT_EXPECTED = Version("2.5.0")
+# Align with uv.lock resolved versions (gradio 6.33.0 / client 2.7.2)
+_GRADIO_EXPECTED = Version("6.33.0")
+_GRADIO_CLIENT_EXPECTED = Version("2.7.2")
 
 
 def _pyproject_deps() -> list[str]:
