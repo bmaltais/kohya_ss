@@ -15,18 +15,16 @@ Recommended for most Windows users.
 
 - **Python** – not needed. `uv` downloads Python 3.11 (the version in `.python-version`) by itself.
 - [Git for Windows](https://git-scm.com/download/win)
-- [CUDA Toolkit 12.8](https://developer.nvidia.com/cuda-12-8-0-download-archive?target_os=Windows&target_arch=x86_64)
-- **NVIDIA GPU** – Required for training; VRAM needs vary. Needs a driver R570 or newer and a Turing generation GPU or newer (RTX 20 series and later, Blackwell included)
-- **(Optional) NVIDIA cuDNN** – Improves training speed and batch size
+- **NVIDIA GPU** – Required for training; VRAM needs vary. Needs a driver R570 or newer (CUDA 12.8) and a Turing generation GPU or newer (RTX 20 series, GTX 16 series and later, Blackwell included). Volta (Tesla V100) and Pascal (GTX 10 series) are not supported. PyTorch ships its own CUDA libraries.
+- (Optional) [CUDA Toolkit 12.8](https://developer.nvidia.com/cuda-12-8-0-download-archive?target_os=Windows&target_arch=x86_64)
+- (Optional) NVIDIA cuDNN – Improves training speed and batch size
 - (Optional) Visual Studio Redistributables: [vc_redist.x64.exe](https://aka.ms/vs/17/release/vc_redist.x64.exe)
 
 ## Installation Steps
 
-1. Install [CUDA 12.8 Toolkit](https://developer.nvidia.com/cuda-12-8-0-download-archive?target_os=Windows&target_arch=x86_64)
+1. Install [Git](https://git-scm.com/download/win).
 
-2. Install [Git](https://git-scm.com/download/win)
-
-3. Install [Visual Studio Redistributables](https://aka.ms/vs/17/release/vc_redist.x64.exe)
+2. Install the [Visual Studio Redistributables](https://aka.ms/vs/17/release/vc_redist.x64.exe) if the GUI fails to start with a missing DLL error.
 
 `gui-uv.bat` offers to install `uv` for you the first time you run it.
 
@@ -54,10 +52,13 @@ If `uv` is not installed, the script will prompt you:
 Once installed, you can also start the GUI with additional flags:
 
 ```cmd
-.\gui-uv.bat --listen 127.0.0.1 --server_port 7860 --inbrowser --share
+.\gui-uv.bat --listen 127.0.0.1 --server_port 7860 --inbrowser
 ```
 
-This script utilizes the `uv` managed environment and handles dependencies and updates automatically.
+> [!WARNING]
+> `--listen` with a non-local address or `--share` makes the GUI reachable from other machines. Always add `--username` and `--password`, or anyone who can reach it can run training and read or write files as you. The GUI logs a warning when you leave them out. See [Security: set a username and password](../../README.md#security-set-a-username-and-password).
+
+`gui-uv.bat` sets `PYTHONUTF8=1` for you. It handles dependencies and updates automatically.
 
 ### Available CLI Options
 
@@ -80,14 +81,13 @@ This script utilizes the `uv` managed environment and handles dependencies and u
                         `root_path` for Gradio to enable reverse proxy support. e.g. /kohya_ss
 ```
 
-This script utilizes the `uv` managed environment and automatically handles dependencies and updates.
-
 ## Upgrade Instructions
 
 1. Pull the latest changes:
 
 ```powershell
 git pull
+git submodule update --init --recursive
 ```
 
 2. Run `gui-uv.bat` again. It will update the environment automatically.

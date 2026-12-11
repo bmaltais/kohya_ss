@@ -14,7 +14,7 @@ Part of the GUI front end. No files here belong to `sd-scripts` — this package
 - `class_*.py` files are shared, stateful widget groups reused across multiple tabs (e.g. `class_basic_training.py`, `class_advanced_training.py`, `class_source_model.py`, `class_folders.py`, `class_accelerate_launch.py`) — extend these instead of duplicating widget layout in a feature file.
 - `common_gui.py` holds shared helpers (path pickers, config load/save, validation) used across both `class_*` and `*_gui.py` files — put new cross-tab utilities here, not in a feature file.
 - `class_command_executor.py` is the only place that shells out to `sd-scripts` training scripts; new training features should route through it rather than spawning subprocesses ad hoc.
-- `class_gui_config.py` / `class_configuration_file.py` own reading and writing the JSON/TOML preset files under `presets/` and `config_files/` — don't hand-roll config serialization elsewhere.
+- `class_gui_config.py` / `class_configuration_file.py` own reading and writing the JSON/TOML preset files under `presets/` — don't hand-roll config serialization elsewhere.
 - `localization.py` / `localization_ext.py` own i18n string loading from `localizations/`.
 
 ## Work Guidance
