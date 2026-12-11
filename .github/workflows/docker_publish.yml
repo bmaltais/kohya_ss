@@ -32,7 +32,7 @@ jobs:
 
       # We require additional space due to the large size of our image. (~10GB)
       - name: Free Disk Space (Ubuntu)
-        uses: jlumbroso/free-disk-space@main
+        uses: jlumbroso/free-disk-space@v2.0.0
         with:
           tool-cache: true
           android: true
@@ -51,14 +51,11 @@ jobs:
             latest=auto
             prefix=
             suffix=
-          # https://github.com/docker/metadata-action/tree/v5/?tab=readme-ov-file#tags-input
+          # https://github.com/docker/metadata-action/tree/v6/?tab=readme-ov-file#tags-input
           tags: |
             type=semver,pattern=v{{major}}
             type=semver,pattern={{raw}}
 
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
-      
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
 
