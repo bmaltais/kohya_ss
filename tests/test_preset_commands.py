@@ -74,8 +74,10 @@ class Problem:
 # as strict xfails: each is a bug to triage, not something to hide.
 KNOWN_MISMATCHES: dict[tuple[str, str], str] = {
     ("toml-key", "prior_loss_weight"): (
-        "sdxl_train/sd3_train/flux_train have no prior_loss_weight (only train_db "
-        "does): the GUI value is silently ignored"
+        "sd3_train and flux_train declare no prior_loss_weight but apply it: "
+        "read_config_from_file puts every TOML key on args and the dataset config "
+        "takes prior_loss_weight from there. Works, but through an undeclared "
+        "route; sdxl_train (which ignores it) no longer gets the key"
     ),
 }
 

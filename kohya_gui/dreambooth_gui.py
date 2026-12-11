@@ -1044,7 +1044,10 @@ def train_model(
         "output_name": output_name,
         "persistent_data_loader_workers": bool(persistent_data_loader_workers),
         "pretrained_model_name_or_path": pretrained_model_name_or_path,
-        "prior_loss_weight": prior_loss_weight,
+        # sdxl_train.py never applies the per-image loss weight. sd3_train.py and
+        # flux_train.py do, and read prior_loss_weight from the TOML through the
+        # dataset config although they declare no such option.
+        "prior_loss_weight": prior_loss_weight if not sdxl else None,
         "random_crop": random_crop,
         "reg_data_dir": reg_data_dir,
         "resolution": max_resolution,
