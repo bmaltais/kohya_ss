@@ -1,9 +1,10 @@
+import codecs
 import collections
 import subprocess
 import sys
 import threading
 import time
-from typing import Deque, Optional, TextIO, Tuple
+from typing import BinaryIO, Deque, Optional, TextIO, Tuple
 
 import gradio as gr
 import psutil
@@ -16,6 +17,9 @@ log = setup_logging()
 
 # How many trailing log lines to attach to a failure summary.
 _DEFAULT_LOG_TAIL_LINES = 40
+
+# Bytes read from the child's pipe at a time (read1 returns what is available).
+_READ_CHUNK_BYTES = 8192
 
 
 def tail_lines(text: Optional[str], max_lines: int = _DEFAULT_LOG_TAIL_LINES) -> str:
@@ -38,25 +42,45 @@ def read_log_tail(path: str, max_lines: int = _DEFAULT_LOG_TAIL_LINES) -> str:
 
 
 def drain_stream_to_buffer(
-    stream: TextIO,
+    stream: BinaryIO,
     buffer: Deque[str],
     *,
     dest: Optional[TextIO] = None,
 ) -> None:
-    """Read lines from ``stream`` into ``buffer``, optionally echoing to ``dest``.
+    """Read bytes from ``stream`` into ``buffer`` by line, echoing to ``dest``.
 
     Used to tee subprocess output so a short failure tail is available without
     hiding live console logs. Safe to call on a background thread.
+
+    Output is echoed as it arrives and never newline-translated, so a ``\\r``
+    redraw (tqdm) stays on one console line. ``buffer`` gets one entry per
+    ``\\n``-terminated line: the last ``\\r`` frame of it, not every frame.
     """
+    decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
+    pending = ""
+
+    def feed(text: str) -> None:
+        nonlocal pending
+        if not text:
+            return
+        if dest is not None:
+            try:
+                dest.write(text)
+                dest.flush()
+            except (OSError, UnicodeEncodeError):
+                # Console gone, or one that cannot show the text (legacy
+                # Windows code page): drop it, keep draining.
+                pass
+        *lines, pending = (pending + text).split("\n")
+        for line in lines:
+            buffer.append(line.rstrip("\r").rsplit("\r", 1)[-1])
+
     try:
-        for line in iter(stream.readline, ""):
-            if dest is not None:
-                try:
-                    dest.write(line)
-                    dest.flush()
-                except OSError:
-                    pass
-            buffer.append(line.rstrip("\n\r"))
+        while chunk := stream.read1(_READ_CHUNK_BYTES):
+            feed(decoder.decode(chunk))
+        feed(decoder.decode(b"", final=True))
+        if pending:
+            buffer.append(pending.rstrip("\r").rsplit("\r", 1)[-1])
     except (OSError, ValueError):
         # Stream closed underfoot (process exit) — ignore.
         pass
@@ -140,17 +164,13 @@ class CommandExecutor:
 
             # Tee child stdout/stderr into a ring buffer (and the console) so
             # failure summaries can include a traceback tail. Skip if the
-            # caller already redirected either stream.
+            # caller already redirected either stream. The pipe stays binary:
+            # text mode would turn every tqdm "\r" into a new line (#3607).
             tee_output = "stdout" not in kwargs and "stderr" not in kwargs
             popen_kwargs = dict(kwargs)
             if tee_output:
                 popen_kwargs["stdout"] = subprocess.PIPE
                 popen_kwargs["stderr"] = subprocess.STDOUT
-                popen_kwargs.setdefault("text", True)
-                popen_kwargs.setdefault("encoding", "utf-8")
-                popen_kwargs.setdefault("errors", "replace")
-                # Line-buffered text mode when supported.
-                popen_kwargs.setdefault("bufsize", 1)
 
             # Execute the command securely
             self.process = subprocess.Popen(run_cmd, **popen_kwargs)
