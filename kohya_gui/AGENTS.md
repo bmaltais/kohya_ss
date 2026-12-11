@@ -6,16 +6,19 @@ Gradio UI package that builds every tab in the kohya_ss app and translates form 
 
 ## Ownership
 
-Part of the GUI front end. No files here belong to `sd-scripts` — this package only calls it (via `class_command_executor.py` / subprocess), never imports its internals directly.
+Part of the GUI front end. No files here belong to `sd-scripts`. This package only calls it as a subprocess and does not import its internals.
 
 ## Local Contracts
 
 - `<feature>_gui.py` files (e.g. `lora_gui.py`, `dreambooth_gui.py`, `finetune_gui.py`) each build one Gradio tab and are self-contained entry points.
 - `class_*.py` files are shared, stateful widget groups reused across multiple tabs (e.g. `class_basic_training.py`, `class_advanced_training.py`, `class_source_model.py`, `class_folders.py`, `class_accelerate_launch.py`) — extend these instead of duplicating widget layout in a feature file.
 - `common_gui.py` holds shared helpers (path pickers, config load/save, validation) used across both `class_*` and `*_gui.py` files — put new cross-tab utilities here, not in a feature file.
-- `class_command_executor.py` is the only place that shells out to `sd-scripts` training scripts; new training features should route through it rather than spawning subprocesses ad hoc.
-- `class_gui_config.py` / `class_configuration_file.py` own reading and writing the JSON/TOML preset files under `presets/` — don't hand-roll config serialization elsewhere.
-- `localization.py` / `localization_ext.py` own i18n string loading from `localizations/`.
+- `class_command_executor.py` runs the long training commands. Training tabs hand their command to it. The caption, convert, extract, merge and resize tabs call `subprocess.run` directly with an argv list. Every subprocess call takes an argv list and no shell.
+- Each training tab keeps a `FIELD_REGISTRY` list of `(name, component)` pairs. Its order must equal the parameter order of `save_configuration`, `open_configuration` and `train_model`, and the tab's test checks it. Add a field in all four places (the `add-training-option` skill has the steps).
+- `train_model` writes its settings to a TOML file (`config_toml_data`, then `write_toml_config` in `common_gui.py`) and passes it with `--config_file`. The dict drops `""`, `False` and `None`, so a key that is `None` is not sent. Every key must be a `dest` of the target script's parser.
+- `redaction.py` hides secret values. Anything that logs, prints or saves settings must pass them through it.
+- `class_gui_config.py` reads the user's `config.toml` defaults. `class_configuration_file.py` is the widget that picks a saved settings file. `SaveConfigFile` in `common_gui.py` writes the JSON files under `presets/`, and each tab's `open_configuration` reads them. Do not write a second serializer.
+- `localization.py` / `localization_ext.py` load the translation files in `localizations/`. A file maps an English label to its translation.
 
 ## Work Guidance
 
