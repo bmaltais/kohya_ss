@@ -1130,7 +1130,7 @@ def train_model(
         "async_upload": async_upload,
         "block_lr": block_lr,
         "bucket_no_upscale": bucket_no_upscale,
-        "bucket_reso_steps": bucket_reso_steps,
+        "bucket_reso_steps": int(bucket_reso_steps),
         "cache_latents": cache_latents,
         "cache_latents_to_disk": cache_latents_to_disk,
         "cache_text_encoder_outputs": cache_text_encoder_outputs,

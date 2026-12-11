@@ -770,7 +770,7 @@ def train_model(
         ),
         "async_upload": async_upload,
         "bucket_no_upscale": bucket_no_upscale,
-        "bucket_reso_steps": bucket_reso_steps,
+        "bucket_reso_steps": int(bucket_reso_steps),
         "cache_latents": cache_latents,
         "cache_latents_to_disk": cache_latents_to_disk,
         "caption_dropout_every_n_epochs": int(caption_dropout_every_n_epochs),
