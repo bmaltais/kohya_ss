@@ -44,7 +44,7 @@ def pytest_collection_modifyitems(config, items):
 @pytest.fixture(scope="session")
 def random_sd15(tmp_path_factory) -> str:
     """Path of a random-init SD1.5 checkpoint (about 2 GB, 30 s to write)."""
-    from random_sd15 import write_random_sd15
+    from smoke.random_sd15 import write_random_sd15
 
     path = tmp_path_factory.mktemp("random_sd15") / "random_sd15.safetensors"
     return str(write_random_sd15(path))

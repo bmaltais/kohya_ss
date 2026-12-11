@@ -13,10 +13,10 @@ from pathlib import Path
 
 import pytest
 
-import checks
+from smoke import checks
 import test_preset_commands as layer1
 from kohya_gui import common_gui
-from matrix import CASES, FAMILIES, SMOKE_BASE, Case, Env, Fixture
+from smoke.matrix import CASES, FAMILIES, SMOKE_BASE, Case, Env, Fixture
 
 pytestmark = pytest.mark.smoke
 
