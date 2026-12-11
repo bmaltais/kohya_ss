@@ -42,7 +42,9 @@ class TestPresetsDropdownAfterOpenConfiguration(unittest.TestCase):
             if p not in ("ask_for_file", "apply_preset", "file_path")
         ]
         # values[0] is file_path, then one value per remaining parameter.
-        value = open_configuration_values(gui_module)[1 + params.index("training_preset")]
+        value = open_configuration_values(gui_module)[
+            1 + params.index("training_preset")
+        ]
         # preprocess raises gr.Error for a value outside the choices.
         self.assertEqual(presets.preprocess(value), "none")
 
