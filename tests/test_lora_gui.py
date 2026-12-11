@@ -658,3 +658,20 @@ class TestNetworkWeightsDefaultsToEmptyString(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestLoraTypeChoices(unittest.TestCase):
+    """GH #3192: the pinned lycoris_lora has no `ia3` algorithm, so the GUI
+    must not offer LyCORIS/iA3."""
+
+    def test_lora_type_dropdown_does_not_offer_ia3(self):
+        with gr.Blocks() as demo:
+            lora_gui.lora_tab(headless=True, config=KohyaSSGUIConfig())
+        dropdown = next(
+            block
+            for block in demo.blocks.values()
+            if isinstance(block, gr.Dropdown) and block.label == "LoRA type"
+        )
+        choices = [value for _label, value in dropdown.choices]
+        self.assertIn("LyCORIS/LoCon", choices)
+        self.assertNotIn("LyCORIS/iA3", choices)
