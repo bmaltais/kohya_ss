@@ -91,12 +91,12 @@ def test_trains_a_few_steps(case: Case, request, tmp_path_factory, smoke_results
         cwd=layer1.REPO_ROOT,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
-        text=True,
+        encoding="utf-8",  # the trainer runs in UTF-8 mode (common_gui.setup_environment)
         errors="replace",
         timeout=TIMEOUT_S,
     )
     seconds = time.time() - start
-    (out / "train.log").write_text(proc.stdout)
+    (out / "train.log").write_text(proc.stdout, encoding="utf-8")
     tail = "\n".join(proc.stdout.splitlines()[-25:])
     assert (
         proc.returncode == 0
