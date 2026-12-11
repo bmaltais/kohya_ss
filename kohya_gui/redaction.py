@@ -39,3 +39,23 @@ def redact_toml_text(text: str) -> str:
         return line
 
     return "\n".join(_redact_line(line) for line in text.splitlines())
+
+
+def redact_command(run_cmd) -> str:
+    """Join an argv list into a display string, hiding the value of any secret `--flag`."""
+    shown = []
+    hide_next = False
+    for arg in map(str, run_cmd):
+        if hide_next and not arg.startswith("--"):
+            shown.append(REDACTED)
+            hide_next = False
+        elif arg.startswith("--") and "=" in arg:
+            hide_next = False
+            flag, _, value = arg.partition("=")
+            shown.append(
+                f"{flag}={REDACTED}" if is_secret_key(flag[2:]) and value else arg
+            )
+        else:
+            shown.append(arg)
+            hide_next = arg.startswith("--") and is_secret_key(arg[2:])
+    return " ".join(shown)

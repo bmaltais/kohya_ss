@@ -18,9 +18,11 @@ import os
 import shlex
 import time
 from collections import OrderedDict
+from datetime import datetime
 from typing import Callable, Optional
 
 import gradio as gr
+import toml
 
 from kohya_gui.class_command_executor import CommandExecutor
 from kohya_gui.common_gui import (
@@ -28,8 +30,12 @@ from kohya_gui.common_gui import (
     get_file_path,
     get_folder_path,
     get_saveasfile_path,
+    print_command_and_toml,
+    require_writable_directory,
     setup_environment,
+    validate_folder_path,
 )
+from kohya_gui.redaction import is_secret_key, redact_command
 
 from .builder import build_components, initial_value
 from .config_io import build_run_config, load_config, save_config
@@ -110,6 +116,28 @@ def _accelerate_launch_flags(values: dict) -> list:
         flags += ["--num_cpu_threads_per_process", str(num_cpu_threads_per_process)]
 
     return flags
+
+
+def check_run_directories(values: dict, headless: bool) -> bool:
+    """Same pre-run directory checks as the v1 tabs: the logging dir must be
+    writable (created when missing) and the output dir required and writable."""
+    logging_dir = values.get("logging_dir")
+    if logging_dir and not validate_folder_path(
+        logging_dir, can_be_written_to=True, create_if_not_exists=True
+    ):
+        return False
+    return require_writable_directory(values.get("output_dir"), headless=headless)
+
+
+def write_run_toml(run_config: dict, output_dir: str, training_type: str) -> str:
+    """Write the run config (real values, secrets included: the trainer reads
+    it) into the output dir and return its path. Never print this file as is;
+    use `print_command_and_toml`, which redacts secrets."""
+    ts = datetime.now().strftime("%Y%m%d-%H%M%S")
+    toml_path = os.path.join(output_dir, f"config_{training_type}_v2-{ts}.toml")
+    with open(toml_path, "w", encoding="utf-8") as f:
+        toml.dump(run_config, f)
+    return toml_path
 
 
 def pick_save_path(path: str, save_as: bool, headless: bool) -> str:
@@ -567,6 +595,11 @@ def build_training_tab(
         # as its value, so the value is always one of the choices on the page.
         updates = []
         for spec in ordered_specs:
+            # Saved configs never hold secrets (config_io.save_config), so a
+            # file without one must not blank what was typed into the field.
+            if is_secret_key(spec.name) and not values.get(spec.name):
+                updates.append(gr.update())
+                continue
             update = {"value": values.get(spec.name)}
             if spec.choices_for_arch is not None:
                 update["choices"] = spec.choices_for(arch_key)
@@ -616,17 +649,12 @@ def build_training_tab(
             zero_survives_false=training_type in ("dreambooth", "finetune"),
         )
 
-        import tempfile
-        from datetime import datetime
-
-        output_dir = values.get("output_dir") or tempfile.gettempdir()
-        ts = datetime.now().strftime("%Y%m%d-%H%M%S")
-        toml_path = os.path.join(output_dir, f"config_{training_type}_v2-{ts}.toml")
-        os.makedirs(output_dir, exist_ok=True)
-        import toml as toml_lib
-
-        with open(toml_path, "w", encoding="utf-8") as f:
-            toml_lib.dump(run_config, f)
+        if not check_run_directories(values, headless):
+            return gr.Button(), gr.Button(), gr.Textbox()
+        # require_writable_directory checked the stripped path; write to the same one.
+        toml_path = write_run_toml(
+            run_config, str(values["output_dir"]).strip(), training_type
+        )
 
         script = arch_scripts.get(arch_key, next(iter(arch_scripts.values())))
         run_cmd = (
@@ -647,7 +675,9 @@ def build_training_tab(
         ]
 
         if print_only:
-            gr.Info(" ".join(run_cmd))
+            # Console and logs/print_command.txt, secrets redacted, as in v1.
+            print_command_and_toml(run_cmd, toml_path)
+            gr.Info(redact_command(run_cmd))
             return gr.Button(), gr.Button(), gr.Textbox()
 
         executor.execute_command(run_cmd=run_cmd, env=setup_environment())

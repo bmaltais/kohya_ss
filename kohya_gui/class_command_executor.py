@@ -11,6 +11,7 @@ import psutil
 
 from .common_gui import output_message
 from .custom_logging import setup_logging
+from .redaction import redact_command
 
 # Set up logging
 log = setup_logging()
@@ -184,8 +185,7 @@ class CommandExecutor:
             log.info("The command is already running. Please wait for it to finish.")
         else:
             # Reconstruct the safe command string for display
-            command_to_run = " ".join(run_cmd)
-            log.info(f"Executing command: {command_to_run}")
+            log.info(f"Executing command: {redact_command(run_cmd)}")
 
             self._stopped_by_user = False
             self._output_lines = collections.deque(maxlen=_DEFAULT_LOG_TAIL_LINES)

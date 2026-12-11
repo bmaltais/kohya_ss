@@ -5,7 +5,7 @@ except ImportError:
 from easygui import msgbox, ynbox
 from typing import Mapping, MutableMapping, Optional
 from .custom_logging import setup_logging
-from .redaction import is_secret_key, redact_toml_text
+from .redaction import is_secret_key, redact_command, redact_toml_text
 from .sd_modeltype import SDModelType
 
 import os
@@ -1832,7 +1832,7 @@ def print_command_and_toml(run_cmd, tmpfilename):
         "Here is the trainer command as a reference. It will not be executed:\n"
     )
     # Reconstruct the safe command string for display
-    command_to_run = " ".join(run_cmd)
+    command_to_run = redact_command(run_cmd)
 
     print(command_to_run)
     print("")

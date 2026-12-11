@@ -13,6 +13,8 @@ import os
 
 import toml
 
+from kohya_gui.redaction import is_secret_key
+
 from .fields import FieldRegistry
 
 
@@ -39,10 +41,14 @@ def save_config(registry: FieldRegistry, values: dict, path: str) -> None:
     files small and readable -- this is a save-time convenience, not a
     correctness requirement (open_config falls back to defaults for any
     missing key).
+
+    Secrets (Hugging Face token, W&B key, ...) are never written: a saved
+    config is shared and committed, and the run config handed to the trainer
+    is built separately by `build_run_config`.
     """
     out = {}
     for spec in registry:
-        if spec.name not in values:
+        if spec.name not in values or is_secret_key(spec.name):
             continue
         value = values[spec.name]
         if value == spec.default:

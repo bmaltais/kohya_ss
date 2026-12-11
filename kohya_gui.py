@@ -1,16 +1,8 @@
-import os
-import argparse
 import contextlib
-
-# TensorFlow is no longer a dependency (transformers 5 dropped its TF/Jax paths).
-# These only quiet TF's C++ INFO noise (oneDNN notices) when a user installs it
-# for the WD14 Keras path. setdefault keeps user/shell overrides. Matches
-# setup_environment() for train subprocesses (TF_ENABLE_ONEDNN_OPTS).
-os.environ.setdefault("TF_ENABLE_ONEDNN_OPTS", "0")
-os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
 
 import gradio as gr
 
+from kohya_gui.about_gui import about_tab
 from kohya_gui.class_gui_config import KohyaSSGUIConfig
 from kohya_gui.dreambooth_gui import dreambooth_tab
 from kohya_gui.finetune_gui import finetune_tab
@@ -22,17 +14,13 @@ from kohya_gui.anima_lllite_gui import anima_lllite_tab
 from kohya_gui.class_lora_tab import LoRATools
 from kohya_gui.settings_gui import settings_tab
 from kohya_gui.custom_logging import setup_logging
-from kohya_gui.common_gui import (
-    HEADLESS_RECOMMENDATION_MESSAGE,
-    ensure_local_bypasses_proxy,
-    should_recommend_headless,
+from kohya_gui.launcher_common import (
+    build_launch_params,
+    initialize_arg_parser,
+    launch_ui,
+    prepare_startup,
 )
-from kohya_gui.localization_ext import add_javascript
-from kohya_gui.offline_assets import (
-    build_offline_theme,
-    install_offline_template_patches,
-    sanitize_readme_for_about,
-)
+from kohya_gui.offline_assets import build_offline_theme, sanitize_readme_for_about
 
 
 # Function to read file content, suppressing any FileNotFoundError
@@ -107,9 +95,7 @@ def initialize_ui_interface(
             settings_tab(config=config, config_file_path=config_file_path)
         with gr.Tab("About"):
             # About tab to display release information and README content
-            gr.Markdown(f"kohya_ss GUI release {release_info}")
-            with gr.Tab("README"):
-                gr.Markdown(readme_content)
+            about_tab(release_info, readme_content)
 
         # Display release information in a div element
         gr.Markdown(f"<div class='ver-class'>{release_info}</div>")
@@ -119,15 +105,7 @@ def initialize_ui_interface(
 
 # Function to configure and launch the UI
 def UI(**kwargs):
-    # Offline HTML patch first so localization's TemplateResponse wrapper (if any)
-    # still chains through GrRoutesTemplateResponse after CDN/font rewrites.
-    install_offline_template_patches()
-    # Add custom JavaScript if specified
-    add_javascript(kwargs.get("language"))
-    headless = kwargs.get("headless", False)
-    log.info(f"headless: {headless}")
-    if should_recommend_headless(headless):
-        log.warning(HEADLESS_RECOMMENDATION_MESSAGE)
+    headless = prepare_startup(kwargs)
 
     # Load release and README information
     release_info = read_file_content("./.release")
@@ -149,104 +127,9 @@ def UI(**kwargs):
         readme_content,
     )
 
-    # Construct launch parameters using dictionary comprehension
-    launch_params = {
-        "server_name": kwargs.get("listen"),
-        "auth": (
-            (kwargs["username"], kwargs["password"])
-            if kwargs.get("username") and kwargs.get("password")
-            else None
-        ),
-        "server_port": (
-            kwargs.get("server_port", 0) if kwargs.get("server_port", 0) > 0 else None
-        ),
-        "inbrowser": kwargs.get("inbrowser", False),
-        "share": (
-            False if kwargs.get("do_not_share", False) else kwargs.get("share", False)
-        ),
-        "root_path": kwargs.get("root_path", None),
-        "debug": kwargs.get("debug", False),
-        "allowed_paths": config.allowed_paths,
-        # Gradio 6: app-level shell params belong on launch(), not Blocks().
-        **shell_params,
-    }
-
-    # This line filters out any key-value pairs from `launch_params` where the value is `None`, ensuring only valid parameters are passed to the `launch` function.
-    launch_params = {k: v for k, v in launch_params.items() if v is not None}
-
-    exposed = launch_params.get("share") or launch_params.get("server_name") not in (
-        None,
-        "127.0.0.1",
-        "localhost",
-        "::1",
+    launch_ui(
+        ui_interface, build_launch_params(kwargs, config.allowed_paths, shell_params)
     )
-    if exposed and "auth" not in launch_params:
-        log.warning(
-            "The GUI is reachable from other machines (--listen/--share) without --username and --password: "
-            "anyone who can reach it can run training and read or write files as this user."
-        )
-
-    # Gradio's local startup check must not go through an HTTP proxy (#2399)
-    ensure_local_bypasses_proxy(launch_params.get("server_name"))
-
-    # Launch the Gradio interface with the specified parameters
-    ui_interface.launch(**launch_params)
-
-
-# Function to initialize argument parser for command-line arguments
-def initialize_arg_parser():
-    parser = argparse.ArgumentParser()
-    parser.add_argument(
-        "--config",
-        type=str,
-        default="./config.toml",
-        help="Path to the toml config file for interface defaults",
-    )
-    parser.add_argument("--debug", action="store_true", help="Debug on")
-    parser.add_argument(
-        "--listen",
-        type=str,
-        default="127.0.0.1",
-        help="IP to listen on for connections to Gradio",
-    )
-    parser.add_argument(
-        "--username", type=str, default="", help="Username for authentication"
-    )
-    parser.add_argument(
-        "--password", type=str, default="", help="Password for authentication"
-    )
-    parser.add_argument(
-        "--server_port", type=int, default=0, help="Port to run the server listener on"
-    )
-    parser.add_argument("--inbrowser", action="store_true", help="Open in browser")
-    parser.add_argument("--share", action="store_true", help="Share the gradio UI")
-    parser.add_argument(
-        "--headless",
-        action="store_true",
-        help=(
-            "Run without local GUI dialogs: hide file/folder picker buttons and "
-            "skip easygui overwrite confirmation (required for remote/SSH; "
-            "existing models are overwritten without a prompt)"
-        ),
-    )
-    parser.add_argument(
-        "--language", type=str, default=None, help="Set custom language"
-    )
-    parser.add_argument(
-        "--do_not_use_shell",
-        action="store_true",
-        help="Accepted for compatibility; has no effect because commands never use a shell",
-    )
-    parser.add_argument(
-        "--do_not_share", action="store_true", help="Do not share the gradio UI"
-    )
-    parser.add_argument(
-        "--root_path",
-        type=str,
-        default=None,
-        help="`root_path` for Gradio to enable reverse proxy support. e.g. /kohya_ss",
-    )
-    return parser
 
 
 if __name__ == "__main__":
