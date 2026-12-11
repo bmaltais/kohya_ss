@@ -70,14 +70,14 @@ class TestBlip2LoadKwargs(unittest.TestCase):
     def test_model_kwargs_include_revision_and_optional_dtype(self):
         bare = blip2_caption_gui.get_blip2_model_load_kwargs()
         self.assertEqual(bare["revision"], blip2_caption_gui.BLIP2_HF_REVISION)
-        self.assertNotIn("torch_dtype", bare)
+        self.assertNotIn("dtype", bare)
         self.assertNotIn("use_fast", bare)
 
         with_dtype = blip2_caption_gui.get_blip2_model_load_kwargs(
-            torch_dtype="float16-sentinel"
+            dtype="float16-sentinel"
         )
         self.assertEqual(with_dtype["revision"], blip2_caption_gui.BLIP2_HF_REVISION)
-        self.assertEqual(with_dtype["torch_dtype"], "float16-sentinel")
+        self.assertEqual(with_dtype["dtype"], "float16-sentinel")
 
     def test_model_id_constant(self):
         self.assertEqual(blip2_caption_gui.BLIP2_MODEL_ID, "Salesforce/blip2-opt-2.7b")
@@ -121,7 +121,7 @@ class TestLoadModelUsesShippedHelpers(unittest.TestCase):
         model_args, model_kwargs = mock_model_cls.from_pretrained.call_args
         self.assertEqual(model_args[0], blip2_caption_gui.BLIP2_MODEL_ID)
         self.assertEqual(model_kwargs["revision"], blip2_caption_gui.BLIP2_HF_REVISION)
-        self.assertEqual(model_kwargs["torch_dtype"], "float16-sentinel")
+        self.assertEqual(model_kwargs["dtype"], "float16-sentinel")
         self.assertNotIn("use_fast", model_kwargs)
 
         mock_model.to.assert_called_once_with("xpu")

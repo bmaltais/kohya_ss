@@ -48,11 +48,11 @@ def get_blip2_processor_load_kwargs():
     }
 
 
-def get_blip2_model_load_kwargs(torch_dtype=None):
+def get_blip2_model_load_kwargs(dtype=None):
     """Kwargs for Blip2ForConditionalGeneration.from_pretrained."""
     kwargs = {"revision": BLIP2_HF_REVISION}
-    if torch_dtype is not None:
-        kwargs["torch_dtype"] = torch_dtype
+    if dtype is not None:
+        kwargs["dtype"] = dtype
     return kwargs
 
 
@@ -71,7 +71,7 @@ def load_model():
 
     # Initialize the BLIP2 model
     model = Blip2ForConditionalGeneration.from_pretrained(
-        BLIP2_MODEL_ID, **get_blip2_model_load_kwargs(torch_dtype=torch.float16)
+        BLIP2_MODEL_ID, **get_blip2_model_load_kwargs(dtype=torch.float16)
     )
 
     # Move the model to the specified device
