@@ -20,6 +20,7 @@ config (arch-matrix-textual_inversion.md section 3).
 from ..accelerate_launch_fields import accelerate_launch_fields
 from ..arch_scope import scope_archs
 from ..fields import FieldRegistry, FieldSpec, Widget
+from ..ready_defaults import ready_to_train
 from ..run_coercers import with_v1_run_coercers
 from .textual_inversion_derivations import derive as derive_textual_inversion
 from .textual_inversion_fields_generated import TEXTUAL_INVERSION_FIELDS
@@ -61,9 +62,12 @@ GUI_ONLY_FIELDS = [
 _ARCH_SCOPES = {"v2": {"sd_v1v2"}, "v_parameterization": {"sd_v1v2", "sdxl"}}
 
 TEXTUAL_INVERSION_REGISTRY = FieldRegistry(
-    GUI_ONLY_FIELDS
-    + accelerate_launch_fields("textual_inversion")
-    + scope_archs(with_v1_run_coercers(TEXTUAL_INVERSION_FIELDS), _ARCH_SCOPES)
+    ready_to_train(
+        GUI_ONLY_FIELDS
+        + accelerate_launch_fields("textual_inversion")
+        + scope_archs(with_v1_run_coercers(TEXTUAL_INVERSION_FIELDS), _ARCH_SCOPES),
+        "textual_inversion",
+    )
 )
 
 

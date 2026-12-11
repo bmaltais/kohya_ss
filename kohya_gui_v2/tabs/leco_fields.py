@@ -24,6 +24,8 @@ TOML key.
 from ..accelerate_launch_fields import accelerate_launch_fields
 from ..arch_scope import scope_archs
 from ..fields import FieldRegistry, FieldSpec, Widget
+from ..ready_defaults import ready_to_train
+from ..run_coercers import with_v1_run_coercers
 from .leco_derivations import derive as derive_leco
 from .leco_fields_generated import LECO_FIELDS
 
@@ -62,9 +64,12 @@ REQUIRED_CLI_FIELDS = frozenset({"prompts_file"})
 _ARCH_SCOPES = {"v2": {"sd15", "sd2"}, "v_parameterization": {"sd15", "sd2"}}
 
 LECO_REGISTRY = FieldRegistry(
-    GUI_ONLY_FIELDS
-    + accelerate_launch_fields("leco")
-    + scope_archs(LECO_FIELDS, _ARCH_SCOPES)
+    ready_to_train(
+        GUI_ONLY_FIELDS
+        + accelerate_launch_fields("leco")
+        + scope_archs(with_v1_run_coercers(LECO_FIELDS), _ARCH_SCOPES),
+        "leco",
+    )
 )
 
 

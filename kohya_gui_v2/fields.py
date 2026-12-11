@@ -86,7 +86,10 @@ class FieldSpec:
     # {value: {field name: new value}}: when a person picks `value` in this
     # field, the tab sets those other fields (e.g. the Chroma-safe defaults on
     # picking "chroma"). Only a pick triggers it, not opening a config file,
-    # so a loaded value is never overwritten.
+    # so a loaded value is never overwritten. On the `architecture` field the
+    # table is each architecture's defaults, and a pick sets only the fields
+    # still at the previously picked architecture's value, so an edit survives
+    # (see ready_defaults.py and tab_builder.input_set_updates).
     on_input_set: Optional[dict] = None
 
     def supports_arch(self, arch_key: Optional[str]) -> bool:

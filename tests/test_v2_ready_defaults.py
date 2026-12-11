@@ -82,7 +82,8 @@ HEADLINE = {
     },
     "dreambooth": {**COMMON, "learning_rate": 1e-5, "save_model_as": "safetensors"},
     "finetune": {
-        **COMMON,
+        # v1's finetune tab keeps its own scheduler and bucket range.
+        **{**COMMON, "lr_scheduler": "constant", "max_bucket_reso": 1024},
         "learning_rate": 1e-5,
         "save_model_as": "safetensors",
         "dataset_repeats": 40,
@@ -152,7 +153,6 @@ V1_DIFFERENCES = {
     ),
     ("leco", "lr_scheduler_num_cycles"): "v1 blank, sd-scripts' default is 1",
     ("anima_lllite", "lr_scheduler_num_cycles"): "v1 blank, sd-scripts' default is 1",
-    ("lora", "t5xxl_dtype"): "v1 bf16; sd-scripts marks it unsupported (SD3 only)",
 }
 
 
