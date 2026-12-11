@@ -1,3 +1,5 @@
+# Not registered in utilities.py: sd-scripts finetune/blip/med.py does not import
+# on transformers 5. Re-register gradio_blip_caption_gui_tab once upstream ports it.
 import gradio as gr
 import subprocess
 import os
