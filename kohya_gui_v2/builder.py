@@ -30,12 +30,37 @@ _WIDGET_FACTORIES = {
 }
 
 
+class ArchDropdown(gr.Dropdown):
+    """A dropdown whose choices change with the architecture.
+
+    The browser can send an event the value it held just before a response
+    changed the choices (and the reverse), so the server must not reject a
+    value that is outside its current choices: that surfaced as an error toast
+    while opening a config for another architecture. The browser still offers
+    only the architecture's choices.
+    """
+
+    def get_block_name(self) -> str:
+        return "dropdown"  # reuse Dropdown's frontend component
+
+    def preprocess(self, payload):
+        return payload
+
+
+def initial_value(spec, config=None):
+    """The value a spec's component starts with: the persisted GUI default
+    when `config` has one, else the spec default."""
+    return spec.default if config is None else config.get(spec.name, spec.default)
+
+
 def build_components(
     registry: FieldRegistry,
     config=None,
     *,
     elem_id_prefix: Optional[str] = None,
     elem_classes: Optional[list] = None,
+    visible: bool = True,
+    arch_key: Optional[str] = None,
 ) -> "OrderedDict[str, object]":
     """Instantiate one Gradio component per non-gui_only, visible-by-default
     FieldSpec, in registry order. `config` is a GUIConfig-like object
@@ -45,19 +70,27 @@ def build_components(
 
     Optional `elem_id_prefix` (e.g. ``\"v2_lora\"``) yields
     ``elem_id=\"{prefix}_{name}\"``; `elem_classes` are applied to every widget.
+    `visible` is the initial visibility of every widget built; `arch_key` picks
+    the choices of dropdowns whose choices depend on the architecture.
     """
     components: "OrderedDict[str, object]" = OrderedDict()
     for spec in registry:
         factory = _WIDGET_FACTORIES[spec.widget]
-        default = spec.default
-        if config is not None:
-            default = config.get(spec.name, spec.default)
+        if spec.choices_for_arch is not None:
+            factory = ArchDropdown
+        default = initial_value(spec, config)
+        if spec.choices_for_arch is not None:
+            default = spec.choice_for_arch(arch_key, default)
 
-        kwargs = {"value": default, "label": spec.label or spec.name}
+        kwargs = {
+            "value": default,
+            "label": spec.label or spec.name,
+            "visible": visible,
+        }
         if spec.info:
             kwargs["info"] = spec.info
         if spec.widget in (Widget.DROPDOWN,) and spec.choices is not None:
-            kwargs["choices"] = spec.choices
+            kwargs["choices"] = spec.choices_for(arch_key)
             if spec.name in CURATED_ALLOW_CUSTOM:
                 kwargs["allow_custom_value"] = True
         if spec.widget is Widget.SLIDER:

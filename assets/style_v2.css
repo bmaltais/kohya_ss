@@ -272,6 +272,19 @@
     display: none !important;
 }
 
+/* ── filter clear button: sits beside the filter box in the toolbar and lines
+   up with the input rather than the label above it ──────────────────────── */
+.v2-toolbar {
+    align-items: flex-end;
+}
+.v2-filter-clear {
+    flex: 0 0 auto;
+    width: 2.5rem;
+    min-width: 2.5rem;
+    max-width: 2.5rem;
+    padding: 0;
+}
+
 /* ── filter map host: zero-footprint data carrier for the filter JS ────── */
 .v2-filter-map-host {
     display: none !important;

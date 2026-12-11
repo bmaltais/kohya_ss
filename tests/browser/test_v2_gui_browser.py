@@ -21,7 +21,7 @@ from kohya_gui_v2.tabs.anima_lllite_fields import ANIMA_LLLITE_REGISTRY
 from kohya_gui_v2.tabs.dreambooth_fields import DREAMBOOTH_REGISTRY
 from kohya_gui_v2.tabs.finetune_fields import FINETUNE_REGISTRY
 from kohya_gui_v2.tabs.leco_fields import LECO_REGISTRY
-from kohya_gui_v2.tabs.lora_fields import LORA_REGISTRY
+from kohya_gui_v2.tabs.lora_fields import ARCHITECTURE_CHOICES, LORA_REGISTRY
 from kohya_gui_v2.tabs.textual_inversion_fields import TEXTUAL_INVERSION_REGISTRY
 
 # (tab label, training type, registry, default architecture)
@@ -38,7 +38,7 @@ TABS = [
 LORA_TYPE_FOR_ARCH = {"flux1": "Flux1"}
 
 
-def expected_visible(training_type, registry, arch):
+def expected_visible(training_type, registry, arch, lora_type=None):
     """Field ids that must be visible for `arch` with every field at default.
 
     Written out here, from the specs' own `archs` and `visible_when`, rather
@@ -47,8 +47,8 @@ def expected_visible(training_type, registry, arch):
     """
     specs = [s for s in registry if s.name not in ("architecture", "training_type")]
     raw = {s.name: s.default for s in specs}
-    if arch in LORA_TYPE_FOR_ARCH and training_type == "lora":
-        raw["LoRA_type"] = LORA_TYPE_FOR_ARCH[arch]
+    if training_type == "lora":
+        raw["LoRA_type"] = lora_type or LORA_TYPE_FOR_ARCH.get(arch, "Standard")
     return {
         f"v2_{training_type}_{s.name}"
         for s in specs
@@ -182,11 +182,29 @@ def test_first_page_shows_only_default_architecture_fields(page):
     assert not page.browser_errors
 
 
+def test_headless_has_no_browse_buttons_and_never_opens_a_dialog(page):
+    """`--headless` (as the fixture runs it) shows no Browse buttons, and Open
+    or Save with no path warns instead of raising a native file dialog. A
+    dialog would raise a TclError here (no display), which conftest fails on
+    through the GUI log."""
+    open_sections(page, "lora")
+    assert visible_fields(page, "lora")
+    assert page.locator(".v2-path-browse:visible").count() == 0
+
+    page.locator(".v2-config .label-wrap").first.click()
+    for name in ("Open", "Save"):
+        page.locator(".v2-config button", has_text=name).first.click()
+        page.locator(".toast-body", has_text="Headless").first.wait_for()
+        page.locator(".toast-body .toast-close, .toast-close").first.click()
+    # The page still works: the architecture dropdown still opens.
+    page.locator("#v2_lora_architecture input").click()
+    assert page.locator("ul[role=listbox] li").count() == len(ARCHITECTURE_CHOICES)
+    assert not page.browser_errors
+
+
 def _check_architecture(page, arch):
     choose_architecture(page, "lora", arch)
     expected = expected_visible("lora", LORA_REGISTRY, arch)
-    # Wait for the switch to land (the arch's own fields are the signal).
-    eventually(lambda: visible_fields(page, "lora") & expected, expected)
     open_sections(page, "lora")
     seen = eventually(lambda: visible_fields(page, "lora"), expected)
     assert seen == expected, (arch, sorted(seen ^ expected))
@@ -198,6 +216,8 @@ def _check_architecture(page, arch):
         )
         assert (f"v2_lora_{name}" in seen) == should_show, (arch, name)
 
+    if arch == "sdxl":
+        return  # its LoRA types are covered in test_v2_visibility.py
     types = lora_type_options(page)
     if arch == "flux1":
         assert types[:2] == ["Flux1", "Flux1 OFT"], types
@@ -208,11 +228,40 @@ def _check_architecture(page, arch):
         assert not {"Flux1", "Flux1 OFT", "Lumina", "Anima"} & set(types), types
 
 
-def test_switching_lora_architecture(page):
-    """The dropdown shows and hides the right fields, rows and LoRA types."""
+def open_config(page, path):
+    """Type `path` in the tab's Configuration File box and press Open."""
+    page.locator(".v2-config .label-wrap").first.click()
+    box = page.locator(".v2-config input, .v2-config textarea").first
+    box.wait_for(state="visible")
+    # Gradio takes the typed value a moment after the input event (and after
+    # the accordion has rendered); a click straight away runs Open on "".
+    page.wait_for_timeout(300)
+    box.fill(str(path))
+    page.wait_for_timeout(300)
+    page.locator(".v2-config button", has_text="Open").first.click()
+
+
+def test_switching_lora_architecture(page, tmp_path):
+    """The dropdown, and Open, show and hide the right fields, rows and types."""
     open_sections(page, "lora")
     for arch in ("sdxl", "flux1", "sd15"):
         _check_architecture(page, arch)
+
+    # A config for another architecture lands on its fields and a LoRA type
+    # that architecture offers (the server never rejects the type in flight).
+    config = tmp_path / "flux.toml"
+    config.write_text('architecture = "flux1"\nLoRA_type = "Flux1 OFT"\n')
+    open_config(page, config)
+    expected = expected_visible("lora", LORA_REGISTRY, "flux1", "Flux1 OFT")
+    arch_box = page.locator("#v2_lora_architecture input")
+    assert eventually(arch_box.input_value, "flux1") == "flux1"
+    open_sections(page, "lora")
+    seen = eventually(lambda: visible_fields(page, "lora"), expected)
+    assert seen == expected, sorted(seen ^ expected)
+    assert page.locator("#v2_lora_LoRA_type input").input_value() == "Flux1 OFT"
+    assert {"v2_lora_clip_l", "v2_lora_t5xxl", "v2_lora_ae"} <= seen
+    assert "v2_lora_v2" not in seen
+    assert not page.browser_errors
 
 
 def _filter_box(page):

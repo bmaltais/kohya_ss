@@ -18,6 +18,7 @@ config (arch-matrix-textual_inversion.md section 3).
 """
 
 from ..accelerate_launch_fields import accelerate_launch_fields
+from ..arch_scope import scope_archs
 from ..fields import FieldRegistry, FieldSpec, Widget
 from .textual_inversion_derivations import derive as derive_textual_inversion
 from .textual_inversion_fields_generated import TEXTUAL_INVERSION_FIELDS
@@ -40,6 +41,7 @@ GUI_ONLY_FIELDS = [
         widget=Widget.TEXTBOX,
         default="textual_inversion",
         gui_only=True,
+        hidden=True,
         group="architecture",
         training_types=frozenset({"textual_inversion"}),
     ),
@@ -53,10 +55,14 @@ GUI_ONLY_FIELDS = [
     ),
 ]
 
+# sd-scripts reads `v2` only on its SD1/SD2 trainers and `v_parameterization`
+# there and on SDXL; the generated specs mark both as universal.
+_ARCH_SCOPES = {"v2": {"sd_v1v2"}, "v_parameterization": {"sd_v1v2", "sdxl"}}
+
 TEXTUAL_INVERSION_REGISTRY = FieldRegistry(
     GUI_ONLY_FIELDS
     + accelerate_launch_fields("textual_inversion")
-    + TEXTUAL_INVERSION_FIELDS
+    + scope_archs(TEXTUAL_INVERSION_FIELDS, _ARCH_SCOPES)
 )
 
 

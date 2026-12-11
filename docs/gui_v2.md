@@ -29,6 +29,23 @@ Same CLI flags as the existing `kohya_gui.py` (`--config`, `--listen`,
 `--server_port`, `--inbrowser`, `--share`, `--headless`). All six training
 tabs render, plus a "Preview" placeholder tab.
 
+## Architecture visibility and the filter
+
+Each tab opens with the fields of its default architecture only; switching the
+Architecture dropdown (or Open) shows and hides fields, sections and rows, and
+the LoRA type dropdown offers only the types that architecture can train.
+`kohya_gui_v2/visibility.py` holds the rules. `v2` and `v_parameterization` are
+scoped to the architectures sd-scripts reads them for in each tab's
+`*_fields.py` (`arch_scope.py`), so regenerating `*_fields_generated.py` does
+not undo it.
+
+"Filter parameters" matches a setting's name, label and help as you type, shows
+only those, and opens their sections. The clear button, Esc, or deleting the
+text restores the page exactly as it was, open sections included. The filter
+runs in the browser (`assets/js/v2_filter.js`).
+
+Browser tests: `uv run pytest -m browser tests/browser` (see `tests/AGENTS.md`).
+
 ## The TOML round-trip contract
 
 Every v2 tab's Save button writes a **flat TOML file** whose keys equal the

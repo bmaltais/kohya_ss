@@ -22,6 +22,9 @@ import pytest
 BROWSER_DIR = Path(__file__).resolve().parent
 REPO_ROOT = BROWSER_DIR.parents[1]
 STARTUP_TIMEOUT_S = 90
+# Text in the GUI's own log that fails the module. With no display, any native
+# dialog attempt (Tk) raises TclError "no display name".
+SERVER_LOG_ERRORS = ("Traceback", "TclError", "no display name")
 
 
 def pytest_configure(config):
@@ -76,6 +79,12 @@ def gui_url(tmp_path_factory):
     log = work / "gui.log"
     port = _free_port()
     env = dict(os.environ, GRADIO_ANALYTICS_ENABLED="False")
+    # The Open / Save / Browse buttons raise a native file dialog (Tk) when no
+    # path is given. A test must never reach the owner's screen, so the GUI
+    # gets no display: a dialog attempt (a regression) raises TclError "no
+    # display name" instead, which the log check below fails on.
+    for display_var in ("DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY"):
+        env.pop(display_var, None)
     with open(log, "wb") as log_file:
         proc = subprocess.Popen(
             [
@@ -104,6 +113,12 @@ def gui_url(tmp_path_factory):
             except subprocess.TimeoutExpired:
                 proc.kill()
                 proc.wait()
+    # A server-side error (a rejected value, a failed event, a native dialog
+    # that found no display) never reaches the browser's console, so read it
+    # from the server's own log.
+    text = log.read_text()
+    found = [marker for marker in SERVER_LOG_ERRORS if marker in text]
+    assert not found, f"GUI log has {found}:\n{text[-3000:]}"
 
 
 @pytest.fixture(scope="module")

@@ -54,3 +54,5 @@ sd-scripts
 venv
 venv*
 .python-version
+# Gradio writes a type stub beside a module that defines a Component subclass
+kohya_gui_v2/*.pyi

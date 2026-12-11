@@ -15,6 +15,7 @@ which script runs (matrix line 16).
 """
 
 from ..accelerate_launch_fields import accelerate_launch_fields
+from ..arch_scope import scope_archs
 from ..fields import FieldRegistry, FieldSpec, Widget
 from .dreambooth_derivations import derive as derive_dreambooth
 from .dreambooth_fields_generated import DREAMBOOTH_FIELDS
@@ -37,13 +38,20 @@ GUI_ONLY_FIELDS = [
         widget=Widget.TEXTBOX,
         default="dreambooth",
         gui_only=True,
+        hidden=True,
         group="architecture",
         training_types=frozenset({"dreambooth"}),
     ),
 ]
 
+# sd-scripts reads `v2` only on its SD1/SD2 trainers and `v_parameterization`
+# there and on SDXL; the generated specs mark both as universal.
+_ARCH_SCOPES = {"v2": {"sd15", "sd2"}, "v_parameterization": {"sd15", "sd2", "sdxl"}}
+
 DREAMBOOTH_REGISTRY = FieldRegistry(
-    GUI_ONLY_FIELDS + accelerate_launch_fields("dreambooth") + DREAMBOOTH_FIELDS
+    GUI_ONLY_FIELDS
+    + accelerate_launch_fields("dreambooth")
+    + scope_archs(DREAMBOOTH_FIELDS, _ARCH_SCOPES)
 )
 
 

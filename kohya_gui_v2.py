@@ -46,6 +46,8 @@ def initialize_ui_interface(config, release_info, headless=False):
         except Exception:
             enable_info_tooltip = True
     info_tooltip_js = read_file_content("./assets/js/info_tooltip.js")
+    # Live parameter filter (typing, the clear button, Esc), browser-side only.
+    filter_js = read_file_content("./assets/js/v2_filter.js")
     # Native browser tooltip for the path-field Browse buttons (Gradio's
     # Button has no info= slot). Delegated on mouseover -- like
     # info_tooltip.js -- rather than a DOMContentLoaded pass, since these
@@ -67,6 +69,7 @@ document.addEventListener("mouseover", function (e) {
         f"</script>"
         f'<script type="text/javascript">{info_tooltip_js}</script>'
         f'<script type="text/javascript">{path_browse_tooltip_js}</script>'
+        f'<script type="text/javascript">{filter_js}</script>'
     )
 
     # Gradio 6 moved app-level shell params (css/head/theme) from Blocks() to

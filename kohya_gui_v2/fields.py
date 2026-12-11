@@ -73,12 +73,33 @@ class FieldSpec:
     to_toml: Optional[Callable[[Any], Any]] = None
     from_toml: Optional[Callable[[Any], Any]] = None
     visible_when: Optional[VisibleWhen] = None
+    # GUI-only bookkeeping value that must exist as a component (so it takes
+    # part in save/open) but never renders, e.g. the raw `training_type`.
+    hidden: bool = False
+    # For dropdowns whose valid choices depend on the architecture (e.g. the
+    # LoRA type): maps an architecture key to the choices offered for it.
+    # `choices` stays the full list (used to validate loaded values).
+    choices_for_arch: Optional[Callable[[Optional[str]], list]] = None
 
     def supports_arch(self, arch_key: Optional[str]) -> bool:
         return self.archs is None or arch_key is None or arch_key in self.archs
 
     def supports_visibility(self, raw_values: dict) -> bool:
         return self.visible_when is None or self.visible_when.predicate(raw_values)
+
+    def choices_for(self, arch_key: Optional[str]) -> Optional[list]:
+        """Choices offered for `arch_key` (the full list when not arch-scoped)."""
+        if self.choices_for_arch is None or arch_key is None:
+            return self.choices
+        return self.choices_for_arch(arch_key)
+
+    def choice_for_arch(self, arch_key: Optional[str], current: Any) -> Any:
+        """`current` when the architecture offers it, else the architecture's
+        default pick: the spec default if offered, otherwise the first choice."""
+        choices = self.choices_for(arch_key)
+        if not choices or current in choices:
+            return current
+        return self.default if self.default in choices else choices[0]
 
     def supports_training_type(self, training_type: Optional[str]) -> bool:
         return (

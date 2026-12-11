@@ -31,7 +31,7 @@ from kohya_gui.common_gui import (
     setup_environment,
 )
 
-from .builder import build_components
+from .builder import build_components, initial_value
 from .config_io import build_run_config, load_config, save_config
 from .fields import FieldRegistry, FieldSpec
 from .layout_map import (
@@ -43,6 +43,13 @@ from .layout_map import (
 )
 from .legacy_import import import_json
 from .registry import SD_SCRIPTS_BACKEND
+from .visibility import (
+    field_visibility,
+    group_visibility,
+    resolve_values,
+    section_of,
+    section_visibility,
+)
 
 # Cap inputs per gr.Row (legacy GUI typically packs 2–4)
 _MAX_PER_ROW = 4
@@ -105,126 +112,35 @@ def _accelerate_launch_flags(values: dict) -> list:
     return flags
 
 
-def _filter_js(training_type: str) -> str:
-    """Client-side filter scoped to one training tab.
+def pick_save_path(path: str, save_as: bool, headless: bool) -> str:
+    """The file to save to; "" for none. A native dialog only when a person
+    is at the machine: headless never opens one (v1 hides the buttons), it
+    needs a typed path."""
+    if path and not save_as:
+        return path
+    if headless:
+        gr.Warning("Headless: type the config file path to save to.")
+        return ""
+    return get_saveasfile_path(
+        path, defaultextension=".toml", extension_name="TOML files (*.toml)"
+    )
 
-    Matches against a pre-built haystack per elem_id; only toggles the
-    ``v2-filter-hidden`` class so Gradio arch visibility (inline styles)
-    is never overwritten.
 
-    Hiding happens at three nested levels so a non-matching field never
-    leaves a visible trace of itself behind:
-      1. the field's "hideable unit" -- its own ``.v2-field`` for a bare
-         field, or the wrapping ``.v2-path-row`` for a path field (so its
-         Browse button, which carries no searchable text of its own, hides
-         together with the field instead of being orphaned);
-      2. the shared ``.v2-row-group`` (the Row/Column `_pack_rows` packed it
-         into) collapses entirely once every hideable unit inside it is
-         hidden, instead of leaving an empty slim box;
-      3. the enclosing accordion section, as before.
-    """
-    # training_type is a safe identifier (snake_case); interpolate into JS
-    return f"""
-(query) => {{
-  const q = (query || "").toLowerCase().trim();
-  const filterNode = document.getElementById("v2_{training_type}_filter");
-  let root = filterNode ? filterNode.closest(".v2-training-tab") : null;
-  root = root || document;
-  const mapEl = root.querySelector("[data-v2-filter-map]");
-  let haystack = {{}};
-  if (mapEl) {{
-    try {{ haystack = JSON.parse(mapEl.getAttribute("data-v2-filter-map") || "{{}}"); }}
-    catch (e) {{ haystack = {{}}; }}
-  }}
-  const fields = root.querySelectorAll(".v2-field");
-  const rowGroups = root.querySelectorAll(".v2-row-group");
-  const openStateKey = "data-v2-filter-prev-open";
-  const accordions = root.querySelectorAll(".v2-section");
-
-  if (q) {{
-    accordions.forEach((acc) => {{
-      if (!acc.hasAttribute(openStateKey)) {{
-        const lw = acc.querySelector(".label-wrap");
-        const isOpen = lw ? lw.classList.contains("open") : true;
-        acc.setAttribute(openStateKey, isOpen ? "1" : "0");
-      }}
-    }});
-  }}
-
-  if (!q) {{
-    fields.forEach((el) => el.classList.remove("v2-filter-hidden"));
-    root.querySelectorAll(".v2-path-row").forEach((el) => el.classList.remove("v2-filter-hidden"));
-    rowGroups.forEach((el) => el.classList.remove("v2-filter-hidden"));
-  }}
-
-  const matchCount = new Map();
-  accordions.forEach((acc) => matchCount.set(acc, 0));
-
-  fields.forEach((el) => {{
-    let id = el.id || "";
-    if (!id) {{
-      const withId = el.closest("[id]");
-      if (withId) id = withId.id;
-    }}
-    if (!haystack[id]) {{
-      for (const key of Object.keys(haystack)) {{
-        try {{
-          if (el.id === key || (el.closest && el.closest("#" + CSS.escape(key)))) {{
-            id = key;
-            break;
-          }}
-        }} catch (e) {{ /* ignore invalid selectors */ }}
-      }}
-    }}
-    const hay = (haystack[id] || id || el.innerText || "").toLowerCase();
-    const match = !q || hay.includes(q);
-    // Hide at the path-row level (field + Browse button together) when the
-    // field is wrapped in one; otherwise hide the field itself.
-    const hideTarget = el.closest(".v2-path-row") || el;
-    if (match) hideTarget.classList.remove("v2-filter-hidden");
-    else if (q) hideTarget.classList.add("v2-filter-hidden");
-    const section = el.closest(".v2-section");
-    if (section && match) matchCount.set(section, (matchCount.get(section) || 0) + 1);
-  }});
-
-  if (q) {{
-    rowGroups.forEach((group) => {{
-      const units = group.querySelectorAll(".v2-field, .v2-path-row");
-      let anyVisible = false;
-      units.forEach((u) => {{
-        if (!u.classList.contains("v2-filter-hidden")) anyVisible = true;
-      }});
-      if (anyVisible) group.classList.remove("v2-filter-hidden");
-      else group.classList.add("v2-filter-hidden");
-    }});
-  }}
-
-  accordions.forEach((acc) => {{
-    if (!q) {{
-      acc.classList.remove("v2-filter-hidden");
-      const prev = acc.getAttribute(openStateKey);
-      const lw = acc.querySelector(".label-wrap");
-      // Restore prior open/closed by clicking Gradio's accordion header.
-      // Relies on Gradio-internal .label-wrap.open DOM — may need a revisit
-      // on major Gradio upgrades; class-only hide/show is the hard requirement.
-      if (prev !== null && lw) {{
-        const shouldOpen = prev === "1";
-        const isOpen = lw.classList.contains("open");
-        if (shouldOpen !== isOpen) lw.click();
-        acc.removeAttribute(openStateKey);
-      }}
-      return;
-    }}
-    const count = matchCount.get(acc) || 0;
-    if (count === 0) acc.classList.add("v2-filter-hidden");
-    else {{
-      acc.classList.remove("v2-filter-hidden");
-      const lw = acc.querySelector(".label-wrap");
-      if (lw && !lw.classList.contains("open")) lw.click();
-    }}
-  }});
-}}
-"""
+def pick_open_path(path: str, headless: bool) -> str:
+    """The existing file to open; "" for none. Never a dialog when headless."""
+    if path and os.path.isfile(path):
+        return path
+    if headless:
+        gr.Warning(
+            "Headless: type the path of an existing config file to open."
+            if not path
+            else f"Config file not found: {path}"
+        )
+        return ""
+    path = get_file_path(
+        path, default_extension=".toml .json", extension_name="TOML/JSON files"
+    )
+    return path if path and os.path.isfile(path) else ""
 
 
 def _specs_for_layout(registry: FieldRegistry) -> list[FieldSpec]:
@@ -243,7 +159,7 @@ def _group_specs_by_section(
     buckets: dict[str, list[FieldSpec]] = {s: [] for s in SECTION_ORDER}
     extra: dict[str, list[FieldSpec]] = {}
     for spec in specs:
-        section = spec.group or layout_for(spec.name).section
+        section = section_of(spec)
         if section not in buckets:
             extra.setdefault(section, []).append(spec)
         else:
@@ -363,39 +279,71 @@ def build_training_tab(
                 elem_classes=["v2-filter"],
                 scale=3,
             )
+            # Click and Esc handling live in assets/js/v2_filter.js, with the
+            # rest of the filter, so this button needs no Python event.
+            gr.Button(
+                "✕",
+                elem_id=f"v2_{training_type}_filter_clear",
+                elem_classes=["v2-filter-clear"],
+                scale=0,
+                min_width=0,
+            )
 
         layout_specs = _specs_for_layout(registry)
         by_section = _group_specs_by_section(layout_specs)
+
+        # Visibility is decided before anything is built, so every component
+        # (and the row, section and Browse button around it) is created with
+        # the right `visible` and the first page load already shows only what
+        # the default architecture uses.
+        arch_default = architecture.value
+        initial_specs = [s for s in registry if s.name != "architecture"]
+        initial_raw = resolve_values(
+            initial_specs,
+            arch_default,
+            {s.name: initial_value(s, config) for s in initial_specs},
+        )
+        initial_visible = field_visibility(initial_specs, arch_default, initial_raw)
 
         components: dict = {}
         path_buttons: dict = {}
         path_rows: dict = {}
         section_accordions: dict = {}
+        row_groups: list = []  # (Row/Column, [field names]) in build order
         filter_haystack: dict[str, str] = {}
+        filter_sections: dict[str, str] = {}
 
         for section, section_specs in by_section.items():
             title = SECTION_TITLES.get(section, section.replace("_", " ").title())
             is_open = section in OPEN_BY_DEFAULT
+            section_id = f"v2_{training_type}_section_{section}"
             with gr.Accordion(
                 title,
                 open=is_open,
+                visible=any(initial_visible[s.name] for s in section_specs),
                 elem_classes=["v2-section", f"v2-section-{section}"],
-                elem_id=f"v2_{training_type}_section_{section}",
+                elem_id=section_id,
             ) as acc:
-                # data attribute for filter JS (Gradio may not pass arbitrary attrs;
-                # we also mirror via a hidden HTML map below)
                 section_accordions[section] = acc
                 # Cluster shared row keys before packing (registry order is alpha)
                 for row_specs in _pack_rows(_sort_specs_for_rows(section_specs)):
-                    # "v2-row-group" is always present (Row or Column) so the
-                    # filter can collapse the whole packed row once every
-                    # field inside it is hidden, instead of leaving an empty
-                    # slim box (the previously-observed "residual lines").
+                    # "v2-row-group" is always present (Row or Column) so a
+                    # packed row whose fields are all hidden (by architecture
+                    # or by the filter) collapses instead of leaving an empty
+                    # slim box.
+                    group_names = [s.name for s in row_specs]
+                    group_visible = any(initial_visible[n] for n in group_names)
                     ctx = (
-                        gr.Row(elem_classes=["v2-field-row", "v2-row-group"])
+                        gr.Row(
+                            elem_classes=["v2-field-row", "v2-row-group"],
+                            visible=group_visible,
+                        )
                         if len(row_specs) > 1
-                        else gr.Column(elem_classes=["v2-row-group"])
+                        else gr.Column(
+                            elem_classes=["v2-row-group"], visible=group_visible
+                        )
                     )
+                    row_groups.append((ctx, group_names))
                     with ctx:
                         for spec in row_specs:
                             # Single-spec registry so build_components stays pure
@@ -411,7 +359,12 @@ def build_training_tab(
                             # `components` so it never enters the
                             # registry-order wiring contract.
                             path_row = (
-                                gr.Row(elem_classes=["v2-path-row"]) if kind else None
+                                gr.Row(
+                                    elem_classes=["v2-path-row"],
+                                    visible=initial_visible[spec.name],
+                                )
+                                if kind
+                                else None
                             )
                             if kind:
                                 path_rows[spec.name] = path_row
@@ -422,6 +375,8 @@ def build_training_tab(
                                     config=config,
                                     elem_id_prefix=f"v2_{training_type}",
                                     elem_classes=["v2-field"],
+                                    visible=initial_visible[spec.name],
+                                    arch_key=arch_default,
                                 )
                                 if kind:
                                     textbox = next(iter(built.values()))
@@ -436,6 +391,8 @@ def build_training_tab(
                                         icon,
                                         scale=0,
                                         min_width=0,
+                                        visible=initial_visible[spec.name]
+                                        and not headless,
                                         elem_classes=[
                                             "v2-path-browse",
                                             f"v2-path-browse-{kind}",
@@ -458,16 +415,18 @@ def build_training_tab(
                                 lay = layout_for(name)
                                 label = lay.label or spec.label or name
                                 info = lay.info or spec.info or ""
-                                filter_haystack[f"v2_{training_type}_{name}"] = (
-                                    f"{name} {label} {info}"
-                                )
+                                field_id = f"v2_{training_type}_{name}"
+                                filter_haystack[field_id] = f"{name} {label} {info}"
+                                filter_sections[field_id] = section_id
 
         # Haystack for filter JS (escaped into a data attribute)
         hay_attr = html.escape(json.dumps(filter_haystack), quote=True)
+        sec_attr = html.escape(json.dumps(filter_sections), quote=True)
         gr.HTML(
             value=(
                 f'<div style="display:none" class="v2-filter-map" '
-                f'data-v2-filter-map="{hay_attr}"></div>'
+                f'data-v2-filter-map="{hay_attr}" '
+                f'data-v2-section-map="{sec_attr}"></div>'
             ),
             visible=True,
             elem_classes=["v2-filter-map-host"],
@@ -498,33 +457,50 @@ def build_training_tab(
     path_button_names = [n for n in ordered_names if n in path_buttons]
     path_button_components = [path_buttons[n] for n in path_button_names]
     path_row_components = [path_rows[n] for n in path_button_names]
-
-    def _spec_visible(spec: FieldSpec, arch_key, raw_values: dict) -> bool:
-        return spec.supports_arch(arch_key) and spec.supports_visibility(raw_values)
+    # Packed rows (and single-field columns) hide with their last visible
+    # field, so a row of hidden fields leaves no blank gap.
+    group_components = [g for g, _ in row_groups]
+    group_names = [names for _, names in row_groups]
 
     def apply_visibility(arch_key, *component_values):
-        raw_values = dict(zip(ordered_names, component_values))
-        field_visible = {
-            spec.name: _spec_visible(spec, arch_key, raw_values) for spec in ordered_specs
-        }
-        field_updates = [gr.update(visible=field_visible[spec.name]) for spec in ordered_specs]
-        # Hide empty accordions
-        section_visible = {s: False for s in section_keys}
+        raw_values = resolve_values(
+            ordered_specs, arch_key, dict(zip(ordered_names, component_values))
+        )
+        field_visible = field_visibility(ordered_specs, arch_key, raw_values)
+        field_updates = []
         for spec in ordered_specs:
-            if field_visible[spec.name]:
-                sec = spec.group or layout_for(spec.name).section
-                if sec in section_visible:
-                    section_visible[sec] = True
-        acc_updates = [gr.update(visible=section_visible[s]) for s in section_keys]
-        button_updates = [gr.update(visible=field_visible[n]) for n in path_button_names]
+            update = {"visible": field_visible[spec.name]}
+            if spec.choices_for_arch is not None:
+                # Offer only this architecture's choices, and move off a value
+                # (e.g. a Flux LoRA type on sd15) that it does not offer.
+                update["choices"] = spec.choices_for(arch_key)
+                update["value"] = raw_values[spec.name]
+            field_updates.append(gr.update(**update))
+        section_visible = section_visibility(ordered_specs, field_visible)
+        section_updates = [gr.update(visible=section_visible[k]) for k in section_keys]
+        # No native Browse dialog when headless (v1 hides them too).
+        button_updates = [
+            gr.update(visible=field_visible[n] and not headless)
+            for n in path_button_names
+        ]
         row_updates = [gr.update(visible=field_visible[n]) for n in path_button_names]
-        return field_updates + acc_updates + button_updates + row_updates
+        group_updates = [
+            gr.update(visible=v) for v in group_visibility(group_names, field_visible)
+        ]
+        return (
+            field_updates
+            + section_updates
+            + button_updates
+            + row_updates
+            + group_updates
+        )
 
     arch_outputs = (
         ordered_components
         + section_components
         + path_button_components
         + path_row_components
+        + group_components
     )
     # Components whose current value some spec's visibility depends on must
     # also trigger a recompute (not just the architecture dropdown) -- e.g. a
@@ -550,15 +526,8 @@ def build_training_tab(
             outputs=arch_outputs,
         )
 
-    # Client-side filter (Route A): .input fires on user typing only (not
-    # programmatic value updates during Open), and has no outputs so the JS
-    # cannot echo the value back into a re-trigger loop.
-    filter_box.input(
-        fn=None,
-        js=_filter_js(training_type),
-        inputs=[filter_box],
-        outputs=None,
-    )
+    # The live filter (typing, the clear button, Esc) runs entirely in the
+    # browser: see assets/js/v2_filter.js.
 
     def _build_values(arch_key, *component_values):
         raw = dict(zip(ordered_names, component_values))
@@ -568,23 +537,15 @@ def build_training_tab(
 
     def do_save(arch_key, path, save_as, *component_values):
         values = _build_values(arch_key, *component_values)
-        if save_as or not path:
-            path = get_saveasfile_path(
-                path, defaultextension=".toml", extension_name="TOML files (*.toml)"
-            )
+        path = pick_save_path(path, save_as, headless)
         if not path:
             return gr.Textbox()
         save_config(registry, values, path)
         return gr.Textbox(value=path)
 
     def do_open(path):
-        if not path or not os.path.isfile(path):
-            path = get_file_path(
-                path,
-                default_extension=".toml .json",
-                extension_name="TOML/JSON files",
-            )
-        if not path or not os.path.isfile(path):
+        path = pick_open_path(path, headless)
+        if not path:
             return (
                 [gr.Textbox()]
                 + [gr.update() for _ in ordered_components]
@@ -602,11 +563,16 @@ def build_training_tab(
         else:
             values = load_config(registry, path)
             arch_key = values.get("architecture", default_arch)
-        return (
-            [gr.Textbox(value=path)]
-            + [gr.update(value=values.get(n)) for n in ordered_names]
-            + [gr.Dropdown(value=arch_key)]
-        )
+        # An architecture-scoped dropdown gets its choices in the same update
+        # as its value, so the value is always one of the choices on the page.
+        updates = []
+        for spec in ordered_specs:
+            update = {"value": values.get(spec.name)}
+            if spec.choices_for_arch is not None:
+                update["choices"] = spec.choices_for(arch_key)
+                update["value"] = spec.choice_for_arch(arch_key, update["value"])
+            updates.append(gr.update(**update))
+        return [gr.Textbox(value=path)] + updates + [gr.Dropdown(value=arch_key)]
 
     def _missing_required_fields(values: dict) -> list[str]:
         """Fields that are always required for a real run but silently
