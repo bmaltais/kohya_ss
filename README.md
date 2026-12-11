@@ -72,9 +72,10 @@ You can run `kohya_ss` either **locally on your machine** or via **cloud-based s
 | Linux x86_64 (NVIDIA)            | `./gui-uv.sh`                 | [uv_linux.md](./docs/Installation/uv_linux.md)     |
 | Linux x86_64 (AMD ROCm)          | `./gui-uv.sh --use-rocm`      | [uv_linux.md](./docs/Installation/uv_linux.md)     |
 | Linux x86_64 (Intel Arc)         | `./gui-uv.sh --use-ipex`      | [uv_linux.md](./docs/Installation/uv_linux.md)     |
+| Linux aarch64 (NVIDIA, DGX Spark) | `./gui-uv.sh`                | [uv_linux.md](./docs/Installation/uv_linux.md#linux-arm64-nvidia-dgx-spark--gb10) |
 | macOS (Apple Silicon)            | `./gui-uv.sh`                 | [uv_macos.md](./docs/Installation/uv_macos.md)     |
 
-Linux ARM64 and Intel Macs are not supported.
+Intel Macs and Linux ARM64 without an NVIDIA GPU are not supported.
 
 ### Cloud Installation Overview
 
