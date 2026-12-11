@@ -1231,7 +1231,7 @@ def train_model(
         "optimizer_args": str(optimizer_args).replace('"', "").split(),
         "output_dir": output_dir,
         "output_name": output_name,
-        "persistent_data_loader_workers": int(persistent_data_loader_workers),
+        "persistent_data_loader_workers": bool(persistent_data_loader_workers),
         "pretrained_model_name_or_path": pretrained_model_name_or_path,
         "random_crop": random_crop,
         "resolution": max_resolution,

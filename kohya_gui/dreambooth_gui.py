@@ -1041,7 +1041,7 @@ def train_model(
         "optimizer_type": optimizer,
         "output_dir": output_dir,
         "output_name": output_name,
-        "persistent_data_loader_workers": int(persistent_data_loader_workers),
+        "persistent_data_loader_workers": bool(persistent_data_loader_workers),
         "pretrained_model_name_or_path": pretrained_model_name_or_path,
         "prior_loss_weight": prior_loss_weight,
         "random_crop": random_crop,
