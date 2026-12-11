@@ -403,6 +403,7 @@ This entry collects what is on the `dev` branch. The version number is set when 
 - Linux ARM64 with an NVIDIA GPU, such as the DGX Spark (GB10), is supported. There is no `xformers` there, so training uses PyTorch's built-in attention (#3627).
 - Install guide for macOS Apple Silicon, and ROCm and Intel Arc steps in the Linux guide (#3622).
 - The repository has a `dev` branch that collects the next release. Pull requests target `dev`, and CI runs the tests on every pull request (#3628). See [CONTRIBUTING.md](CONTRIBUTING.md).
+- CI runs the tests on Linux and Windows, plus a short CPU training run on both. A GPU smoke test (`tests/smoke`) trains a few steps of every training mode before each release (#3621, #3631, #3632).
 - A test checks the training command and TOML of every shipped preset against the sd-scripts argument parsers (#3623).
 
 **Security**
@@ -428,6 +429,12 @@ This entry collects what is on the `dev` branch. The version number is set when 
 - `gui-uv.bat` sets `PYTHONUTF8=1`, so non-ASCII paths and config values work on Windows (#3598, #3622).
 - The macOS Apple Silicon install uses a matching torch and torchvision pair and no longer installs `bitsandbytes` (#3281, #3619).
 - BLIP2 captioning uses `dtype`, which transformers 5 requires (#3626).
+- Training now runs for the Epoch count you set when Max train steps and Max train epoch are both 0. The GUI used to compute a step count that ignored bucketing, so training stopped early. sd-scripts now counts the steps itself (#2965).
+- DreamBooth "Stop TE" is now applied as a percentage of the steps. Before, sd-scripts read 50% as "stop at step 50" (#2965).
+- Training progress bars stay on one line in the console instead of printing a new line on every step (#3607).
+- The GUI starts behind an HTTP proxy. It adds localhost to `NO_PROXY` when a proxy is set (#2399).
+- Opening a config in the Finetune tab, or typing your own caption extension, no longer raises a Gradio error (#3160).
+- On Windows, training no longer fails with `UnicodeEncodeError` when the GUI was not started through `gui-uv.bat` (#3632).
 
 **Dependencies**
 - sd-scripts v0.11.1 to v0.13.1 (#3624). The new MOSS-Image trainer and other new sd-scripts options are not in the GUI yet.
