@@ -7,8 +7,17 @@ hand-written, copy-pasted modules. It ships alongside the existing
 `kohya_gui.py` / `kohya_gui/` GUI, which remains untouched and fully
 supported -- v2 is currently a preview, not a replacement.
 
-See `wargame/2026-07-11-musubi-style-gui-v2.md` for the full design
-rationale and execution plan this was built against.
+## Regenerating the field specs
+
+`kohya_gui_v2/tabs/*_fields_generated.py` is generated, not hand-edited. The
+generators (`scripts/gen_<tab>_fields.py`, run from the repo root with
+`uv run python scripts/gen_lora_fields.py`, then `uv run black` on the output)
+read the sd-scripts parsers plus `kohya_gui_v2/reference/gap-analysis-<tab>.md`
+(which fields each architecture takes, and why some are left out).
+`arch-matrix-<tab>.md` in the same folder documents how each v1 field maps to
+a TOML key. Both are snapshots of sd-scripts v0.11.1; refresh them when the
+submodule moves. `tests/test_v2_*_fields.py` check the generated specs against
+the live parsers and the gap analysis.
 
 ## Launching
 

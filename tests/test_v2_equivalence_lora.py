@@ -13,11 +13,9 @@ import glob
 import os
 
 import pytest
-import toml
 
 from conftest import (
     build_train_model_kwargs,
-    mock_executor,
     registry_defaults,
     run_train_model_and_load_toml,
 )

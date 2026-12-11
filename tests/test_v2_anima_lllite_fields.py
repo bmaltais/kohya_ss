@@ -27,9 +27,9 @@ from kohya_gui_v2.reference import gap_analysis_path
 from kohya_gui_v2.tabs.anima_lllite_derivations import derive
 from kohya_gui_v2.tabs.anima_lllite_fields import ANIMA_LLLITE_REGISTRY
 
-pytest.importorskip(
-    "torch", reason="sd-scripts entry modules import torch at module load time"
-)
+# sd-scripts entry modules import torch at load time; a missing torch must
+# fail the suite, not skip it.
+import torch  # noqa: E402,F401
 
 SD_SCRIPTS_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "sd-scripts")
 GAP_FILE = gap_analysis_path("anima_lllite")
