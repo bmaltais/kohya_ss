@@ -1,9 +1,17 @@
 {
   "effort": "base",
   "strictness": 2,
-  "commentTypes": ["logic", "syntax"],
-  "autoReview": ["open"],
-  "excludeAuthors": ["dependabot[bot]"],
+  "commentTypes": [
+    "logic",
+    "syntax"
+  ],
+  "autoReview": [
+    "open"
+  ],
+  "statusCheck": true,
+  "excludeAuthors": [
+    "dependabot[bot]"
+  ],
   "ignorePatterns": "sd-scripts/**\ndocs/**\nlocalizations/**\nassets/**\nexamples/**\nuv.lock\ntests/smoke/fixtures/**",
   "instructions": "Review against the rules in AGENTS.md at the repository root (and the AGENTS.md of the folder a change is in): no edits inside the sd-scripts submodule, secrets only through kohya_gui/redaction.py, subprocesses as argv lists with no shell, never weaken the --listen/--share warning, never commit config.toml or tokens, dependencies through uv only (never bare pip), and a new or renamed training key must pass tests/test_preset_commands.py. PRs target the dev branch, except the dev -> master release PR. Prefer findings that would break training or leak data over style."
 }
