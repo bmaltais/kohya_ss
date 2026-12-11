@@ -47,9 +47,7 @@ class TestDrainStreamToBuffer(unittest.TestCase):
         buf = collections.deque(maxlen=10)
         dest = io.StringIO(newline="")
         ce.drain_stream_to_buffer(stream, buf, dest=dest)
-        self.assertEqual(
-            dest.getvalue(), "\rsteps 0/3\rsteps 1/3\rsteps 2/3\ndone\r\n"
-        )
+        self.assertEqual(dest.getvalue(), "\rsteps 0/3\rsteps 1/3\rsteps 2/3\ndone\r\n")
         self.assertEqual(list(buf), ["steps 2/3", "done"])
 
     def test_unterminated_last_line_is_kept(self):
@@ -91,7 +89,7 @@ class TestExecuteCommandTee(unittest.TestCase):
         with gr.Blocks():
             executor = ce.CommandExecutor(headless=True)
         out = io.StringIO(newline="")
-        with patch.object(sys, "stdout", out):
+        with patch.object(sys, "stdout", out), patch.object(ce, "log"):
             executor.execute_command([sys.executable, "-c", code])
             executor.process.wait(timeout=30)
             executor._join_tee(timeout=10)
