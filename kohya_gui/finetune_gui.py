@@ -7,6 +7,7 @@ import sys
 from datetime import datetime
 from .common_gui import (
     check_if_model_exist,
+    list_presets,
     color_aug_changed,
     get_executable_path,
     max_token_length_arg,
@@ -41,6 +42,7 @@ from .class_folders import Folders
 from .class_sdxl_parameters import SDXLParameters
 from .class_command_executor import CommandExecutor
 from .class_tensorboard import TensorboardManager
+from .guides_gui import gradio_guides
 from .class_sample_images import SampleImages, create_prompt_file
 from .class_huggingface import HuggingFace
 from .class_metadata import MetaData
@@ -1560,22 +1562,6 @@ def finetune_tab(
 
         with gr.Accordion("Parameters", open=False), gr.Column():
 
-            def list_presets(path):
-                json_files = []
-
-                for file in os.listdir(path):
-                    if file.endswith(".json"):
-                        json_files.append(os.path.splitext(file)[0])
-
-                user_presets_path = os.path.join(path, "user_presets")
-                if os.path.isdir(user_presets_path):
-                    for file in os.listdir(user_presets_path):
-                        if file.endswith(".json"):
-                            preset_name = os.path.splitext(file)[0]
-                            json_files.append(os.path.join("user_presets", preset_name))
-
-                return json_files
-
             training_preset = gr.Dropdown(
                 label="Presets",
                 choices=["none"] + list_presets(f"{presets_dir}/finetune"),
@@ -2167,9 +2153,4 @@ def finetune_tab(
         # )
 
     with gr.Tab("Guides"):
-        gr.Markdown("This section provide Various Finetuning guides and information...")
-        top_level_path = rf'"{scriptdir}/docs/Finetuning/top_level.md"'
-        if os.path.exists(top_level_path):
-            with open(os.path.join(top_level_path), "r", encoding="utf-8") as file:
-                guides_top_level = file.read() + "\n"
-            gr.Markdown(guides_top_level)
+        gradio_guides("Finetuning", "Finetuning")

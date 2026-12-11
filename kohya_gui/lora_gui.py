@@ -7,6 +7,7 @@ import time
 from datetime import datetime
 from .common_gui import (
     check_if_model_exist,
+    list_presets,
     color_aug_changed,
     get_any_file_path,
     get_executable_path,
@@ -47,6 +48,7 @@ from .class_command_executor import CommandExecutor
 from .class_tensorboard import TensorboardManager
 from .class_sample_images import SampleImages, create_prompt_file
 from .class_lora_tab import LoRATools
+from .guides_gui import gradio_guides
 from .class_huggingface import HuggingFace
 from .class_metadata import MetaData
 from .class_gui_config import KohyaSSGUIConfig
@@ -2608,25 +2610,6 @@ def lora_tab(
 
         with gr.Accordion("Parameters", open=False), gr.Column():
 
-            def list_presets(path):
-                json_files = []
-
-                # Insert an empty string at the beginning
-                # json_files.insert(0, "none")
-
-                for file in os.listdir(path):
-                    if file.endswith(".json"):
-                        json_files.append(os.path.splitext(file)[0])
-
-                user_presets_path = os.path.join(path, "user_presets")
-                if os.path.isdir(user_presets_path):
-                    for file in os.listdir(user_presets_path):
-                        if file.endswith(".json"):
-                            preset_name = os.path.splitext(file)[0]
-                            json_files.append(os.path.join("user_presets", preset_name))
-
-                return json_files
-
             training_preset = gr.Dropdown(
                 label="Presets",
                 choices=["none"] + list_presets(rf"{presets_dir}/lora"),
@@ -4081,15 +4064,7 @@ def lora_tab(
         LoRATools(headless=headless)
 
     with gr.Tab("Guides"):
-        gr.Markdown("This section provide Various LoRA guides and information...")
-        if os.path.exists(rf"{scriptdir}/docs/LoRA/top_level.md"):
-            with open(
-                os.path.join(rf"{scriptdir}/docs/LoRA/top_level.md"),
-                "r",
-                encoding="utf-8",
-            ) as file:
-                guides_top_level = file.read() + "\n"
-            gr.Markdown(guides_top_level)
+        gradio_guides("LoRA", "LoRA")
 
     return (
         source_model.train_data_dir,

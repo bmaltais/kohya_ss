@@ -1301,6 +1301,24 @@ def set_pretrained_model_name_or_path_input(
 ###
 
 
+def list_presets(path):
+    """The preset names in `path`: every `*.json` there, then the ones in its
+    `user_presets` folder (as `user_presets/<name>`), without the extension."""
+    json_files = [
+        os.path.splitext(file)[0]
+        for file in sorted(os.listdir(path))
+        if file.endswith(".json")
+    ]
+    user_presets_path = os.path.join(path, "user_presets")
+    if os.path.isdir(user_presets_path):
+        json_files += [
+            os.path.join("user_presets", os.path.splitext(file)[0])
+            for file in sorted(os.listdir(user_presets_path))
+            if file.endswith(".json")
+        ]
+    return json_files
+
+
 def resolve_lr_warmup_steps(lr_warmup, lr_warmup_steps):
     """Resolve effective lr_warmup_steps from percent and absolute override.
 
