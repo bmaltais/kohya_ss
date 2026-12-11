@@ -1,5 +1,0 @@
-bitsandbytes>=0.45.0
-tensorboard
-onnxruntime-gpu==1.19.2
-
--r requirements.txt

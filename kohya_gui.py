@@ -1,7 +1,5 @@
 import os
-import sys
 import argparse
-import subprocess
 import contextlib
 
 # Quiet TensorFlow C++ INFO noise (oneDNN notices) before any import that may
@@ -34,9 +32,6 @@ from kohya_gui.offline_assets import (
     install_offline_template_patches,
     sanitize_readme_for_about,
 )
-
-PYTHON = sys.executable
-project_dir = os.path.dirname(os.path.abspath(__file__))
 
 
 # Function to read file content, suppressing any FileNotFoundError
@@ -244,12 +239,6 @@ def initialize_arg_parser():
         "--language", type=str, default=None, help="Set custom language"
     )
     parser.add_argument(
-        "--use-ipex",
-        action="store_true",
-        help="Use native PyTorch XPU environment for Intel Arc GPUs (legacy flag name)",
-    )
-    parser.add_argument("--use-rocm", action="store_true", help="Use ROCm environment")
-    parser.add_argument(
         "--do_not_use_shell",
         action="store_true",
         help="Enforce not to use shell=True when running external commands",
@@ -258,19 +247,10 @@ def initialize_arg_parser():
         "--do_not_share", action="store_true", help="Do not share the gradio UI"
     )
     parser.add_argument(
-        "--requirements",
-        type=str,
-        default=None,
-        help="requirements file to use for validation",
-    )
-    parser.add_argument(
         "--root_path",
         type=str,
         default=None,
         help="`root_path` for Gradio to enable reverse proxy support. e.g. /kohya_ss",
-    )
-    parser.add_argument(
-        "--noverify", action="store_true", help="Disable requirements verification"
     )
     return parser
 
@@ -282,22 +262,6 @@ if __name__ == "__main__":
 
     # Set up logging based on the debug flag
     log = setup_logging(debug=args.debug)
-
-    # Verify requirements unless `noverify` flag is set.
-    # gui-uv.* always passes --noverify (uv owns deps); log at info, not warning.
-    if args.noverify:
-        log.info("Skipping requirements verification.")
-    else:
-        # Run the validation command to verify requirements
-        validation_command = [
-            PYTHON,
-            os.path.join(project_dir, "setup", "validate_requirements.py"),
-        ]
-
-        if args.requirements is not None:
-            validation_command.append(f"--requirements={args.requirements}")
-
-        subprocess.run(validation_command, check=True)
 
     # Launch the UI with the provided arguments
     UI(**vars(args))

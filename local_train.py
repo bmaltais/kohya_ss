@@ -28,7 +28,7 @@ def main():
 
     print(f"Working directory: {os.getcwd()}")
 
-    # 1. Install dependencies (This should ideally be handled by gui-uv.sh using requirements.txt)
+    # 1. Install dependencies (This should ideally be handled by gui-uv.sh via uv sync)
     # For now, we'll list them. These were in the notebook:
     # dadaptation==3.1 diffusers[torch]==0.17.1 easygui==0.98.3 einops==0.6.0
     # fairscale==0.4.13 ftfy==6.1.1 gradio==3.36.1 huggingface-hub==0.14.1
@@ -36,7 +36,7 @@ def main():
     # prodigyopt==1.0 pytorch-lightning==1.9.0 safetensors==0.3.1 timm==0.6.12
     # tk==0.1.0 transformers==4.30.2 voluptuous==0.13.1 wandb==0.15.0
     # xformers==0.0.20 omegaconf
-    print("Ensure all dependencies are installed via requirements.txt by gui-uv.sh")
+    print("Ensure all dependencies are installed by gui-uv.sh (uv sync from uv.lock)")
 
     # 2. Clone bitsandbytes
     if not os.path.exists("bitsandbytes"):
