@@ -438,7 +438,7 @@ Nothing yet.
 - Training now runs for the Epoch count you set when Max train steps and Max train epoch are both 0. The GUI used to compute a step count that ignored bucketing, so training stopped early. sd-scripts now counts the steps itself (#2965).
 - DreamBooth "Stop TE" is now applied as a percentage of the steps. Before, sd-scripts read 50% as "stop at step 50" (#2965).
 - Training progress bars stay on one line in the console instead of printing a new line on every step (#3607).
-- The GUI starts behind an HTTP proxy. It adds localhost to `NO_PROXY` when a proxy is set (#2399).
+- The GUI starts behind an HTTP proxy. While it starts, it adds localhost to `NO_PROXY` when a proxy is set (#2399); afterwards your own proxy settings apply again.
 - Opening a config in the Finetune tab, or typing your own caption extension, no longer raises a Gradio error (#3160).
 - On Windows, training no longer fails with `UnicodeEncodeError` when the GUI was not started through `gui-uv.bat` (#3632).
 

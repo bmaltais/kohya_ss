@@ -26,6 +26,7 @@ from kohya_gui import (
     resize_lora_gui,
     svd_merge_lora_gui,
 )
+from kohya_gui.class_command_executor import kill_process_tree
 from kohya_gui.class_tool_runner import ToolRunner
 
 SLEEP_CMD = [sys.executable, "-c", "import time; time.sleep(30)"]
@@ -56,7 +57,9 @@ def wait_until(predicate, timeout=10.0):
     return False
 
 
-class TestToolRunnerRealProcess(unittest.TestCase):
+class StartsRunner:
+    """Mixin: start a command on a runner in a thread."""
+
     def _start(self, runner, cmd):
         result = {}
 
@@ -68,6 +71,8 @@ class TestToolRunnerRealProcess(unittest.TestCase):
         self.assertTrue(wait_until(lambda: runner.is_running()), "did not start")
         return thread, result
 
+
+class TestToolRunnerRealProcess(StartsRunner, unittest.TestCase):
     def test_stop_kills_the_process_and_reports_stopped(self):
         runner = ToolRunner()
         thread, result = self._start(runner, SLEEP_CMD)
@@ -92,8 +97,8 @@ class TestToolRunnerRealProcess(unittest.TestCase):
             print(child.pid, flush=True)
             time.sleep(30)
             """)
-        pid_file = tempfile.NamedTemporaryFile(delete=False)
-        pid_file.close()
+        with tempfile.NamedTemporaryFile(delete=False) as pid_file:
+            pass
         self.addCleanup(os.unlink, pid_file.name)
         spawner = spawner.replace(
             "print(child.pid, flush=True)",
@@ -140,6 +145,76 @@ class TestToolRunnerRealProcess(unittest.TestCase):
         self.assertTrue(runner.stopped)
         runner.run([sys.executable, "-c", "pass"], env=os.environ.copy())
         self.assertFalse(runner.stopped)
+
+
+class TestToolRunnerOverlapAndStopRace(StartsRunner, unittest.TestCase):
+    """One module-level runner serves two LoRATools instances (GH #3654 review)."""
+
+    def test_stop_kills_every_process_the_runner_started(self):
+        runner = ToolRunner()
+        first, _ = self._start(runner, SLEEP_CMD)
+        first_pid = runner.process.pid
+        second, _ = self._start(runner, SLEEP_CMD)
+        self.assertTrue(wait_until(lambda: runner.process.pid != first_pid))
+        second_pid = runner.process.pid
+        self.assertNotEqual(first_pid, second_pid)
+
+        runner.stop()
+        first.join(timeout=10)
+        second.join(timeout=10)
+
+        self.assertFalse(first.is_alive() or second.is_alive())
+        for pid in (first_pid, second_pid):
+            self.assertFalse(
+                psutil.pid_exists(pid) and psutil.Process(pid).is_running()
+            )
+        self.assertFalse(runner.is_running())
+
+    def test_stopped_flag_is_set_before_the_process_dies(self):
+        runner = ToolRunner()
+        thread, _ = self._start(runner, SLEEP_CMD)
+        seen = {}
+        real_kill = kill_process_tree
+
+        def kill_and_look(pid):
+            seen["stopped_when_killing"] = runner.stopped
+            return real_kill(pid)
+
+        with patch("kohya_gui.class_tool_runner.kill_process_tree", kill_and_look):
+            runner.stop()
+        thread.join(timeout=10)
+        self.assertTrue(seen["stopped_when_killing"])
+
+    def _stop_and_report_once(self):
+        runner = ToolRunner()
+        log = MagicMock()
+        thread, result = self._start(runner, SLEEP_CMD)
+
+        def waiter():
+            thread.join()
+            runner.report(log, result["code"], "merging")
+
+        reporter = threading.Thread(target=waiter)
+        reporter.start()
+        runner.stop()
+        reporter.join(timeout=10)
+        return log
+
+    def test_stopped_run_is_logged_as_stopped_not_failed(self):
+        for _ in range(10):
+            log = self._stop_and_report_once()
+            log.error.assert_not_called()
+            log.info.assert_called_with("Stopped merging.")
+
+    def test_failed_kill_does_not_leave_the_stopped_flag_set(self):
+        runner = ToolRunner()
+        thread, _ = self._start(runner, SLEEP_CMD)
+        with patch("kohya_gui.class_tool_runner.kill_process_tree", return_value=False):
+            runner.stop()
+        self.assertFalse(runner.stopped)
+        runner.stop()
+        thread.join(timeout=10)
+        self.assertTrue(runner.stopped)
 
 
 class TestToolRunnerReport(unittest.TestCase):

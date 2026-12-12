@@ -56,10 +56,10 @@ class MergeTestCase(unittest.TestCase):
     def setUp(self):
         self.files = []
         for _ in range(2):
-            f = tempfile.NamedTemporaryFile(suffix=".safetensors", delete=False)
-            f.close()
-            self.addCleanup(os.unlink, f.name)
-            self.files.append(f.name)
+            with tempfile.NamedTemporaryFile(suffix=".safetensors", delete=False) as f:
+                name = f.name
+            self.addCleanup(os.unlink, name)
+            self.files.append(name)
         self.save_to = os.path.join(tempfile.gettempdir(), "kohya-3043-missing.pt")
 
 
@@ -108,6 +108,28 @@ class TestSvdMergeRatios(MergeTestCase):
     def test_all_zero_ratios_do_not_run(self):
         mock_run = self._run(0.0, 0.0)
         mock_run.assert_not_called()
+
+    def _ratios(self, mock_run):
+        cmd = mock_run.call_args[0][0]
+        return cmd[cmd.index("--ratios") + 1 :][:2]
+
+    def test_empty_slots_do_not_count_in_the_normalisation(self):
+        # C and D are empty but their sliders sit at the default 0.25.
+        self.assertEqual(self._ratios(self._run(1.0, 1.0, 0.25, 0.25)), ["0.5", "0.5"])
+        self.assertEqual(
+            self._ratios(self._run(0.25, 0.75, 0.25, 0.25)), ["0.25", "0.75"]
+        )
+
+    def test_all_zero_selected_ratios_do_not_run_whatever_the_empty_slots_hold(self):
+        self._run(0.0, 0.0, 0.25, 0.25).assert_not_called()
+
+    def test_a_negative_ratio_on_an_empty_slot_does_not_stop_the_normalisation(self):
+        self.assertEqual(self._ratios(self._run(1.0, 1.0, -0.5, 0.0)), ["0.5", "0.5"])
+
+    def test_a_negative_selected_ratio_still_passes_unchanged(self):
+        self.assertEqual(
+            self._ratios(self._run(0.5, -0.5, 0.25, 0.25)), ["0.5", "-0.5"]
+        )
 
 
 class TestZeroRatioWarning(MergeTestCase):

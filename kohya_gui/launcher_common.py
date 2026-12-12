@@ -8,6 +8,7 @@ the `--listen`/`--share` warning are security behaviour).
 import argparse
 import os
 import time
+from collections.abc import Callable
 from urllib.parse import urlsplit
 
 import gradio as gr
@@ -172,18 +173,24 @@ def wait_for_local_server(
     """
     end = time.monotonic() + deadline
     while True:
+        # A request may not run past the deadline: cap its timeout by the time left.
+        remaining = end - time.monotonic()
+        if remaining <= 0:
+            break
         try:
             response = httpx.head(
-                url, timeout=request_timeout, verify=False, trust_env=False
+                url,
+                timeout=min(request_timeout, remaining),
+                verify=False,
+                trust_env=False,
             )
             if response.status_code in _OK_STATUSES:
                 return True
         except httpx.HTTPError:
             pass
         remaining = end - time.monotonic()
-        if remaining <= 0:
-            break
-        time.sleep(min(interval, remaining))
+        if remaining > 0:
+            time.sleep(min(interval, remaining))
     log.error(
         f"The GUI could not reach its own address {url} within {deadline:g} s. "
         "A firewall, antivirus or VPN program that blocks local connections is the "
@@ -193,28 +200,43 @@ def wait_for_local_server(
     return False
 
 
-def install_local_startup_check(server_name) -> None:
+def install_local_startup_check(
+    server_name, after_check: Callable[[], None] | None = None
+) -> None:
     """Make `Blocks.launch()` use `wait_for_local_server` for the GUI's own URL.
 
     launch() looks `networking.url_ok` up when it runs, so replacing the module
     attribute is enough. Other URLs (the share link) still go to Gradio's check,
-    which may need the proxy.
+    which may need the proxy. `after_check` runs once the local check is done:
+    launch() has made its other request to its own address (`startup-events`)
+    just before, so nothing else needs the proxy bypass.
     """
     local_hosts = {"127.0.0.1", "localhost", "::1", "0.0.0.0"}
     local_hosts.add(server_name or "127.0.0.1")
 
     def url_ok(url: str) -> bool:
         if urlsplit(url).hostname in local_hosts:
-            return wait_for_local_server(url)
+            try:
+                return wait_for_local_server(url)
+            finally:
+                if after_check:
+                    after_check()
         return _GRADIO_URL_OK(url)
 
     networking.url_ok = url_ok
 
 
 def launch_ui(ui_interface: gr.Blocks, launch_params: dict) -> None:
-    """Warn on exposure, make the local startup check proxy-proof, then launch."""
+    """Warn on exposure, make the local startup requests proxy-proof, then launch."""
     warn_if_exposed(launch_params)
-    # Gradio's local startup check must not go through an HTTP proxy (#2399)
-    ensure_local_bypasses_proxy(launch_params.get("server_name"))
-    install_local_startup_check(launch_params.get("server_name"))
-    ui_interface.launch(**launch_params)
+    # Gradio's requests to its own address must not go through an HTTP proxy
+    # (#2399); only until the startup check, so the user's proxy rules (a Windows
+    # `<local>` exclusion, for one) apply to everything after it.
+    restore_proxy_env = ensure_local_bypasses_proxy(launch_params.get("server_name"))
+    install_local_startup_check(
+        launch_params.get("server_name"), after_check=restore_proxy_env
+    )
+    try:
+        ui_interface.launch(**launch_params)
+    finally:
+        restore_proxy_env()

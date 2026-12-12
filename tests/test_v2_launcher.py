@@ -197,9 +197,19 @@ def test_v2_ui_keeps_local_hosts_off_the_proxy(captured_launch, monkeypatch):
     for var in ("NO_PROXY", "no_proxy"):
         monkeypatch.setenv(var, "")  # registered, so teardown restores the original
     monkeypatch.setenv("HTTP_PROXY", "http://proxy.invalid:3128")
+    import gradio as gr
+
+    seen = {}
+    monkeypatch.setattr(
+        gr.Blocks,
+        "launch",
+        lambda self, **kw: seen.update(no_proxy=os.environ["NO_PROXY"]),
+    )
     captured_launch("--headless", "--listen=192.168.1.5")
-    hosts = os.environ["NO_PROXY"].split(",")
-    assert {"localhost", "127.0.0.1", "192.168.1.5"} <= set(hosts)
+    # The bypass holds while launch() starts the server, then the user's own
+    # (here empty) NO_PROXY comes back.
+    assert {"localhost", "127.0.0.1", "192.168.1.5"} <= set(seen["no_proxy"].split(","))
+    assert os.environ["NO_PROXY"] == ""
 
 
 def test_v2_ui_recommends_headless_without_display(
