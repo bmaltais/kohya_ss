@@ -137,6 +137,24 @@ class TestToolRunnerRealProcess(StartsRunner, unittest.TestCase):
         code = runner.run([sys.executable, "-c", "pass"], env=os.environ.copy())
         self.assertEqual(code, 0)
 
+    def test_nothing_is_left_running_when_stop_returns(self):
+        # Otherwise a job started right after Stop still sees the killed one
+        # alive, keeps its stopped flag and is reported as "Stopped".
+        runner = ToolRunner()
+        thread, _ = self._start(runner, SLEEP_CMD)
+        kill = kill_process_tree
+
+        def slow_kill(pid):
+            threading.Timer(0.3, kill, [pid]).start()
+            return True
+
+        with patch("kohya_gui.class_tool_runner.kill_process_tree", slow_kill):
+            runner.stop()
+        self.assertFalse(runner.is_running())
+        runner.run([sys.executable, "-c", "pass"], env=os.environ.copy())
+        self.assertFalse(runner.stopped)
+        thread.join(timeout=10)
+
     def test_new_run_clears_the_stopped_flag(self):
         runner = ToolRunner()
         thread, _ = self._start(runner, SLEEP_CMD)

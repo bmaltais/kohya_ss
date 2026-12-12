@@ -255,9 +255,10 @@ def derive(values: dict, arch_key: str) -> dict:
     if arch_key in NO_MAX_TOKEN_LENGTH_ARCHS:
         out["max_token_length"] = None
 
-    # vae: v1 has the anima_vae widget; every other architecture, and v2,
-    # use the plain one.
-    out["vae"] = values.get("anima_vae") or values.get("vae") or None
+    # vae: v1 has the anima_vae widget, which keeps its text when another
+    # architecture is picked; every other architecture, and v2, use the plain one.
+    anima_vae = values.get("anima_vae") if arch_key == "anima" else None
+    out["vae"] = anima_vae or values.get("vae") or None
 
     # show_timesteps_resolution depends on the sibling show_timesteps field,
     # not just its own gate/value (finetune_gui.py section 4).
