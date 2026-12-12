@@ -44,7 +44,30 @@ jobs:
       - name: Run tests
         run: uv run --frozen pytest -q tests/ test/test_allowed_paths.py
 
+      # The smoke training needs one file set from the Hub, the CLIP tokenizer. Keep it in the
+      # cache: a rate-limited (429) config file loads as a tokenizer with no maximum length and
+      # the training dies with "OverflowError: int too big to convert".
+      - name: Restore the CLIP tokenizer
+        id: clip-tokenizer
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/huggingface/hub
+          key: clip-tokenizer-${{ runner.os }}-v1
+
+      - name: Download the CLIP tokenizer
+        if: steps.clip-tokenizer.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          for wait in 15 60 120 0; do
+            uv run --frozen hf download openai/clip-vit-large-patch14 merges.txt \
+              special_tokens_map.json tokenizer_config.json tokenizer.json vocab.json && exit 0
+            sleep "$wait"
+          done
+          exit 1
+
       # A real `accelerate launch` of sd-scripts: 4 steps of SD1.5 LoRA on the CPU from a
       # random-init checkpoint, then the LoRA is loaded back (tests/smoke, CPU case).
       - name: CPU smoke training
         run: uv run --frozen pytest -q -m "smoke and cpu" tests/smoke
+        env:
+          HF_HUB_OFFLINE: "1"
