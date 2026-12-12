@@ -66,8 +66,17 @@ def derive(values: dict, arch_key: str) -> dict:
     # template dropdown ("caption" / "object template" / "style template")
     # -> use_object_template/use_style_template mutually exclusive booleans.
     template_choice = values.get("template")
-    out["use_object_template"] = True if template_choice == "object template" else None
-    out["use_style_template"] = True if template_choice == "style template" else None
+    # v2 has the two checkboxes themselves, which count as much as the pick.
+    out["use_object_template"] = (
+        True
+        if template_choice == "object template" or values.get("use_object_template")
+        else None
+    )
+    out["use_style_template"] = (
+        True
+        if template_choice == "style template" or values.get("use_style_template")
+        else None
+    )
 
     # wandb_run_name falls back to output_name when empty.
     if not values.get("wandb_run_name"):

@@ -109,20 +109,28 @@ def derive(values: dict, arch_key: str) -> dict:
     # cache_text_encoder_outputs(_to_disk): OR of the per-arch prefixed
     # widget. SDXL has no "to disk" variant.
     if arch_key in TEXT_ENCODER_OUTPUTS_ARCHS:
-        source = values.get(f"{arch_key}_cache_text_encoder_outputs")
+        source = values.get(f"{arch_key}_cache_text_encoder_outputs") or values.get(
+            "cache_text_encoder_outputs"
+        )
         out["cache_text_encoder_outputs"] = True if source else None
     else:
         out["cache_text_encoder_outputs"] = None
 
     if arch_key in TEXT_ENCODER_OUTPUTS_TO_DISK_ARCHS:
-        source = values.get(f"{arch_key}_cache_text_encoder_outputs_to_disk")
+        source = values.get(
+            f"{arch_key}_cache_text_encoder_outputs_to_disk"
+        ) or values.get("cache_text_encoder_outputs_to_disk")
         out["cache_text_encoder_outputs_to_disk"] = True if source else None
     else:
         out["cache_text_encoder_outputs_to_disk"] = None
 
     # no_half_vae: sdxl-only composite.
     if arch_key in NO_HALF_VAE_ARCHS:
-        out["no_half_vae"] = True if values.get("sdxl_no_half_vae") else None
+        out["no_half_vae"] = (
+            True
+            if values.get("sdxl_no_half_vae") or values.get("no_half_vae")
+            else None
+        )
     else:
         out["no_half_vae"] = None
 
@@ -142,8 +150,8 @@ def derive(values: dict, arch_key: str) -> dict:
 
     # clip_l / t5xxl: per-arch duplicate widgets collapse to one TOML key.
     if arch_key == "flux1":
-        out["clip_l"] = values.get("flux1_clip_l") or None
-        out["t5xxl"] = values.get("flux1_t5xxl") or None
+        out["clip_l"] = values.get("flux1_clip_l") or values.get("clip_l") or None
+        out["t5xxl"] = values.get("flux1_t5xxl") or values.get("t5xxl") or None
     elif arch_key == "sd3":
         out["clip_l"] = values.get("clip_l") or None
         out["t5xxl"] = values.get("t5xxl") or None
@@ -153,7 +161,7 @@ def derive(values: dict, arch_key: str) -> dict:
 
     # ae: lumina_ae if lumina, else flux1's ae widget if flux1, else None.
     if arch_key == "lumina":
-        out["ae"] = values.get("lumina_ae") or None
+        out["ae"] = values.get("lumina_ae") or values.get("ae") or None
     elif arch_key == "flux1":
         out["ae"] = values.get("ae") or None
     else:
@@ -161,9 +169,13 @@ def derive(values: dict, arch_key: str) -> dict:
 
     # fused_backward_pass: 3-way arch dispatch.
     if arch_key == "sd3":
-        out["fused_backward_pass"] = bool(values.get("sd3_fused_backward_pass"))
+        out["fused_backward_pass"] = bool(
+            values.get("sd3_fused_backward_pass") or values.get("fused_backward_pass")
+        )
     elif arch_key == "flux1":
-        out["fused_backward_pass"] = bool(values.get("flux_fused_backward_pass"))
+        out["fused_backward_pass"] = bool(
+            values.get("flux_fused_backward_pass") or values.get("fused_backward_pass")
+        )
     else:
         out["fused_backward_pass"] = bool(values.get("fused_backward_pass"))
 
@@ -217,8 +229,9 @@ def derive(values: dict, arch_key: str) -> dict:
     if arch_key in NO_MAX_TOKEN_LENGTH_ARCHS:
         out["max_token_length"] = None
 
-    # vae: anima-only widget (GUI name anima_vae).
-    out["vae"] = values.get("anima_vae") if arch_key == "anima" else None
+    # vae: v1 has the anima_vae widget; every other architecture, and v2,
+    # use the plain one.
+    out["vae"] = values.get("anima_vae") or values.get("vae") or None
 
     # show_timesteps_resolution depends on the sibling show_timesteps field,
     # not just its own gate/value (finetune_gui.py section 4).
