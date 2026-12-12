@@ -40,7 +40,7 @@ CAPTION_SCRIPT = os.path.join(
 DEFAULT_CAPTION_EXTENSION = ".caption"  # v1's default, and the script's
 DEFAULT_METADATA_NAME = "meta_cap.json"
 # What sd-scripts' `glob_images_pathlib` looks for (its optional AVIF and JPEG-XL
-# plug-ins aside), compared case-sensitively as its globs are on Linux.
+# plug-ins aside), compared as its globs are: ignoring case on Windows only.
 IMAGE_EXTENSIONS = frozenset(
     (".png", ".jpg", ".jpeg", ".webp", ".bmp", ".PNG", ".JPG", ".JPEG", ".WEBP", ".BMP")
 )
@@ -106,7 +106,7 @@ def find_problem(image_dir: str, caption_extension: str, out_file: str) -> str:
     images = sorted(
         name
         for name in os.listdir(image_dir)
-        if os.path.splitext(name)[1] in IMAGE_EXTENSIONS
+        if os.path.normcase(os.path.splitext(name)[1]) in IMAGE_EXTENSIONS
         and os.path.isfile(os.path.join(image_dir, name))
     )
     if not images:
@@ -160,7 +160,9 @@ def prepare_metadata(
         log.error(problem)
         return Prepared("", problem)
 
-    part = out_file + ".part"
+    # The pid keeps two GUIs that write the same file apart. An old `.part` (a
+    # killed GUI) must go: the script would merge into it.
+    part = f"{out_file}.{os.getpid()}.part"
     if os.path.exists(part):
         os.remove(part)
     run_cmd = caption_argv(image_dir, part, caption_extension)
@@ -176,7 +178,11 @@ def prepare_metadata(
             else f"The caption step failed (exit code {returncode}); see the console."
         )
         return Prepared("", f"{reason} The Metadata JSON file field was not changed.")
-    os.replace(part, out_file)
+    try:
+        os.replace(part, out_file)
+    except OSError as exc:  # read-only, or open in another program (Windows)
+        os.remove(part)
+        return Prepared("", f"Cannot replace {out_file}: {exc}")
     return Prepared(out_file, f"Wrote {out_file} and set it as the Metadata JSON file.")
 
 

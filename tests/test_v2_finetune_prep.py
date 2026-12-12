@@ -134,9 +134,9 @@ def test_success_replaces_the_old_file_and_leaves_no_part(tmp_path):
     result = prepare_metadata(folder, str(tmp_path), ".txt", "", runner)
     assert result.path == str(out)
     assert json.loads(out.read_text()) == {"fresh": {"caption": "new"}}
-    assert not os.path.exists(str(out) + ".part")
+    assert not list(tmp_path.glob("*.part"))
     # the script wrote to the .part file, never to the real one
-    assert runner.argvs[0][-1] == str(out) + ".part"
+    assert runner.argvs[0][-1].endswith(".part")
 
 
 @pytest.mark.parametrize(
@@ -161,7 +161,30 @@ def test_a_failed_or_stopped_run_keeps_the_old_file(
     assert result.path == ""
     assert words in result.message and "was not changed" in result.message
     assert json.loads(out.read_text()) == {"keep": {"caption": "me"}}
-    assert not os.path.exists(str(out) + ".part")
+    assert not list(tmp_path.glob("*.part"))
+
+
+def test_a_file_that_cannot_be_replaced_is_named(tmp_path, monkeypatch):
+    def locked(src, dst):
+        raise PermissionError("in use")
+
+    folder = make_folder(tmp_path)
+    monkeypatch.setattr(finetune_prep.os, "replace", locked)
+    result = prepare_metadata(
+        folder, str(tmp_path), ".txt", "", FakeRunner(writes_json)
+    )
+    assert result.path == ""
+    assert "Cannot replace" in result.message and "meta_cap.json" in result.message
+    assert not list(tmp_path.glob("*.part"))
+
+
+def test_image_extensions_follow_the_systems_case_rule(tmp_path):
+    folder = tmp_path / "mixed"
+    folder.mkdir()
+    (folder / "a.JpG").write_bytes(b"x")
+    (folder / "a.txt").write_text("caption")
+    problem = find_problem(str(folder), ".txt", str(tmp_path / "m.json"))
+    assert (problem == "") == (os.path.normcase(".JpG") == ".jpg")
 
 
 def test_a_problem_does_not_start_the_script(tmp_path):
