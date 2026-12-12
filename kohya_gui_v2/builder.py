@@ -47,15 +47,15 @@ class ArchDropdown(gr.Dropdown):
         return payload
 
 
-def initial_value(spec, config=None):
-    """The value a spec's component starts with: the persisted GUI default
-    when `config` has one, else the spec default."""
-    return spec.default if config is None else config.get(spec.name, spec.default)
+def initial_value(spec, overrides=None):
+    """The value a spec's component starts with: the one config.toml gives it
+    (`overrides`, see config_defaults.py), else the spec default."""
+    return spec.default if not overrides else overrides.get(spec.name, spec.default)
 
 
 def build_components(
     registry: FieldRegistry,
-    config=None,
+    overrides=None,
     *,
     elem_id_prefix: Optional[str] = None,
     elem_classes: Optional[list] = None,
@@ -63,10 +63,8 @@ def build_components(
     arch_key: Optional[str] = None,
 ) -> "OrderedDict[str, object]":
     """Instantiate one Gradio component per non-gui_only, visible-by-default
-    FieldSpec, in registry order. `config` is a GUIConfig-like object
-    exposing `.get(name, default)` for persisted GUI defaults
-    (kohya_gui.class_gui_config.KohyaSSGUIConfig / musubi's GUIConfig share
-    this interface).
+    FieldSpec, in registry order. `overrides` maps a field name to the value
+    config.toml gives it at start.
 
     Optional `elem_id_prefix` (e.g. ``\"v2_lora\"``) yields
     ``elem_id=\"{prefix}_{name}\"``; `elem_classes` are applied to every widget.
@@ -78,7 +76,7 @@ def build_components(
         factory = _WIDGET_FACTORIES[spec.widget]
         if spec.choices_for_arch is not None:
             factory = ArchDropdown
-        default = initial_value(spec, config)
+        default = initial_value(spec, overrides)
         if spec.choices_for_arch is not None:
             default = spec.choice_for_arch(arch_key, default)
 

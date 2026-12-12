@@ -51,6 +51,7 @@ from .aids import (
 )
 from .arch_suggestion import suggestion_notice
 from .builder import build_components, initial_value
+from .config_defaults import config_defaults
 from .config_io import build_run_config, load_config, save_config
 from .controls import BIG_RANK_FIELDS, slider_maximum
 from .essentials import ESSENTIALS, ESSENTIALS_SECTION
@@ -254,6 +255,17 @@ def input_set_updates(
     ]
 
 
+def _with_config_rows(on_input_set: dict | None, rows: dict) -> dict | None:
+    """The architecture's per-architecture defaults plus what config.toml sets
+    for one architecture (a field the table already sets keeps its row)."""
+    if not rows:
+        return on_input_set
+    return {
+        arch: {**row, **(on_input_set or {}).get(arch, {})}
+        for arch, row in rows.items()
+    }
+
+
 def pick_save_path(path: str, save_as: bool, headless: bool) -> str:
     """The file to save to; "" for none. A native dialog only when a person
     is at the machine: headless never opens one (v1 hides the buttons), it
@@ -450,11 +462,13 @@ def build_training_tab(
         # the right `visible` and the first page load already shows only what
         # the default architecture uses.
         arch_default = architecture.value
+        # What config.toml sets: the form starts with it (a v1 file carries over).
+        from_config = config_defaults(config, training_type, arch_choices, arch_default)
         initial_specs = [s for s in registry if s.name != "architecture"]
         initial_raw = resolve_values(
             initial_specs,
             arch_default,
-            {s.name: initial_value(s, config) for s in initial_specs},
+            {s.name: initial_value(s, from_config.initial) for s in initial_specs},
         )
         initial_visible = field_visibility(initial_specs, arch_default, initial_raw)
 
@@ -534,7 +548,7 @@ def build_training_tab(
                             with field_ctx:
                                 built = build_components(
                                     single,
-                                    config=config,
+                                    overrides=from_config.initial,
                                     elem_id_prefix=f"v2_{training_type}",
                                     elem_classes=["v2-field"]
                                     + (
@@ -747,7 +761,9 @@ def build_training_tab(
     # They go only to fields still at the previous architecture's value, so the
     # tab remembers the architecture it is on: the pick sets it, and Open (which
     # fires no `.input`) sets it to the loaded file's.
-    arch_sets = registry["architecture"].on_input_set
+    arch_sets = _with_config_rows(
+        registry["architecture"].on_input_set, from_config.arch_rows
+    )
     arch_targets = (
         sorted({n for sets in arch_sets.values() for n in sets}) if arch_sets else []
     )

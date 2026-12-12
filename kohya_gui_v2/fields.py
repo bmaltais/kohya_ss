@@ -158,26 +158,46 @@ class FieldSpec:
             return self.default
 
         if self.widget in CHOICE_WIDGETS and self.choices is not None:
-            if value in self.choices:
-                return value
-            # Soft match so \"75\" lands on int 75, etc.
-            for choice in self.choices:
-                if choice == value:
-                    return choice
-                if isinstance(choice, (int, float)) and not isinstance(value, bool):
-                    try:
-                        if type(choice)(value) == choice and str(value).strip() != "":
-                            return choice
-                    except (TypeError, ValueError):
-                        pass
-                if str(choice) == str(value):
-                    return choice
-            if self.name in CURATED_ALLOW_CUSTOM and str(value).strip():
-                # Typed values are allowed here (the dropdown takes them), e.g.
-                # a custom optimizer class or a caption extension.
-                return value
-            return self.default
+            return self._choice_for(value, default=self.default)
         return value
+
+    def _choice_for(self, value: Any, default: Any) -> Any:
+        """The choice `value` stands for (soft match: "75" is 75), `value`
+        itself where the dropdown takes typed values, else `default`."""
+        if value in self.choices:
+            return value
+        # Soft match so "75" lands on int 75, etc.
+        for choice in self.choices:
+            if choice == value:
+                return choice
+            if isinstance(choice, (int, float)) and not isinstance(value, bool):
+                try:
+                    if type(choice)(value) == choice and str(value).strip() != "":
+                        return choice
+                except (TypeError, ValueError):
+                    pass
+            if str(choice) == str(value):
+                return choice
+        if self.name in CURATED_ALLOW_CUSTOM and str(value).strip():
+            # Typed values are allowed here (the dropdown takes them), e.g.
+            # a custom optimizer class or a caption extension.
+            return value
+        return default
+
+    def accepts(self, value: Any) -> bool:
+        """Whether `value` is one this field's widget can show: the right type,
+        a choice it offers, a number in its range."""
+        is_number = isinstance(value, (int, float)) and not isinstance(value, bool)
+        if self.widget is Widget.CHECKBOX:
+            return isinstance(value, bool)
+        if self.widget in (Widget.NUMBER, Widget.SLIDER):
+            below = self.minimum is not None and is_number and value < self.minimum
+            above = self.maximum is not None and is_number and value > self.maximum
+            return is_number and not below and not above
+        if self.widget in CHOICE_WIDGETS and self.choices is not None:
+            sentinel = object()
+            return self._choice_for(value, default=sentinel) is not sentinel
+        return isinstance(value, str) or is_number
 
 
 class FieldRegistry:
