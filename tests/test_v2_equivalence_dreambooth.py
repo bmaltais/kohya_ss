@@ -12,6 +12,7 @@ import os
 import pytest
 
 from conftest import (
+    FIXTURE_IMAGES,
     registry_defaults,
     build_train_model_kwargs,
     run_train_model_and_load_toml,
@@ -228,9 +229,7 @@ def _check_equivalence(preset_path, tmp_path, overrides):
     if not os.path.isdir(kwargs["train_data_dir"]):
         kwargs["train_data_dir"] = ""
     if not kwargs["train_data_dir"]:
-        kwargs["train_data_dir"] = os.path.join(
-            os.path.dirname(os.path.dirname(__file__)), "test", "img"
-        )
+        kwargs["train_data_dir"] = FIXTURE_IMAGES
 
     # Both sides run against the same scratch output dir and name, so the
     # path-derived keys (output_dir, output_name, sample_prompts,
@@ -263,6 +262,10 @@ def _check_equivalence(preset_path, tmp_path, overrides):
             cfg_keys.add(v2_name)
     if "xformers" in cfg_keys:
         cfg_keys.add("sdpa")
+    # The harness always supplies the dataset folder and the output folder and
+    # name (shipped presets leave the user's folders out), so both sides get a
+    # real value and they are never a gap-added field.
+    cfg_keys.update(("train_data_dir", "output_dir", "output_name"))
 
     # xformers/sdpa: the string->boolean split now happens once in
     # legacy_import.import_json (against the raw JSON value), not inside

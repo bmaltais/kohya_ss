@@ -3,7 +3,7 @@ old GUI vs kohya_gui_v2, same shape as test_v2_equivalence_lora.py (B8).
 
 No preset corpus exists for Textual Inversion; this harness uses two
 committed hand-built fixtures (tests/fixtures/v2/textual_inversion/, copied
-from the pre-existing test/config/TI-AdamW8bit*.json fixtures used by
+from the pre-existing TI-AdamW8bit*.json fixtures used by
 test_textual_inversion_gui.py) covering sd_v1v2 and sdxl.
 """
 
@@ -13,6 +13,7 @@ import os
 
 import pytest
 from conftest import (
+    FIXTURE_IMAGES,
     build_train_model_kwargs,
     run_train_model_and_load_toml,
 )
@@ -177,9 +178,7 @@ def test_textual_inversion_equivalence(fixture_path, tmp_path):
     if not os.path.isdir(kwargs["train_data_dir"]):
         kwargs["train_data_dir"] = ""
     if not kwargs["train_data_dir"]:
-        kwargs["train_data_dir"] = os.path.join(
-            os.path.dirname(os.path.dirname(__file__)), "test", "img"
-        )
+        kwargs["train_data_dir"] = FIXTURE_IMAGES
 
     # Both sides run against the same scratch output dir and name, so the
     # path-derived keys (output_dir, output_name, sample_prompts,

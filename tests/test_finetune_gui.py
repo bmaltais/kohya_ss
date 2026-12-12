@@ -24,7 +24,7 @@ from conftest import (
     run_train_model_and_load_toml,
 )
 
-FIXTURE = "test/config/finetune-AdamW-toml.json"
+FIXTURE = "tests/fixtures/config/finetune-AdamW-toml.json"
 
 NUMERIC_FIXUPS = (
     "lr_warmup_steps",

@@ -42,7 +42,7 @@ jobs:
         run: uv sync --frozen
 
       - name: Run tests
-        run: uv run --frozen pytest -q tests/ test/test_allowed_paths.py
+        run: uv run --frozen pytest -q tests/
 
       # The smoke training needs one file set from the Hub, the CLIP tokenizer. Keep it in the
       # cache: a rate-limited (429) config file loads as a tokenizer with no maximum length and

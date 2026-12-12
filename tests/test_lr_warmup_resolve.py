@@ -14,7 +14,7 @@ from kohya_gui import finetune_gui
 from kohya_gui.class_basic_training import BasicTraining
 from kohya_gui.common_gui import resolve_lr_warmup_steps
 
-FIXTURE = "test/config/finetune-AdamW-toml.json"
+FIXTURE = "tests/fixtures/config/finetune-AdamW-toml.json"
 
 NUMERIC_FIXUPS = (
     "lr_warmup_steps",

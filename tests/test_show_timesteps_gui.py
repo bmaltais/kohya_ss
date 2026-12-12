@@ -10,7 +10,7 @@ import unittest
 from kohya_gui import lora_gui
 from conftest import build_train_model_kwargs, run_train_model_and_load_toml
 
-FIXTURE = "test/config/locon-AdamW8bit-toml.json"
+FIXTURE = "tests/fixtures/config/locon-AdamW8bit-toml.json"
 
 NUMERIC_FIXUPS = (
     "max_train_steps",

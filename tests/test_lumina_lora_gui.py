@@ -12,7 +12,7 @@ from conftest import (
     mock_executor,
 )
 
-FIXTURE = "test/config/locon-AdamW8bit-toml.json"
+FIXTURE = "tests/fixtures/config/locon-AdamW8bit-toml.json"
 
 NUMERIC_FIXUPS = (
     "max_train_steps",

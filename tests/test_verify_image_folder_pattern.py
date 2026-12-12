@@ -174,7 +174,7 @@ class TestTrainModelImageFolderPreflight(unittest.TestCase):
 
         return build_train_model_kwargs(
             lora_gui.train_model,
-            "test/config/locon-AdamW8bit-toml.json",
+            "tests/fixtures/config/locon-AdamW8bit-toml.json",
             numeric_fixups=self.NUMERIC_FIXUPS,
             string_overrides=self.STRING_OVERRIDES,
             overrides=overrides,
