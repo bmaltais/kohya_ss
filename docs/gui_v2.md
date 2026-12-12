@@ -19,6 +19,34 @@ v2 calls v1's own widgets for these, so they behave as in v1 (`kohya_gui_v2/aids
 - **Architecture suggestion**: a line under the toolbar when the pretrained model's file or repo name names another architecture (`kohya_gui_v2/arch_suggestion.py`, one rule table). It never changes the dropdown.
 - **LR warmup**: `lr_warmup_steps` takes a whole number of steps or a fraction of the training steps (sd-scripts reads a float as a ratio), so v1's separate warmup percent has no field in v2. A v1 `.json` that sets it still imports as before.
 
+## config.toml
+
+v2 reads the same `config.toml` as v1 (copy `config example.toml`, see the
+README), with the same `[section]` keys: `[folders] output_dir`, `[basic]
+learning_rate`, `[model] train_data_dir`, `[accelerate_launch]`, `[samples]`,
+`[huggingface]`, `[metadata]`, `[advanced]` and the per-architecture sections
+(`[sdxl]`, `[sd3]`, `[flux1]`, `[anima]`, `[lumina]`, `[hunyuan_image]`; Anima
+LLLite and LeCo have their own). A key the file leaves out keeps the form's
+ready-to-train value. The code is `kohya_gui_v2/config_defaults.py`, which
+reuses the importer of v1's JSON presets (`legacy_import.py`).
+
+- Values are v2's: `lr_warmup` (a percent) becomes `lr_warmup_steps` (a fraction
+  of the steps), `epoch` becomes `max_train_epochs`, `xformers = "sdpa"` ticks
+  SDPA and unticks xformers.
+- A per-architecture section fills the form when that architecture is picked
+  (the default one at start). A value you changed is kept on a switch.
+- A key that does not fit its field (a wrong type, a choice the dropdown lacks)
+  is logged once by name, and the field keeps its default.
+- Save and Open compare with the field's own default, never with config.toml,
+  so a saved file reopens the same whatever config.toml says.
+- Not carried over: keys v1 only uses to list folders (`output_dir`,
+  `logging_dir`, `reg_data_dir`, `train_data_dir`, `config_dir`,
+  `advanced.log_tracker_config_dir`), `advanced.additional_parameters`,
+  `advanced.noise_offset_type`, `huggingface.resume_from_huggingface`,
+  `model.sdxl`, and the keys of a v1 setting v2's tab has no field for. The
+  full table, with each reason, is `NOT_CARRIED` in `config_defaults.py`; a test
+  fails when v1 reads a key that is neither carried nor in it.
+
 ## Regenerating the field specs
 
 `kohya_gui_v2/tabs/*_fields_generated.py` is generated, not hand-edited. The

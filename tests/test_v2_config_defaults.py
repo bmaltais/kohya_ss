@@ -340,3 +340,107 @@ def test_converted_values(key, tmp_path):
     config = write_config(tmp_path, {key: value})
     shown = cd.config_defaults(config, "lora", archs_of("lora"), "sd15").initial
     assert {name: shown[name] for name in expected} == expected
+
+
+# --- the form: defaults, bad values, the example file, switching, saving ------
+
+
+def build(tab, config):
+    with gr.Blocks():
+        _, names, comps = V2_TABS[tab](headless=True, config=config)
+    return dict(zip(names, comps))
+
+
+def test_without_config_the_form_is_the_ready_defaults(tmp_path):
+    bare = build("lora", None)
+    missing_file = build("lora", KohyaSSGUIConfig(str(tmp_path / "none.toml")))
+    other_keys = build("lora", write_config(tmp_path, {"wd14_caption.thresh": 0.5}))
+    assert {n: c.value for n, c in bare.items()} == {
+        n: c.value for n, c in missing_file.items()
+    }
+    assert {n: c.value for n, c in bare.items()} == {
+        n: c.value for n, c in other_keys.items()
+    }
+    assert bare["learning_rate"].value == REGISTRIES["lora"]["learning_rate"].default
+
+
+def test_bad_values_warn_once_and_keep_the_default(tmp_path, caplog):
+    config = write_config(
+        tmp_path,
+        {
+            "basic.learning_rate": "fast",
+            "advanced.loss_type": "nope",
+            "folders.output_dir": ["a"],
+        },
+    )
+    with caplog.at_level(logging.WARNING):
+        form = build("lora", config)
+    spec = REGISTRIES["lora"]
+    assert form["learning_rate"].value == spec["learning_rate"].default
+    assert form["loss_type"].value == spec["loss_type"].default
+    warned = [
+        r.getMessage() for r in caplog.records if "config.toml:" in r.getMessage()
+    ]
+    for key in ("basic.learning_rate", "advanced.loss_type", "folders.output_dir"):
+        assert sum(key in m for m in warned) == 1
+
+
+@pytest.mark.parametrize("tab", TAB_NAMES)
+def test_the_example_file_gives_a_sane_form(tab, tmp_path, caplog):
+    import shutil
+
+    path = tmp_path / "config.toml"
+    shutil.copy("config example.toml", path)
+    with caplog.at_level(logging.WARNING):
+        form = build(tab, KohyaSSGUIConfig(str(path)))
+    assert not [r for r in caplog.records if "config.toml:" in r.getMessage()]
+    if tab == "lora":
+        assert form["output_dir"].value == "./outputs"
+        assert form["seed"].value == 1234
+
+
+def test_a_config_value_survives_an_architecture_switch(tmp_path):
+    config = write_config(
+        tmp_path,
+        {"basic.max_resolution": "768,768", "flux1.discrete_flow_shift": 2.5},
+    )
+    shown = cd.config_defaults(config, "lora", archs_of("lora"), "sd15")
+    sets = _with_config_rows(
+        REGISTRIES["lora"]["architecture"].on_input_set, shown.arch_rows
+    )
+    targets = sorted({n for row in sets.values() for n in row})
+    now = [shown.initial.get(n, REGISTRIES["lora"][n].default) for n in targets]
+    updates = dict(zip(targets, input_set_updates(sets, targets, "flux1", "sd15", now)))
+    assert "value" not in updates["resolution"]  # config's 768 is kept
+    assert updates["discrete_flow_shift"]["value"] == 2.5  # the Flux section's value
+    assert (
+        "weighting_scheme" in targets
+        and updates["weighting_scheme"]["value"] == "uniform"
+    )
+
+
+def test_saving_and_running_use_the_spec_default_not_config_toml(tmp_path):
+    registry = REGISTRIES["lora"]
+    spec = registry["learning_rate"]
+    form = build("lora", write_config(tmp_path, {"basic.learning_rate": 0.0002}))
+    assert form["learning_rate"].value == 0.0002
+    values = {name: comp.value for name, comp in form.items()}
+    run = build_run_config(registry, values, "sd15", "lora")
+    assert run["learning_rate"] == 0.0002  # the trainer gets what the form shows
+    values["learning_rate"] = spec.default  # the person puts the default back
+    path = str(tmp_path / "saved.toml")
+    save_config(registry, values, path)
+    assert "learning_rate" not in open(path).read()
+    assert load_config(registry, path)["learning_rate"] == spec.default
+
+
+def test_a_scheduler_from_config_shows_its_own_fields(tmp_path):
+    plain = build("lora", None)
+    form = build(
+        "lora", write_config(tmp_path, {"basic.lr_scheduler": "cosine_with_restarts"})
+    )
+    assert form["lr_scheduler"].value == "cosine_with_restarts"
+    assert (
+        form["lr_scheduler_num_cycles"].visible
+        and not plain["lr_scheduler_num_cycles"].visible
+    )
