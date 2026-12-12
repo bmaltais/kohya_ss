@@ -172,8 +172,9 @@ files directly, alongside `.toml`:
   registry) is **not** silently dropped -- it's surfaced as a GUI warning
   ("Ignored legacy keys not recognized by v2: ...") so the user knows their
   preset wasn't imported byte-perfect.
-- Saving after opening a `.json` always writes a `.toml` -- v2 never writes
-  JSON. The original `.json` preset is untouched.
+- Saving after opening a `.json` always writes the `.toml` next to it -- v2 never writes
+  JSON. The original `.json` preset is untouched, and an existing `.toml` of that
+  name is not replaced unless its path is typed.
 
 `tools/convert_presets_to_toml.py` batch-converts every file under
 `presets/**/*.json` to a sibling `.toml`, using the exact same

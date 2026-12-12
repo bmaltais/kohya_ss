@@ -358,8 +358,15 @@ This entry collects what is on the `dev` branch. The version number is set when 
 - `kohya_gui_v2.py`, the start command of the preview, is gone. Use the normal start command.
 - With `--language`, fewer labels are translated than in the classic GUI, because many labels changed.
 
+**Fixed in the new GUI since the v27.1.0 preview**
+- **Save no longer overwrites a `.json` config you opened.** It writes a `.toml` next to it. In the preview, the `.json` file ended up holding TOML, which neither GUI could open (#3686). To repair such a file, change its extension to `.toml`.
+- It reads your `config.toml` defaults (#3687).
+- It has the Additional parameters box. Opening a `.json` config or preset that uses it dropped those settings (#3688).
+
 **Fixed**
-- `--debug` shows debug messages again. It had no effect.
+- Additional parameters and Extra accelerate launch arguments keep a quoted value together (`--name "my run"`) and keep Windows paths as typed (#3688).
+- A Weights & Biases key or Hugging Face token typed in Additional parameters is no longer saved in the config file (#3688). If you shared a config that has one, replace the key.
+- `--debug` shows debug messages again. It had no effect (#3686).
 
 ### v27.1.0
 
