@@ -2,6 +2,8 @@
 
 import re
 import shlex
+import subprocess
+import sys
 
 from .extra_args import token_spans
 
@@ -30,9 +32,12 @@ def is_secret_key(key) -> bool:
 
 
 def redact_value(key, value):
-    """Return `value`, or a placeholder when `key` names a secret; recurse into dicts."""
+    """Return `value`, or a placeholder when `key` names a secret; recurse into dicts.
+    In a box of command-line arguments, only the secrets are replaced."""
     if is_secret_key(key):
         return REDACTED if value else value
+    if key in ARGUMENT_TEXT_KEYS and isinstance(value, str):
+        return redact_command([arg for arg, _, _ in token_spans(value)])
     if isinstance(value, dict):
         return {k: redact_value(k, v) for k, v in value.items()}
     return value
@@ -67,6 +72,13 @@ def _unquote(arg: str) -> str:
     return arg
 
 
+def _display(arg: str) -> str:
+    """One argv element as a person can paste it in a terminal."""
+    if sys.platform == "win32":
+        return subprocess.list2cmdline([arg])
+    return shlex.quote(arg)
+
+
 def redact_command(run_cmd) -> str:
     """Join an argv list into a display string, hiding the value of any secret `--flag`.
 
@@ -86,10 +98,12 @@ def redact_command(run_cmd) -> str:
             hide_next = False
             flag, _, value = plain.partition("=")
             shown.append(
-                f"{flag}={REDACTED}" if is_secret_key(flag[2:]) and value else arg
+                f"{flag}={REDACTED}"
+                if is_secret_key(flag[2:]) and value
+                else _display(arg)
             )
         else:
-            shown.append(arg)
+            shown.append(_display(arg))
             hide_next = plain.startswith("--") and is_secret_key(plain[2:])
     return " ".join(shown)
 

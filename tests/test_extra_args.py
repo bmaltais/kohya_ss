@@ -4,9 +4,11 @@ arguments): one parser for v1 and v2, and no secret saved or shown."""
 import json
 
 import pytest
+from conftest import build_train_model_kwargs, mock_executor
 
-from kohya_gui import common_gui
+from kohya_gui import common_gui, dreambooth_gui, textual_inversion_gui
 from kohya_gui.class_accelerate_launch import AccelerateLaunch
+from kohya_gui.class_gui_config import KohyaSSGUIConfig
 from kohya_gui.extra_args import ExtraArgsError, split_extra_args
 from kohya_gui.redaction import REDACTED, redact_command, strip_secret_args
 
@@ -110,3 +112,45 @@ def test_v1_save_never_writes_a_secret_typed_in_a_box(tmp_path):
         "extra_accelerate_launch_args": "--machine_rank 4",
         "output_name": "keeps --wandb_api_key words",
     }
+
+
+def test_a_printed_command_keeps_its_arguments_apart():
+    shown = redact_command(["t.py", *split_extra_args('--log_prefix "my run" --s 1')])
+    assert shown in (
+        "t.py --log_prefix 'my run' --s 1",
+        't.py --log_prefix "my run" --s 1',  # Windows
+    )
+
+
+def test_reading_a_box_from_config_toml_does_not_log_its_secret(tmp_path, caplog):
+    path = tmp_path / "config.toml"
+    path.write_text(
+        f"[advanced]\nadditional_parameters = '--seed 1 --wandb_api_key {SECRET}'\n"
+    )
+    config = KohyaSSGUIConfig(str(path))
+    with caplog.at_level("DEBUG"):
+        assert SECRET in config.get("advanced.additional_parameters")
+    assert SECRET not in caplog.text and "--seed 1" in caplog.text
+
+
+@pytest.mark.parametrize("bad", ["lr_scheduler_args", "optimizer_args"])
+@pytest.mark.parametrize(
+    "gui, fixture",
+    [
+        (dreambooth_gui, "dreambooth-AdamW.json"),
+        (textual_inversion_gui, "TI-AdamW8bit-toml.json"),
+    ],
+    ids=["dreambooth", "textual_inversion"],
+)
+def test_v1_wrong_argument_gives_the_start_button_back(gui, fixture, bad, monkeypatch):
+    monkeypatch.setattr(gui, "executor", None)  # teardown restores the real one
+    executor = mock_executor(gui)
+    kwargs = build_train_model_kwargs(
+        gui.train_model,
+        f"tests/fixtures/config/{fixture}",
+        overrides={"lr_scheduler_args": "", "optimizer_args": "", bad: "not valid"},
+    )
+    kwargs["print_only"] = False
+    start, _, _ = gui.train_model(**kwargs)
+    assert start.visible
+    executor.execute_command.assert_not_called()

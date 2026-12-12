@@ -15,7 +15,6 @@ import contextlib
 import html
 import json
 import os
-import shlex
 import time
 from collections import OrderedDict
 from collections.abc import Callable
@@ -102,7 +101,7 @@ def _accelerate_launch_flags(values: dict) -> list:
 
     gpu_ids = values.get("gpu_ids") or ""
     if gpu_ids:
-        flags += ["--gpu_ids", shlex.quote(gpu_ids)]
+        flags += ["--gpu_ids", gpu_ids]
 
     main_process_port = int(values.get("main_process_port") or 0)
     if main_process_port > 0:
@@ -110,7 +109,7 @@ def _accelerate_launch_flags(values: dict) -> list:
 
     mixed_precision = values.get("mixed_precision")
     if mixed_precision:
-        flags += ["--mixed_precision", shlex.quote(mixed_precision)]
+        flags += ["--mixed_precision", mixed_precision]
 
     if values.get("multi_gpu"):
         flags.append("--multi_gpu")
@@ -891,7 +890,7 @@ def build_training_tab(
         if print_only:
             # Console and logs/print_command.txt, secrets redacted, as in v1.
             print_command_and_toml(run_cmd, toml_path)
-            gr.Info(redact_command(run_cmd))
+            gr.Info(html.escape(redact_command(run_cmd), quote=False))
             return gr.Button(), gr.Button(), gr.Textbox()
 
         executor.execute_command(run_cmd=run_cmd, env=setup_environment())
