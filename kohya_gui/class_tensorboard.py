@@ -1,11 +1,8 @@
 import atexit
 import os
 import shutil
-import signal
 import socket
 import subprocess
-import sys
-import threading
 import time
 import webbrowser
 
@@ -54,6 +51,13 @@ class TensorboardManager:
         self.tensorboard_host = os.environ.get(
             "TENSORBOARD_HOST", self.DEFAULT_TENSORBOARD_HOST
         )
+        # Where this machine reaches it: a wildcard address is not one to connect to.
+        self.local_host = (
+            "127.0.0.1"
+            if self.tensorboard_host in ("", "0.0.0.0", "::")
+            else self.tensorboard_host
+        )
+        self.url = f"http://{self.local_host}:{self.tensorboard_port}"
 
         self.gradio_interface()
 
@@ -75,13 +79,10 @@ class TensorboardManager:
 
     def answers(self):
         """True when something accepts connections on the TensorBoard port."""
-        host = (
-            "127.0.0.1"
-            if self.tensorboard_host in ("", "0.0.0.0", "::")
-            else self.tensorboard_host
-        )
         try:
-            with socket.create_connection((host, self.tensorboard_port), timeout=0.5):
+            with socket.create_connection(
+                (self.local_host, self.tensorboard_port), timeout=0.5
+            ):
                 return True
         except OSError:
             return False
@@ -134,11 +135,10 @@ class TensorboardManager:
                 "may be in use: set TENSORBOARD_PORT to another port."
             )
 
-        url = f"http://localhost:{self.tensorboard_port}"
-        log.info(f"TensorBoard is running at {url}")
-        gr.Info(f"TensorBoard is running at {url}")
+        log.info(f"TensorBoard is running at {self.url}")
+        gr.Info(f"TensorBoard is running at {self.url}")
         if not self.headless:
-            webbrowser.open(url)
+            webbrowser.open(self.url)
         return self.get_button_states(started=True)
 
     @classmethod
@@ -177,7 +177,7 @@ class TensorboardManager:
                 value="Open tensorboard",
                 elem_id="myTensorButton",
                 visible=not visibility,
-                link=f"http://localhost:{self.tensorboard_port}",
+                link=self.url,
             )
             button_start_tensorboard.click(
                 self.start_tensorboard,
@@ -192,11 +192,5 @@ class TensorboardManager:
             )
 
 
-# The GUI's exit ends TensorBoard. atexit does not run on SIGTERM (kill, systemd,
-# docker stop), so turn it into a normal exit when nobody else handles it.
+# The GUI's exit ends TensorBoard.
 atexit.register(TensorboardManager.stop_process)
-if (
-    threading.current_thread() is threading.main_thread()
-    and signal.getsignal(signal.SIGTERM) == signal.SIG_DFL
-):
-    signal.signal(signal.SIGTERM, lambda *_: sys.exit(128 + signal.SIGTERM))
