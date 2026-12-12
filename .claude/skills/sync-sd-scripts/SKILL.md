@@ -22,5 +22,5 @@ The GUI pins one sd-scripts commit and a set of library versions that match it. 
 
 - The submodule sits on a tag, and `git -C sd-scripts describe --tags` prints it.
 - Every flag the GUI sends is accepted by the new parsers: `uv run pytest -q tests/test_preset_commands.py` passes.
-- `uv lock --check` passes, and `uv run pytest -q tests/ test/test_allowed_paths.py` passes.
+- `uv lock --check` passes, and `uv run pytest -q tests/` passes.
 - The PR description lists the blocker, added and removed flags, the lock diff and the GPU smoke result, or says the smoke test is still owed.

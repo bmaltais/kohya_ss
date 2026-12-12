@@ -203,12 +203,14 @@ class TestAnimaLlliteCommandGeneration(unittest.TestCase):
     def test_dataset_config_skips_folder_args(self):
         _run_cmd, config, _paths = _run_and_load_toml(
             {
-                "dataset_config": "test/config/dataset.toml",
+                "dataset_config": "tests/fixtures/config/dataset.toml",
                 "train_data_dir": "/ignored/train",
                 "conditioning_data_dir": "/ignored/cond",
             }
         )
-        self.assertEqual(config.get("dataset_config"), "test/config/dataset.toml")
+        self.assertEqual(
+            config.get("dataset_config"), "tests/fixtures/config/dataset.toml"
+        )
         self.assertNotIn("train_data_dir", config)
         self.assertNotIn("conditioning_data_dir", config)
 

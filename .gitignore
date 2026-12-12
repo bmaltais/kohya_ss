@@ -34,11 +34,9 @@ logs
 uninstall.txt
 wargame
 
-# Test files
-test/output
-test/log*
-test/*.json
-test/ft
+# Written by the tab tests (tests/fixtures/config points its output_dir and logging_dir here)
+tests/fixtures/output/
+tests/fixtures/logs/
 
 *.npz
 presets/*/user_presets/*

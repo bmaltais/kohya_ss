@@ -27,7 +27,7 @@ A field has to reach sd-scripts, be saved in presets, and survive a reload. The 
 ## Done when
 
 - `uv run pytest -q tests/test_preset_commands.py` passes with no new `KNOWN_MISMATCHES` entry. Add one only for a real mismatch you cannot fix, with the reason.
-- `uv run pytest -q tests/ test/test_allowed_paths.py` passes.
+- `uv run pytest -q tests/` passes.
 - The new test fails without your change and passes with it.
 - Saving a config and reopening it restores the value, and the `print_only` command shows the flag in the TOML.
 - `uv run black --check` is clean on the changed files.

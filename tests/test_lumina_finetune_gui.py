@@ -12,7 +12,7 @@ from conftest import (
     mock_executor,
 )
 
-FIXTURE = "test/config/finetune-AdamW-toml.json"
+FIXTURE = "tests/fixtures/config/finetune-AdamW-toml.json"
 
 NUMERIC_FIXUPS = (
     "lr_warmup_steps",

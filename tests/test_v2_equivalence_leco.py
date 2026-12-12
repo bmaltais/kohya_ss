@@ -13,6 +13,7 @@ import os
 import pytest
 
 from conftest import (
+    FIXTURE_LECO_PROMPTS,
     build_train_model_kwargs,
     run_train_model_and_load_toml,
 )
@@ -23,9 +24,7 @@ from kohya_gui_v2.tabs.leco_fields import LECO_REGISTRY, derive
 FIXTURE_DIR = os.path.join(os.path.dirname(__file__), "fixtures", "v2", "leco")
 FIXTURES = sorted(glob.glob(os.path.join(FIXTURE_DIR, "*.json")))
 
-PROMPTS_FILE = os.path.join(
-    os.path.dirname(os.path.dirname(__file__)), "test", "config", "leco_prompts.toml"
-)
+PROMPTS_FILE = FIXTURE_LECO_PROMPTS
 
 COSMETIC_ALLOWLIST = {
     # v1 always writes an empty list for an unset optimizer/scheduler args
