@@ -26,13 +26,8 @@ def finetune(case):
     return case.tab == "finetune"
 
 
-def flux(case):
-    return case.family == "flux"
-
-
 # v1 key -> (why v2 sends a different value or none, the cases it holds for).
 # Each is deliberate; the same key differing anywhere else still fails.
-FLUX_SAMPLING = "v1 gates the SD3 sampling fields to SD3; v2 shows them for Flux with v1's SD3 defaults (W4); the GPU run proves Flux still trains"
 WARMUP = (
     "v1's LR warmup (%) defaults to 10, sent as 0.1; v2 has no percentage "
     "field (W7c) and its warmup steps default to 0"
@@ -54,18 +49,6 @@ DELIBERATE = {
     "sample_prompts": (SAMPLE_PROMPTS, anywhere),
     "in_json": (IN_JSON, finetune),
     "train_data_dir": (TRAIN_DATA_DIR, finetune),
-    **{
-        key: (FLUX_SAMPLING, flux)
-        for key in (
-            "weighting_scheme",
-            "timestep_cutoff",
-            "timestep_uniform_ratio",
-            "logit_std",
-            "mode_scale",
-            "sigmoid_scale",
-            "block_swap_ring_size",
-        )
-    },
 }
 # accelerate flags v1 sends and v2 leaves out, with the value that is the default
 ACCELERATE_DEFAULTS = {"--dynamo_backend": "no"}

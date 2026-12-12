@@ -22,8 +22,8 @@ those still at the previous architecture's value (`tab_builder.input_set_updates
 """
 
 import os
+from collections.abc import Iterable
 from dataclasses import replace
-from typing import Iterable
 
 from kohya_gui.common_gui import scriptdir
 
@@ -148,7 +148,9 @@ _BF16 = {"mixed_precision": "bf16", "save_precision": "bf16"}
 ARCH_DEFAULTS = {
     "sdxl": _PX_1024,
     "sd3": _PX_1024,
-    "flux1": _PX_1024,
+    # v1 sends no weighting_scheme for Flux, so sd-scripts uses its parser
+    # default; SD3 keeps v1's logit_normal (its guide's value).
+    "flux1": {**_PX_1024, "weighting_scheme": "uniform"},
     "hunyuan_image": {**_PX_1024, **_BF16},
     "anima": {**_PX_1024, **_BF16},
     "lumina": {**_PX_1024, **_BF16},

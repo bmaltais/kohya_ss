@@ -83,7 +83,9 @@ HEADLINE = {
     "dreambooth": {**COMMON, "learning_rate": 1e-5, "save_model_as": "safetensors"},
     "finetune": {
         # v1's finetune tab keeps its own scheduler and bucket range.
-        **{**COMMON, "lr_scheduler": "constant", "max_bucket_reso": 1024},
+        **COMMON,
+        "lr_scheduler": "constant",
+        "max_bucket_reso": 1024,
         "learning_rate": 1e-5,
         "save_model_as": "safetensors",
         "dataset_repeats": 40,
@@ -287,6 +289,21 @@ def test_switching_back_restores_the_first_architectures_value():
     assert _value(by_name["resolution"]) == "512,512"
 
 
+def test_weighting_scheme_follows_the_architecture_unless_edited():
+    sets, targets = _arch_table()
+    assert sets["flux1"]["weighting_scheme"] == "uniform"
+    assert sets["sd3"]["weighting_scheme"] == "logit_normal"
+
+    def pick(new, old, **edits):
+        current = _current(sets, targets, old, **edits)
+        updates = input_set_updates(sets, targets, new, old, current)
+        return _value(dict(zip(targets, updates))["weighting_scheme"])
+
+    assert pick("flux1", "sdxl") == "uniform"
+    assert pick("sd3", "flux1") == "logit_normal"
+    assert pick("sd3", "flux1", weighting_scheme="sigma_sqrt") == "<unchanged>"
+
+
 def test_a_pick_without_a_previous_value_sets_everything():
     """The Chroma pick (`model_type`) has no previous value and always sets."""
     sets = LORA_REGISTRY["model_type"].on_input_set
@@ -359,6 +376,43 @@ CASES = [
     for tab, (registry, *_rest) in TABS.items()
     for arch in registry["architecture"].choices
 ]
+
+
+# The SD3 / Flux sampling fields. v1 sends none of them for Flux, so the Flux
+# trainer runs on its own parser defaults; v2 must write the same values.
+SAMPLING_FIELDS = (
+    "weighting_scheme",
+    "logit_mean",
+    "logit_std",
+    "mode_scale",
+    "sigmoid_scale",
+    "timestep_cutoff",
+    "timestep_uniform_ratio",
+    "block_swap_ring_size",
+)
+
+
+@pytest.mark.parametrize("tab", ["lora", "dreambooth", "finetune"])
+def test_flux_sampling_fields_keep_the_trainers_own_defaults(tab, scratch, parsers):
+    registry, derive, training_type, _ = TABS[tab]
+    values = _form_values(tab, "flux1", scratch)
+    values.update(derive(values, "flux1"))
+    config = build_run_config(
+        registry,
+        values,
+        arch_key="flux1",
+        training_type=training_type,
+        zero_survives_false=training_type in ("dreambooth", "finetune"),
+    )
+    name, _args = split_command([SCRIPTS[tab]["flux1"]])
+    defaults = {a.dest: a.default for a in parsers.get(name)._actions}
+    differs = {
+        key: (config[key], defaults[key])
+        for key in SAMPLING_FIELDS
+        if key in config and config[key] != defaults[key]
+    }
+    assert not differs, f"(v2, {name} default): {differs}"
+    assert "weighting_scheme" in config  # the check above is not vacuous
 
 
 @pytest.mark.parametrize("tab,arch", CASES)

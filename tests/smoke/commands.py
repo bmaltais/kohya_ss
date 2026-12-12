@@ -16,6 +16,7 @@ import test_preset_commands as layer1
 import toml
 
 from kohya_gui_v2 import tab_builder
+from kohya_gui_v2.ready_defaults import ARCH_DEFAULTS
 
 # smoke tab -> (kohya_gui_v2.tabs module, its tab function, the architecture the
 # matrix's sd15 family is called there)
@@ -91,7 +92,14 @@ def v2_argv(tab: str, merged: dict, accelerate: str) -> tuple[list[str], dict]:
     """(argv, run TOML) that v2's Print button builds for `merged`, launched
     with `accelerate` (v2 itself starts `uv run accelerate launch`)."""
     do_train, names, defaults, _ = v2_tab(tab)
-    values = dict(zip(names, defaults), **v2_values(tab, merged))
+    architecture = v2_architecture(tab, merged)
+    # Picking the architecture in the form sets its defaults (ARCH_DEFAULTS);
+    # the case's own fields then override them.
+    values = {
+        **dict(zip(names, defaults)),
+        **ARCH_DEFAULTS.get(architecture, {}),
+        **v2_values(tab, merged),
+    }
     captured = []
     backend = replace(tab_builder.SD_SCRIPTS_BACKEND, launcher=[accelerate, "launch"])
     with (
@@ -102,7 +110,7 @@ def v2_argv(tab: str, merged: dict, accelerate: str) -> tuple[list[str], dict]:
             lambda cmd, path: captured.append((cmd, path)),
         ),
     ):
-        do_train(v2_architecture(tab, merged), True, *[values[n] for n in names])
+        do_train(architecture, True, *[values[n] for n in names])
     assert captured, f"v2 built no command for {tab}: see the log"
     run_cmd, toml_path = captured[0]
     with open(toml_path, encoding="utf-8") as f:
