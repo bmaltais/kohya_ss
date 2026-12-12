@@ -6,6 +6,7 @@ a warmup ratio that survives, a zero that reaches the trainer, and a path
 without stray whitespace.
 """
 
+import os
 from pathlib import Path
 
 import pytest
@@ -179,7 +180,8 @@ def test_output_dir_with_a_trailing_space_is_one_folder_everywhere(tab, tmp_path
     _argv, config = commands.v2_argv(tab, fields, "accelerate")
     assert config["output_dir"] == str(out)
     assert out.is_dir()
-    assert not Path(f"{out} ").exists()
+    if os.name != "nt":  # Windows drops a trailing space: "models " is models
+        assert not Path(f"{out} ").exists()
     assert list(out.glob("config_*_v2-*.toml"))
 
 

@@ -8,6 +8,7 @@ run TOML must agree, except where this file lists why they may not. A
 difference that is not explained here fails the test.
 """
 
+import os
 from pathlib import Path
 
 import pytest
@@ -78,7 +79,9 @@ def split_argv(argv):
     i = next(n for n, a in enumerate(argv) if a.endswith(".py"))
     launch = argv.index("launch")
     script_args = [
-        "<toml>" if a.endswith(".toml") and "/" in a else a for a in argv[i + 1 :]
+        # Any separator: Windows paths use "\\".
+        "<toml>" if a.endswith(".toml") and os.path.dirname(a) else a
+        for a in argv[i + 1 :]
     ]
     flags = {}
     rest = argv[launch + 1 : i]
