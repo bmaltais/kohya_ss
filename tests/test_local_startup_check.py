@@ -105,12 +105,23 @@ def test_nothing_listening_fails_after_the_deadline_and_says_why(caplog):
     assert "firewall" in text and "antivirus" in text and "VPN" in text
 
 
-def test_retries_until_the_server_comes_up():
+def test_retries_until_the_server_comes_up(monkeypatch):
     port = _free_port()
-    server = ThreadingHTTPServer(("127.0.0.1", port), _Handler)
+    calls = []
+    real_head = launcher_common.httpx.head
+
+    def counting_head(*args, **kwargs):
+        calls.append(time.monotonic())
+        return real_head(*args, **kwargs)
+
+    monkeypatch.setattr(launcher_common.httpx, "head", counting_head)
+    servers = []
 
     def start_late():
-        time.sleep(0.5)
+        # Nothing listens yet: the first attempts are refused.
+        time.sleep(0.6)
+        server = ThreadingHTTPServer(("127.0.0.1", port), _Handler)
+        servers.append(server)
         server.serve_forever(poll_interval=0.05)
 
     threading.Thread(target=start_late, daemon=True).start()
@@ -118,9 +129,25 @@ def test_retries_until_the_server_comes_up():
         assert wait_for_local_server(
             f"http://127.0.0.1:{port}/", deadline=8, interval=0.2
         )
+        assert len(calls) > 1
     finally:
-        server.shutdown()
-        server.server_close()
+        for server in servers:
+            server.shutdown()
+            server.server_close()
+
+
+def test_a_request_never_runs_past_the_deadline():
+    """A server that accepts and never answers: each request is capped by the time left."""
+    with socket.socket() as silent:
+        silent.bind(("127.0.0.1", 0))
+        silent.listen(8)
+        url = f"http://127.0.0.1:{silent.getsockname()[1]}/"
+        start = time.monotonic()
+        assert not wait_for_local_server(
+            url, deadline=1.0, request_timeout=5.0, interval=0.1
+        )
+        elapsed = time.monotonic() - start
+    assert elapsed < 2.0, elapsed
 
 
 def test_install_replaces_gradios_check_for_local_urls(serve, real_gradio_check):
@@ -163,3 +190,47 @@ def test_launch_ui_installs_the_check(real_gradio_check):
     launcher_common.launch_ui(blocks, {"server_name": "127.0.0.1"})
     assert launched == {"server_name": "127.0.0.1"}
     assert networking.url_ok is not original
+
+
+def test_install_hands_back_the_environment_after_the_local_check(
+    real_gradio_check, serve
+):
+    done = []
+    install_local_startup_check("127.0.0.1", after_check=lambda: done.append(1))
+    assert networking.url_ok(serve())
+    assert done == [1]
+
+
+def test_launch_ui_really_launches_behind_an_unreachable_proxy_and_restores_env(
+    real_gradio_check, monkeypatch
+):
+    """Real Blocks.launch(): its startup request and the local check bypass a
+    dead proxy, and the proxy variables are the user's own again afterwards."""
+    import gradio as gr
+
+    dead = f"http://127.0.0.1:{_free_port()}"
+    for var in ("HTTP_PROXY", "http_proxy", "HTTPS_PROXY", "https_proxy"):
+        monkeypatch.setenv(var, dead)
+    for var in ("NO_PROXY", "no_proxy"):
+        monkeypatch.delenv(var, raising=False)
+    monkeypatch.setenv("GRADIO_ANALYTICS_ENABLED", "False")
+    monkeypatch.setenv("GRADIO_SSR_MODE", "False")
+    with gr.Blocks() as blocks:
+        gr.Markdown("hi")
+    try:
+        launcher_common.launch_ui(
+            blocks,
+            {
+                "server_name": "127.0.0.1",
+                "prevent_thread_lock": True,
+                "quiet": True,
+                "ssr_mode": False,
+            },
+        )
+        assert blocks.is_running
+    finally:
+        blocks.close()
+    import os
+
+    assert "NO_PROXY" not in os.environ and "no_proxy" not in os.environ
+    assert os.environ["HTTP_PROXY"] == dead

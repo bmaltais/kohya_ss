@@ -17,7 +17,7 @@ from httpx._utils import URLPattern
 from kohya_gui.common_gui import ensure_local_bypasses_proxy
 
 LOCAL = ["localhost", "127.0.0.1", "::1"]
-NO_REGISTRY = lambda: ({}, "")  # noqa: E731 - a machine with no system proxy
+NO_REGISTRY = lambda: ({}, "")
 PROXY = "http://proxy:8080"
 REGISTRY = {"http": PROXY, "https": PROXY}
 
@@ -164,6 +164,38 @@ class TestRegistryProxy(unittest.TestCase):
         self.assertEqual(env["HTTPS_PROXY"], "http://envproxy:3128")
         self.assertNotIn("HTTP_PROXY", env)
         self.assertEqual(_entries(env, "NO_PROXY"), LOCAL)
+
+
+class TestRestore(unittest.TestCase):
+    """The bypass only has to last through launch(): after it the process keeps
+    the user's own proxy settings, so urllib/httpx apply the registry's
+    ProxyOverride (with its `<local>` rule) themselves (#3662 review)."""
+
+    def test_restore_puts_back_the_original_environment(self):
+        start = {"PATH": "/bin", "no_proxy": "example.com", "ALL_PROXY": "socks5://s:1"}
+        env = dict(start)
+        restore = ensure_local_bypasses_proxy(
+            "192.168.1.5", environ=env, registry=NO_REGISTRY
+        )
+        self.assertIn("localhost", env["NO_PROXY"])
+        restore()
+        self.assertEqual(env, start)
+
+    def test_restore_removes_exported_registry_proxies(self):
+        env = {"PATH": "/bin"}
+        restore = ensure_local_bypasses_proxy(
+            environ=env, registry=lambda: (REGISTRY, "<local>;*.corp")
+        )
+        self.assertEqual(env["HTTP_PROXY"], PROXY)
+        restore()
+        self.assertEqual(env, {"PATH": "/bin"})
+        restore()  # calling it twice is harmless
+        self.assertEqual(env, {"PATH": "/bin"})
+
+    def test_restore_when_nothing_was_changed_is_a_no_op(self):
+        env = {"PATH": "/bin"}
+        ensure_local_bypasses_proxy(environ=env, registry=NO_REGISTRY)()
+        self.assertEqual(env, {"PATH": "/bin"})
 
 
 if __name__ == "__main__":

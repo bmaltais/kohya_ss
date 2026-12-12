@@ -1,17 +1,18 @@
-import gradio as gr
 import os
 import sys
+
+import gradio as gr
+
+from .class_tool_runner import ToolRunner
 from .common_gui import (
-    get_saveasfilename_path,
-    get_file_path,
-    scriptdir,
-    list_files,
     create_refresh_button,
+    get_file_path,
+    get_saveasfilename_path,
+    list_files,
+    scriptdir,
     setup_environment,
     warn_zero_ratio_loras,
 )
-
-from .class_tool_runner import ToolRunner
 from .custom_logging import setup_logging
 
 # Set up logging
@@ -47,22 +48,36 @@ def svd_merge_lora(
         log.info(f"Output file '{save_to}' already exists. Aborting.")
         return
 
-    ratios_in = [ratio_a, ratio_b, ratio_c, ratio_d]
+    all_models = [lora_a_model, lora_b_model, lora_c_model, lora_d_model]
+    all_ratios = [ratio_a, ratio_b, ratio_c, ratio_d]
+    warn_zero_ratio_loras(all_models, all_ratios)
+
+    # Only the selected models take part: an empty slot keeps its slider value but
+    # must not count in the normalisation or the all-zero check.
+    models = []
+    ratios_in = []
+    for model_path, ratio in zip(all_models, all_ratios):
+        if not model_path:
+            continue
+        if not os.path.isfile(model_path):
+            log.info(f"The provided model at {model_path} is not a file")
+            continue
+        models.append(rf"{model_path}")
+        ratios_in.append(ratio)
+
+    if not models:
+        log.info("No LoRA model selected. Nothing to merge. Aborting.")
+        return
     if all(r == 0 for r in ratios_in):
         log.info("All merge ratios are 0. Nothing to merge. Aborting.")
         return
-    warn_zero_ratio_loras(
-        [lora_a_model, lora_b_model, lora_c_model, lora_d_model], ratios_in
-    )
 
     # Normalise positive ratios to sum to one. With a negative ratio (subtracting a
     # LoRA) the sum can be zero, flip signs or scale the others up: pass them as is.
     total_ratio = sum(ratios_in)
     if min(ratios_in) >= 0 and total_ratio != 1:
-        ratio_a /= total_ratio
-        ratio_b /= total_ratio
-        ratio_c /= total_ratio
-        ratio_d /= total_ratio
+        ratios_in = [r / total_ratio for r in ratios_in]
+    ratios = [str(r) for r in ratios_in]
 
     run_cmd = [
         rf"{PYTHON}",
@@ -73,33 +88,11 @@ def svd_merge_lora(
         precision,
         "--save_to",
         save_to,
+        "--models",
+        *models,
+        "--ratios",
+        *ratios,
     ]
-
-    # Variables for model paths and their ratios
-    models = []
-    ratios = []
-
-    # Add non-empty models and their ratios to the command
-    def add_model(model_path, ratio):
-        if not os.path.isfile(model_path):
-            log.info(f"The provided model at {model_path} is not a file")
-            return False
-        models.append(rf"{model_path}")
-        ratios.append(str(ratio))
-        return True
-
-    if lora_a_model and add_model(lora_a_model, ratio_a):
-        pass
-    if lora_b_model and add_model(lora_b_model, ratio_b):
-        pass
-    if lora_c_model and add_model(lora_c_model, ratio_c):
-        pass
-    if lora_d_model and add_model(lora_d_model, ratio_d):
-        pass
-
-    if models and ratios:  # Ensure we have valid models and ratios before appending
-        run_cmd.extend(["--models"] + models)
-        run_cmd.extend(["--ratios"] + ratios)
 
     run_cmd.extend(
         [
