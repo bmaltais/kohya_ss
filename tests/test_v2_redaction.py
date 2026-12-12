@@ -207,3 +207,26 @@ def test_run_uses_the_shared_training_environment(lora, monkeypatch):
         os.path.normpath(p) for p in seen["env"]["PYTHONPATH"].split(os.pathsep) if p
     ]
     assert os.path.normpath(os.path.join(common_gui.scriptdir, "sd-scripts")) in entries
+
+
+def test_a_secret_typed_in_additional_parameters_is_never_shown_or_saved(
+    lora, caplog, capsys
+):
+    train, tmp_path = lora
+    secret = "typed_SECRET_0123"
+    text = f'--seed 7 --wandb_api_key {secret} --huggingface_token="{secret} x"'
+    with caplog.at_level(logging.DEBUG):
+        train(True, additional_parameters=text)
+    shown = caplog.text + capsys.readouterr().out
+    assert secret not in shown
+    assert "--seed 7" in shown
+    assert secret not in (tmp_path / "logs" / "print_command.txt").read_text(
+        encoding="utf-8"
+    )
+    # Never in the run TOML: it holds trainer settings only.
+    assert "additional_parameters" not in _run_toml(tmp_path / "out")
+
+    path = tmp_path / "saved.toml"
+    save_config(LORA_REGISTRY, {"additional_parameters": text}, str(path))
+    saved = path.read_text(encoding="utf-8")
+    assert secret not in saved and "--seed 7" in saved

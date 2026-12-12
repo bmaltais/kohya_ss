@@ -276,11 +276,6 @@ _ROWS = [
     ),
     (
         "*",
-        ["advanced.additional_parameters"],
-        "v2 has no extra-arguments field: use the form's own fields",
-    ),
-    (
-        "*",
         ["advanced.noise_offset_type"],
         "v2 has no Original/Multires switch: each option is a field, used when set",
     ),
@@ -321,7 +316,6 @@ _ROWS = [
         ],
         _NO_FIELD,
     ),
-    (["leco", "anima_lllite"], ["accelerate_launch.dynamo_backend"], _NO_FIELD),
     (["anima_lllite"], ["model.no_metadata", "model.training_comment"], _NO_FIELD),
 ]
 _TABS = ("lora", "dreambooth", "finetune", "textual_inversion", "leco", "anima_lllite")

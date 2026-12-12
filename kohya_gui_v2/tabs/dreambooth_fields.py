@@ -15,6 +15,7 @@ which script runs (matrix line 16).
 """
 
 from ..accelerate_launch_fields import accelerate_launch_fields
+from ..additional_parameters_field import additional_parameters_fields
 from ..arch_scope import scope_archs, vae_scope
 from ..fields import FieldRegistry, FieldSpec, Widget
 from ..essentials import arrange_first_view
@@ -60,6 +61,7 @@ DREAMBOOTH_REGISTRY = FieldRegistry(
         ready_to_train(
             GUI_ONLY_FIELDS
             + accelerate_launch_fields("dreambooth")
+            + additional_parameters_fields("dreambooth")
             + scope_archs(with_v1_run_coercers(DREAMBOOTH_FIELDS), _ARCH_SCOPES),
             "dreambooth",
         ),

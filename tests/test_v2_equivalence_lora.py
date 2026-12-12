@@ -91,7 +91,6 @@ STRING_OVERRIDES = (
     "lr_scheduler_args",
     "optimizer_args",
     "network_args",
-    "additional_parameters",
     "base_weights",
     "base_weights_multiplier",
     "network_weights",
