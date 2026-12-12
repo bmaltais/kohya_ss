@@ -8,10 +8,11 @@ integration with string-typed warmup controls.
 import unittest
 from unittest.mock import patch
 
-from kohya_gui.common_gui import resolve_lr_warmup_steps
+from conftest import build_train_model_kwargs, run_train_model_and_load_toml
+
 from kohya_gui import finetune_gui
 from kohya_gui.class_basic_training import BasicTraining
-from conftest import build_train_model_kwargs, run_train_model_and_load_toml
+from kohya_gui.common_gui import resolve_lr_warmup_steps
 
 FIXTURE = "test/config/finetune-AdamW-toml.json"
 
@@ -66,6 +67,14 @@ class TestResolveLrWarmupSteps(unittest.TestCase):
             result = resolve_lr_warmup_steps(0, 50)
         self.assertEqual(result, 50)
         mock_log.warning.assert_not_called()
+
+    def test_override_below_one_is_a_ratio_of_the_train_steps(self):
+        # sd-scripts reads a float below 1 as a ratio (int_or_float); int()
+        # would turn 0.1 into no warmup at all.
+        self.assertEqual(resolve_lr_warmup_steps(0, 0.1), 0.1)
+        self.assertEqual(resolve_lr_warmup_steps(0, "0.25"), 0.25)
+        self.assertEqual(resolve_lr_warmup_steps(0, 1.0), 1)
+        self.assertIsInstance(resolve_lr_warmup_steps(0, 50.0), int)
 
     def test_both_zero(self):
         self.assertEqual(resolve_lr_warmup_steps(0, 0), 0)

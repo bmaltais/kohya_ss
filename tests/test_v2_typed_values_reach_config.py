@@ -31,8 +31,22 @@ TYPED = [
     ("finetune", "sdxl", "no_half_vae", True),
     ("finetune", "sdxl", "cache_text_encoder_outputs", True),
     ("finetune", "flux1", "cache_text_encoder_outputs_to_disk", True),
+    ("finetune", "anima", "discrete_flow_shift", 2.5),
+    ("finetune", "lumina", "discrete_flow_shift", 2.5),
+    ("finetune", "anima", "sigmoid_scale", 2.0),
+    ("finetune", "lumina", "sigmoid_scale", 2.0),
+    ("finetune", "anima", "timestep_sampling", "shift"),
+    ("finetune", "lumina", "timestep_sampling", "shift"),
+    ("finetune", "lumina", "model_prediction_type", "raw"),
+    ("lora", "sdxl", "no_half_vae", True),
+    ("lora", "sdxl", "noise_offset", 0.1),
+    ("lora", "sdxl", "noise_offset_random_strength", True),
+    ("lora", "sdxl", "adaptive_noise_scale", 0.01),
+    ("lora", "sdxl", "multires_noise_iterations", 6),
+    ("lora", "sdxl", "multires_noise_discount", 0.4),
     ("textual_inversion", "sd_v1v2", "use_object_template", True),
     ("textual_inversion", "sdxl", "use_style_template", True),
+    ("textual_inversion", "sdxl", "no_half_vae", True),
 ]
 
 

@@ -418,21 +418,22 @@ def derive(values: dict, arch_key: str) -> dict:
     # noise_offset / noise_offset_random_strength / adaptive_noise_scale
     # only apply when noise_offset_type == "Original"; multires_noise_*
     # only apply when noise_offset_type == "Multires" (lora_gui.py
-    # ~1934-2058).
+    # ~1934-2058). v2 has no noise_offset_type field: the raw v1 dict of a
+    # legacy JSON carries it, a live form never does, and then each option
+    # stands on its own value, as in the other tabs.
     noise_offset_type = values.get("noise_offset_type")
-    if noise_offset_type != "Original":
-        out["noise_offset"] = None
-        out["noise_offset_random_strength"] = None
-        out["adaptive_noise_scale"] = None
-    if noise_offset_type != "Multires":
-        out["multires_noise_discount"] = None
-        out["multires_noise_iterations"] = None
+    if noise_offset_type is not None:
+        if noise_offset_type != "Original":
+            out["noise_offset"] = None
+            out["noise_offset_random_strength"] = None
+            out["adaptive_noise_scale"] = None
+        if noise_offset_type != "Multires":
+            out["multires_noise_discount"] = None
+            out["multires_noise_iterations"] = None
 
     # clip_skip forced None for archs that don't use a CLIP text encoder
     # the same way SD1/2/SDXL do
-    if arch_key in NO_CLIP_SKIP_ARCHS:
-        out["clip_skip"] = None
-    elif not values.get("clip_skip"):
+    if arch_key in NO_CLIP_SKIP_ARCHS or not values.get("clip_skip"):
         out["clip_skip"] = None
 
     # max_token_length forced None for archs with a different tokenizer setup
@@ -454,9 +455,13 @@ def derive(values: dict, arch_key: str) -> dict:
         else:
             out[key] = None
 
-    # no_half_vae: sdxl-only composite (sdxl and sdxl_no_half_vae)
+    # no_half_vae: sdxl-only composite (v1's sdxl_no_half_vae, or v2's own field)
     if arch_key == "sdxl":
-        out["no_half_vae"] = True if values.get("sdxl_no_half_vae") else None
+        out["no_half_vae"] = (
+            True
+            if values.get("sdxl_no_half_vae") or values.get("no_half_vae")
+            else None
+        )
     else:
         out["no_half_vae"] = None
 

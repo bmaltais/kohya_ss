@@ -47,12 +47,12 @@ def derive(values: dict, arch_key: str) -> dict:
         if epoch not in (None, ""):
             out["lr_scheduler_num_cycles"] = int(epoch)
 
-    # no_half_vae: GUI param name is sdxl_no_half_vae (TOML key renamed),
+    # no_half_vae: v1's GUI param name is sdxl_no_half_vae (TOML key renamed),
     # passed through unconditionally regardless of the sdxl checkbox
     # (textual_inversion_gui.py:831 -- "no_half_vae": sdxl_no_half_vae,
     # no `if sdxl` guard in the actual code despite being "sdxl-only (soft)"
-    # per arch-matrix-textual_inversion.md).
-    out["no_half_vae"] = values.get("sdxl_no_half_vae")
+    # per arch-matrix-textual_inversion.md). v2's own field counts as much.
+    out["no_half_vae"] = values.get("sdxl_no_half_vae") or values.get("no_half_vae")
 
     # xformers/sdpa: FieldSpecs are now the direct trainer-facing booleans
     # (two independent checkboxes), not a dropdown -- the one-time
@@ -90,15 +90,6 @@ def derive(values: dict, arch_key: str) -> dict:
     # derive() pass would get re-split into ["[]"], crashing
     # optimizer.py's `key, value = arg.split("=")` -- see dreambooth
     # optimizer_args regression, 2026-07-12).
-
-    # sample_prompts: raw textbox content written to a prompt file under
-    # output_dir; the TOML value is the file path, not the raw text.
-    sample_prompts = values.get("sample_prompts")
-    output_dir = values.get("output_dir")
-    if sample_prompts and output_dir:
-        from kohya_gui.class_sample_images import create_prompt_file
-
-        out["sample_prompts"] = create_prompt_file(sample_prompts, output_dir)
 
     # stop_text_encoder_training_pct never reaches the TOML for this tab --
     # neither trainer script accepts it (arch-matrix-textual_inversion.md

@@ -258,16 +258,6 @@ def derive(values: dict, arch_key: str) -> dict:
     # optimizer.py's `key, value = arg.split("=")` -- see dreambooth
     # optimizer_args regression, 2026-07-12).
 
-    # sample_prompts: raw textbox content is written to a prompt file under
-    # output_dir; the TOML value is the file path, not the raw text
-    # (dreambooth_gui.py, via kohya_gui.class_sample_images.create_prompt_file).
-    sample_prompts = values.get("sample_prompts")
-    output_dir = values.get("output_dir")
-    if sample_prompts and output_dir:
-        from kohya_gui.class_sample_images import create_prompt_file
-
-        out["sample_prompts"] = create_prompt_file(sample_prompts, output_dir)
-
     # split_mode / train_blocks: present as GUI widgets (round-tripped
     # through save/open) but never reach the TOML for this tab -- flux_train.py
     # (the only FLUX.1 script this tab targets) doesn't accept them

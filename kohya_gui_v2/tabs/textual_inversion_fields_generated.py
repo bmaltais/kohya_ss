@@ -818,6 +818,7 @@ TEXTUAL_INVERSION_FIELDS = [
         group="basic",
         to_toml=_to_float,
         from_toml=_to_float,
+        keep_if_falsy=True,
     ),
     FieldSpec(
         name="max_timestep",
@@ -1215,6 +1216,7 @@ TEXTUAL_INVERSION_FIELDS = [
         group="advanced",
         to_toml=_to_float,
         from_toml=_to_float,
+        keep_if_falsy=True,
     ),
     FieldSpec(
         name="random_crop",

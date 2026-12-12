@@ -1348,7 +1348,9 @@ def resolve_lr_warmup_steps(lr_warmup, lr_warmup_steps):
     not raise TypeError (GH #3455).
 
     Precedence matches historical train_model behavior:
-    1. If absolute override > 0, use int(override); warn if percent also set.
+    1. If absolute override > 0, use int(override), or the float itself below 1
+       (a ratio of the train steps, as sd-scripts reads it); warn if percent
+       also set.
     2. Else if percent != 0, return percent / 100 (fraction of total steps).
     3. Else return 0.
 
@@ -1372,7 +1374,9 @@ def resolve_lr_warmup_steps(lr_warmup, lr_warmup_steps):
     steps = _as_float(lr_warmup_steps)
 
     if steps > 0:
-        resolved = int(steps)
+        # Below 1 it is a ratio of the train steps (sd-scripts int_or_float):
+        # int() would turn 0.1 into 0 warmup steps.
+        resolved = steps if steps < 1 else int(steps)
         if warmup > 0:
             log.warning(
                 "Both lr_warmup and lr_warmup_steps are set. "
