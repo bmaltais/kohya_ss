@@ -282,3 +282,26 @@ def test_regenerating_the_field_specs_reproduces_the_committed_file(
     name = f"{tab}_fields_generated.py"
     committed = (REPO / "kohya_gui_v2" / "tabs" / name).read_text(encoding="utf-8")
     assert (tmp_path / name).read_text(encoding="utf-8") == committed
+
+
+def test_opening_the_lokr_preset_raises_the_rank_maximum_with_the_value():
+    # Greptile on #3676: the event chained after Open reads every field, so a
+    # 100000 rank must arrive with its maximum or Gradio rejects it there.
+    from kohya_gui_v2.tab_builder import form_updates
+
+    values, arch, _ = load_form_file(LORA_REGISTRY, "lora", "sd15", str(LOKR_PRESET))
+    specs = [s for s in LORA_REGISTRY if s.name in ("network_dim", "conv_dim")]
+    for spec, update in zip(specs, form_updates(specs, values, arch)):
+        assert update["value"] == 100000
+        assert update["maximum"] >= 100000
+
+
+def test_a_partial_finetune_json_does_not_supply_empty_derived_paths(tmp_path):
+    # Greptile on #3676: derive() always returns in_json and vae; when the file
+    # gives neither, they must not count as supplied (Open would blank them).
+    partial = tmp_path / "partial.json"
+    partial.write_text('{"learning_rate": 1e-05}')
+    result = import_json(str(partial), training_type="finetune")
+    assert "in_json" not in result.supplied_keys
+    assert "vae" not in result.supplied_keys
+    assert "learning_rate" in result.supplied_keys

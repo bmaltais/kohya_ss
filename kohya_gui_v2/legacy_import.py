@@ -366,7 +366,11 @@ def import_json(path: str, training_type: str | None = None) -> ImportResult:
     )
     unrecognized = sorted(k for k in cfg if k not in recognized)
 
-    supplied = {spec.name for spec in registry if spec.name in renamed} | set(derived)
+    # derive() returns every field it owns, so a blank result (no source key in
+    # the file) is not "supplied": Open would blank what the form holds.
+    supplied = {spec.name for spec in registry if spec.name in renamed} | {
+        name for name, value in derived.items() if value not in (None, "")
+    }
 
     return ImportResult(
         training_type=training_type,

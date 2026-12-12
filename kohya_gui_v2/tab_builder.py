@@ -316,6 +316,10 @@ def form_updates(specs: list, values: dict, arch_key: str) -> list:
             updates.append(gr.update())
             continue
         update = {"value": values.get(spec.name)}
+        if spec.name in BIG_RANK_FIELDS:
+            # The event chained after Open reads every field: a LyCORIS rank
+            # above 512 must arrive with its raised maximum or Gradio rejects it.
+            update["maximum"] = slider_maximum(spec, values)
         if spec.choices_for_arch is not None:
             update["choices"] = spec.choices_for(arch_key)
             update["value"] = spec.choice_for_arch(arch_key, update["value"])
