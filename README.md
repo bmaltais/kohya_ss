@@ -52,6 +52,7 @@ Windows and Linux (NVIDIA CUDA, AMD ROCm, Intel Arc) are supported, as is Linux 
 - [License](#license)
 - [Change History](#change-history)
   - [Upcoming release (dev)](#upcoming-release-dev)
+  - [v28.0.0](#v2800)
   - [v27.1.0](#v2710)
   - [v27.0.0](#v2700)
   - [v26.0.0](#v2600)
@@ -351,6 +352,10 @@ The upcoming release and the last published release are detailed here. For the f
 
 This entry collects what is on the `dev` branch. The version number is set when the release is tagged. For the full list, see the pull requests merged into [`dev`](https://github.com/bmaltais/kohya_ss/pulls?q=is%3Apr+is%3Amerged+base%3Adev).
 
+Nothing yet.
+
+### v28.0.0
+
 **Read before you update**
 - **The new GUI is now the default.** `gui-uv.sh`, `gui-uv.bat` and the Docker image open it. Each tab opens on the settings you need first, you can filter settings by name, and only the settings of the chosen architecture show. See [docs/gui_v2.md](docs/gui_v2.md).
 - **The classic GUI is still there.** Add `--classic`: `gui-uv.bat --classic` or `./gui-uv.sh --classic`. If something is missing or worse in the new GUI, please open an issue.
@@ -370,31 +375,7 @@ This entry collects what is on the `dev` branch. The version number is set when 
 
 ### v27.1.0
 
-**Read before you update**
-- **TensorBoard is no longer open to the network.** It listens only on `127.0.0.1`, or on the `--listen` address when you give one. `TENSORBOARD_HOST` overrides both. TensorBoard has no login: `--username` and `--password` protect only the GUI. When the GUI listens on a network address, set `TENSORBOARD_HOST=127.0.0.1` and reach TensorBoard through an SSH tunnel, unless everyone on that network may see your logs (#3682).
-
-**New**
-- **Preview of a new GUI.** Start it with `uv run python kohya_gui_v2.py`. Each tab opens on the settings you need first, you can filter settings by name, only the settings of the chosen architecture show, and it opens your saved `.json` configs. `kohya_gui.py` stays the default GUI. See [docs/gui_v2.md](docs/gui_v2.md).
-- The LoRA merge and resize tabs have a Stop button (#2842).
-- The LoRA merge tabs accept negative ratios, to subtract a LoRA (#3043). They also warn when a selected LoRA has a ratio of 0, which has no effect.
-
-**Security**
-- fsspec 2026.9.0 fixes a high-severity advisory (#3653).
-- A Hugging Face token or Weights & Biases key is also hidden in the log when it was typed with quotes (#3673).
-
-**Fixed**
-- Start tensorboard works again. In v27.0.0 it failed with `No module named 'pkg_resources'` (#3679).
-- Start tensorboard says why it could not start (an empty or missing logging folder, a port already in use) instead of reporting that it did. All tabs share one TensorBoard (#3682).
-- The GUI waits up to 20 seconds for its own first page. Gradio gave up after 3 seconds, which on some PCs stopped the start with "When localhost is not accessible, a shareable link must be created" (#3655). A proxy set only in the Windows settings no longer gets in the way either.
-- Anima LLLite training no longer fails with "Unsupported attention mode: None" (#3661).
-- A fraction in LR warmup steps, such as 0.1, is used as a share of the training steps. It used to become 0, so there was no warmup (#3674).
-- Resize LoRA asks for an output file when it is empty, and the merge and resize tabs no longer report success when the script failed (#2804, #3654).
-- Merge LoRA (SVD) ignores empty slots when it balances the ratios (#3673).
-- Convert to LCM works when the output path is the model's own path (#3666).
-- Five shipped presets no longer replace your folders and model paths with someone else's (#3680).
-
-**Dependencies**
-- tensorboard 2.19 to 2.22, protobuf 5.29 to 6.33 and wandb 0.18 to 0.28 (#3682).
+See the [v27.1.0 release notes](https://github.com/bmaltais/kohya_ss/releases/tag/v27.1.0).
 
 ### v27.0.0
 
