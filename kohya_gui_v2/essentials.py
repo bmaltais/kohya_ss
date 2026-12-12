@@ -121,10 +121,7 @@ FIELD_HELP = {
         "The base model to train on: a checkpoint file, a Diffusers folder or "
         "a Hugging Face model name."
     ),
-    "vae": (
-        "Optional for most models: a separate VAE file to use instead of the "
-        "one inside the model. Anima needs it."
-    ),
+    "vae": "Optional unless Anima: a VAE file used instead of the model's own.",
     "clip_l": "Path to the CLIP-L text encoder file.",
     "clip_g": "Path to the CLIP-G text encoder file.",
     "t5xxl": "Path to the T5-XXL text encoder file.",

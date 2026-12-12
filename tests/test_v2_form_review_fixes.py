@@ -186,7 +186,7 @@ def test_help_matches_what_the_trainers_need():
 
     # anima_train_control_net_lllite.py loads args.vae unconditionally.
     assert ANIMA_LLLITE_REGISTRY["vae"].info.startswith("Required")
-    assert "Anima needs it" in LORA_REGISTRY["vae"].info
+    assert "unless Anima" in LORA_REGISTRY["vae"].info
     # Finetune reads the images straight from the folder, not N_name subfolders.
     assert "10_my_subject" not in FINETUNE_REGISTRY["train_data_dir"].info
     assert "10_my_subject" in DREAMBOOTH_REGISTRY["train_data_dir"].info
