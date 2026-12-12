@@ -52,6 +52,7 @@ Windows and Linux (NVIDIA CUDA, AMD ROCm, Intel Arc) are supported, as is Linux 
 - [License](#license)
 - [Change History](#change-history)
   - [Upcoming release (dev)](#upcoming-release-dev)
+  - [v27.1.0](#v2710)
   - [v27.0.0](#v2700)
   - [v26.0.0](#v2600)
 
@@ -391,70 +392,39 @@ The upcoming release and the last published release are detailed here. For the f
 
 This entry collects what is on the `dev` branch. The version number is set when the release is tagged. For the full list, see the pull requests merged into [`dev`](https://github.com/bmaltais/kohya_ss/pulls?q=is%3Apr+is%3Amerged+base%3Adev).
 
-**Fixes**
-- Start tensorboard works again. v27.0.0 failed with `No module named 'pkg_resources'`; TensorBoard is now 2.22 (with protobuf 6 and wandb 0.28) (#3679).
-- Start tensorboard tells you when it could not start (an empty or missing logging folder, a port already in use) instead of reporting "started". The tabs share one TensorBoard, and Stop ends it.
+Nothing yet.
+
+### v27.1.0
+
+**Read before you update**
+- **TensorBoard is no longer open to the network.** It listens only on `127.0.0.1`, or on the `--listen` address when you give one. `TENSORBOARD_HOST` overrides both. TensorBoard has no login: `--username` and `--password` protect only the GUI. When the GUI listens on a network address, set `TENSORBOARD_HOST=127.0.0.1` and reach TensorBoard through an SSH tunnel, unless everyone on that network may see your logs (#3682).
+
+**New**
+- **Preview of a new GUI.** Start it with `uv run python kohya_gui_v2.py`. Each tab opens on the settings you need first, you can filter settings by name, only the settings of the chosen architecture show, and it opens your saved `.json` configs. `kohya_gui.py` stays the default GUI. See [docs/gui_v2.md](docs/gui_v2.md).
+- The LoRA merge and resize tabs have a Stop button (#2842).
+- The LoRA merge tabs accept negative ratios, to subtract a LoRA (#3043). They also warn when a selected LoRA has a ratio of 0, which has no effect.
 
 **Security**
-- TensorBoard listens only on `127.0.0.1`, not on every interface. With `--listen <address>` it listens on that address, and `TENSORBOARD_HOST` overrides both. TensorBoard has no login: `--username` and `--password` protect only the GUI. When the GUI listens on a network address, set `TENSORBOARD_HOST=127.0.0.1` and reach TensorBoard through an SSH tunnel, unless everyone on that network may see your logs.
+- fsspec 2026.9.0 fixes a high-severity advisory (#3653).
+- A Hugging Face token or Weights & Biases key is also hidden in the log when it was typed with quotes (#3673).
+
+**Fixed**
+- Start tensorboard works again. In v27.0.0 it failed with `No module named 'pkg_resources'` (#3679).
+- Start tensorboard says why it could not start (an empty or missing logging folder, a port already in use) instead of reporting that it did. All tabs share one TensorBoard (#3682).
+- The GUI waits up to 20 seconds for its own first page. Gradio gave up after 3 seconds, which on some PCs stopped the start with "When localhost is not accessible, a shareable link must be created" (#3655). A proxy set only in the Windows settings no longer gets in the way either.
+- Anima LLLite training no longer fails with "Unsupported attention mode: None" (#3661).
+- A fraction in LR warmup steps, such as 0.1, is used as a share of the training steps. It used to become 0, so there was no warmup (#3674).
+- Resize LoRA asks for an output file when it is empty, and the merge and resize tabs no longer report success when the script failed (#2804, #3654).
+- Merge LoRA (SVD) ignores empty slots when it balances the ratios (#3673).
+- Convert to LCM works when the output path is the model's own path (#3666).
+- Five shipped presets no longer replace your folders and model paths with someone else's (#3680).
+
+**Dependencies**
+- tensorboard 2.19 to 2.22, protobuf 5.29 to 6.33 and wandb 0.18 to 0.28 (#3682).
 
 ### v27.0.0
 
-**Breaking changes. Read before you update.**
-- **uv is the only install path.** The pip and venv scripts are gone: `setup.sh`, `setup.bat`, `setup.ps1`, `setup-3.10.bat`, `setup-runpod.sh`, `gui.sh`, `gui.bat`, `gui.ps1`, the `setup/` menu scripts, every `requirements*.txt` and `config_files/`. Point shortcuts and scripts at `gui-uv.sh` or `gui-uv.bat`. The environment lives in `.venv`, so an old `venv` folder is no longer used (#3622).
-- **Python 3.11 only** (`>=3.11,<3.12`). Python 3.10 is dropped. `uv` downloads Python 3.11 for you (#3622).
-- **New GPU requirements.** NVIDIA needs driver R570 or newer (CUDA 12.8) and a Turing generation GPU or newer: RTX 20xx, GTX 16xx and later, Blackwell included. Volta (Tesla V100, Titan V) and Pascal (GTX 10xx) are no longer supported (#3627).
-- **macOS on Intel is dropped.** Apple Silicon is the only supported Mac (#3622).
-- **TensorFlow is removed.** WD14 tagging uses ONNX, which is the default. The legacy Keras path in the WD14 tab now needs a manual TensorFlow install (#3618).
-- **BLIP v1 captioning is hidden.** It cannot run on transformers 5. Use BLIP2 or GIT captioning instead (#3626).
-- **LyCORIS/iA3 is removed** from the LoRA type list, together with its two presets. The pinned LyCORIS release has no iA3 algorithm, so selecting it failed at training start (#3192, #3620).
-- **Launcher flags changed.** `kohya_gui.py` no longer accepts `--noverify`, `--requirements`, `--use-ipex` or `--use-rocm`. `gui-uv.sh` accepts `--use-rocm` and `--use-ipex` instead. Pass them on every launch (#3622).
-
-**New**
-- Linux ARM64 with an NVIDIA GPU, such as the DGX Spark (GB10), is supported. There is no `xformers` there, so training uses PyTorch's built-in attention (#3627).
-- Install guide for macOS Apple Silicon, and ROCm and Intel Arc steps in the Linux guide (#3622).
-- The repository has a `dev` branch that collects the next release. Pull requests target `dev`, and CI runs the tests on every pull request (#3628). See [CONTRIBUTING.md](CONTRIBUTING.md).
-- CI runs the tests on Linux and Windows, plus a short CPU training run on both. A GPU smoke test (`tests/smoke`) trains a few steps of every training mode before each release (#3621, #3631, #3632).
-- A test checks the training command and TOML of every shipped preset against the sd-scripts argument parsers (#3623).
-
-**Security**
-- The Hugging Face token and the Weights & Biases key are redacted from the logs, the printed training TOML, and saved GUI configs (#3603, #3620).
-- The GUI logs a warning when you use `--listen` with a non-local address or `--share` without `--username` and `--password` (#3617).
-- Fixed a regular-expression denial of service in the extra-args validation (#3617).
-- Dropping TensorFlow and bumping patched packages closes 114 of 255 Dependabot alerts. Pillow 13 closes more (#3618, #3627).
-
-**Fixed**
-- LeCo training starts again. `--prompts_file` is now passed on the command line, where sd-scripts requires it (#3625).
-- Training settings that sd-scripts rejected or ignored are fixed (#3625).
-  - `bucket_reso_steps` is written as an integer.
-  - `max_token_length` is no longer written for the default of 75.
-  - `persistent_data_loader_workers` is written as a boolean.
-  - `dynamo_backend` is written only when it is a real backend.
-  - `learning_rate_te` and `train_text_encoder` go only to trainers that have them.
-  - `prior_loss_weight` is no longer sent to `sdxl_train`.
-  - The GUI-only `epoch` and `noise_offset_type` are no longer written to the TOML.
-- The Anima fine-tune tab always sends `attn_mode`, which fixes "Unsupported attention mode: None" (#3590, #3620).
-- The LoRA tab no longer overwrites the Network and Convolution Rank values that a loaded config sets (#3606, #3620).
-- The LoRA tab no longer crashes at train time when Network weights is empty (#3608).
-- Windows training subprocesses set `USE_LIBUV=0`, which fixes the "use_libuv was requested" error (#3295, #3620).
-- `gui-uv.bat` sets `PYTHONUTF8=1`, so non-ASCII paths and config values work on Windows (#3598, #3622).
-- The macOS Apple Silicon install uses a matching torch and torchvision pair and no longer installs `bitsandbytes` (#3281, #3619).
-- BLIP2 captioning uses `dtype`, which transformers 5 requires (#3626).
-- Training now runs for the Epoch count you set when Max train steps and Max train epoch are both 0. The GUI used to compute a step count that ignored bucketing, so training stopped early. sd-scripts now counts the steps itself (#2965).
-- DreamBooth "Stop TE" is now applied as a percentage of the steps. Before, sd-scripts read 50% as "stop at step 50" (#2965).
-- Training progress bars stay on one line in the console instead of printing a new line on every step (#3607).
-- The GUI starts behind an HTTP proxy. While it starts, it adds localhost to `NO_PROXY` when a proxy is set (#2399); afterwards your own proxy settings apply again.
-- Opening a config in the Finetune tab, or typing your own caption extension, no longer raises a Gradio error (#3160).
-- On Windows, training no longer fails with `UnicodeEncodeError` when the GUI was not started through `gui-uv.bat` (#3632).
-
-**Dependencies**
-- sd-scripts v0.11.1 to v0.13.1 (#3624). The new MOSS-Image trainer and other new sd-scripts options are not in the GUI yet.
-- PyTorch 2.11.0 and torchvision 0.26.0 on CUDA 12.8, with `xformers` 0.0.35 and `bitsandbytes` 0.50.2.
-- PyTorch 2.14.1 and torchvision 0.29.1 for ROCm 7.2, Intel XPU and macOS Apple Silicon.
-- transformers 4.54.1 to 5.17.0, diffusers 0.32.2 to 0.40.0, accelerate to 1.15.0, huggingface-hub 1.32.0 and safetensors 0.8.0 (#3626).
-- gradio 6.17.3 to 6.33.0 and Pillow 13 (#3627).
-- onnx 1.17.0 to 1.22.0 and onnxruntime-gpu 1.19.2 to 1.26.0, or 1.32.0 on Linux ARM64 (#3627).
-- protobuf 5.29.6 (#3618).
+See the [v27.0.0 release notes](https://github.com/bmaltais/kohya_ss/releases/tag/v27.0.0).
 
 ### v26.0.0
 
