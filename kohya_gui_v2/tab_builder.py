@@ -611,7 +611,7 @@ def build_training_tab(
 
         if training_type in DATASET_PREPARATION_TYPES:
             with dataset_prep:
-                build_dataset_preparation(components, headless, config)
+                build_dataset_preparation(training_type, components, headless, config)
 
         # Haystack for filter JS (escaped into a data attribute)
         hay_attr = html.escape(json.dumps(filter_haystack), quote=True)

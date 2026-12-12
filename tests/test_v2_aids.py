@@ -108,7 +108,9 @@ def test_guides_show_the_lora_and_finetuning_documents(v2_launcher):
 # --- Dataset Preparation ---------------------------------------------------
 
 
-@pytest.mark.parametrize("training_type", ["lora", "dreambooth", "textual_inversion"])
+@pytest.mark.parametrize(
+    "training_type", ["lora", "dreambooth", "textual_inversion", "finetune"]
+)
 def test_dataset_preparation_is_a_closed_accordion_after_essentials(training_type):
     demo, _ = build(training_type)
     titles = [b.label for b in demo.blocks.values() if isinstance(b, gr.Accordion)]
@@ -117,10 +119,20 @@ def test_dataset_preparation_is_a_closed_accordion_after_essentials(training_typ
     assert prep.open is False
 
 
-@pytest.mark.parametrize("training_type", ["finetune", "leco"])
-def test_dataset_preparation_only_where_v1_has_the_folder_builder(training_type):
-    demo, _ = build(training_type)
+def test_dataset_preparation_table():
+    assert aids.DATASET_PREPARATION_TYPES == (
+        "lora",
+        "dreambooth",
+        "textual_inversion",
+        "finetune",
+    )
+
+
+def test_dataset_preparation_only_where_v1_has_it():
+    demo, _ = build("leco")
     assert not blocks_labelled(demo, "Dataset Preparation")
+    demo, _ = build("finetune")  # its own content, not the folder builder
+    assert not fns_named(demo, "copy_info_to_Folders_tab")
 
 
 @pytest.mark.parametrize("training_type", ["lora", "dreambooth", "textual_inversion"])
