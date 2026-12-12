@@ -371,7 +371,7 @@ def test_cosine_with_restarts_shows_num_cycles_in_essentials(page):
 # ── W7b: density, narrow viewport, radios, aligned buttons ─────────────────
 
 # v1's default LoRA page is 1,370 px tall in the same harness (measured at
-# 1400 px wide, kohya_gui.py --headless, LoRA tab); v2 may be 1.3 times that.
+# 1400 px wide, classic GUI, LoRA tab); v2 may be 1.3 times that.
 V1_DEFAULT_LORA_HEIGHT = 1370
 
 

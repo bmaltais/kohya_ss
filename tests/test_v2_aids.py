@@ -3,12 +3,11 @@ Utilities, LoRA tools, Guides), the architecture suggestion and the LR warmup
 wording. Model level: the Blocks are built, never launched."""
 
 import glob
-import importlib.util
 import os
-import sys
 
 import gradio as gr
 import pytest
+from conftest import load_launcher
 
 from kohya_gui.class_gui_config import KohyaSSGUIConfig
 from kohya_gui.dreambooth_folder_creation_gui import (
@@ -63,12 +62,7 @@ def blocks_labelled(demo, label, kind=gr.Accordion):
 
 @pytest.fixture(scope="module")
 def v2_launcher():
-    spec = importlib.util.spec_from_file_location(
-        "kohya_gui_launcher_v2_w7c", os.path.join(REPO, "kohya_gui_v2.py")
-    )
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    spec.loader.exec_module(module)
+    module = load_launcher()
     cwd = os.getcwd()
     os.chdir(REPO)
     try:

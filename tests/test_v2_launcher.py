@@ -1,31 +1,15 @@
-"""W6: the v2 launcher matches the v1 launcher (flags, auth, exposure warning, proxy, tabs)."""
+"""The launcher keeps what the classic one did (flags, auth, exposure warning, proxy, tabs)."""
 
-import importlib.util
 import logging
 import os
-import sys
 
 import pytest
+from conftest import load_launcher
 
-from kohya_gui import launcher_common
+from kohya_gui import classic_ui, launcher_common
 
 _repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-if _repo_root not in sys.path:
-    sys.path.insert(0, _repo_root)
-
-
-def _load_launcher(name, filename):
-    # The launchers share a name with their packages, so load them by path.
-    spec = importlib.util.spec_from_file_location(
-        name, os.path.join(_repo_root, filename)
-    )
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-v1 = _load_launcher("kohya_gui_launcher_v1", "kohya_gui.py")
-v2 = _load_launcher("kohya_gui_launcher_v2", "kohya_gui_v2.py")
+v2 = load_launcher()
 
 V1_FLAGS = [
     "--config",
@@ -48,18 +32,9 @@ def _flags(parser):
     return {opt for action in parser._actions for opt in action.option_strings}
 
 
-def _signature(parser):
-    return {
-        action.dest: (action.option_strings, action.default, action.type)
-        for action in parser._actions
-        if action.dest != "help"
-    }
-
-
-def test_v2_parser_accepts_every_v1_flag_with_the_same_meaning():
-    p1, p2 = v1.initialize_arg_parser(), v2.initialize_arg_parser()
-    assert set(V1_FLAGS) <= _flags(p2)
-    assert _signature(p1) == _signature(p2)
+def test_parser_keeps_every_v1_flag():
+    parser = v2.initialize_arg_parser()
+    assert set(V1_FLAGS) <= _flags(parser)
     argv = [
         "--username=u",
         "--password=p",
@@ -71,16 +46,13 @@ def test_v2_parser_accepts_every_v1_flag_with_the_same_meaning():
         "--do_not_use_shell",
         "--headless",
     ]
-    assert vars(p1.parse_args(argv)) == vars(p2.parse_args(argv))
-    parsed = vars(p2.parse_args(argv))
+    parsed = vars(parser.parse_args(argv))
     assert parsed["username"] == "u" and parsed["root_path"] == "/kohya_ss"
 
 
-def test_both_launchers_share_one_parser_and_one_launch_path():
-    assert v1.initialize_arg_parser is launcher_common.initialize_arg_parser
-    assert v2.initialize_arg_parser is launcher_common.initialize_arg_parser
-    assert v1.launch_ui is v2.launch_ui is launcher_common.launch_ui
-    assert v1.build_launch_params is v2.build_launch_params
+def test_both_guis_share_one_launch_path():
+    assert classic_ui.launch_ui is v2.launch_ui is launcher_common.launch_ui
+    assert classic_ui.build_launch_params is v2.build_launch_params
 
 
 def test_launch_params_carry_auth_root_path_and_do_not_share():
@@ -161,7 +133,6 @@ def captured_launch(monkeypatch, tmp_path):
     )
     monkeypatch.setattr(launcher_common, "add_javascript", lambda language: None)
     monkeypatch.chdir(_repo_root)
-    monkeypatch.setattr(v2, "log", launcher_common.log, raising=False)
     # launch_ui edits these when a proxy variable is set; teardown restores them.
     for var in ("NO_PROXY", "no_proxy"):
         monkeypatch.setenv(var, os.environ.get(var, ""))

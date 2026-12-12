@@ -1,11 +1,14 @@
-# kohya_gui_v2 (preview)
+# The GUI (`kohya_gui_v2`)
 
-`kohya_gui_v2` is a parallel, in-development GUI that re-implements the six
-training tabs (LoRA, DreamBooth, Finetune, Textual Inversion, LeCo, Anima
-LLLite) on a declarative field-registry pattern instead of six independently
-hand-written, copy-pasted modules. It ships alongside the existing
-`kohya_gui.py` / `kohya_gui/` GUI, which remains untouched and fully
-supported -- v2 is currently a preview, not a replacement.
+`kohya_gui.py` opens this GUI. Its six training tabs (LoRA, DreamBooth,
+Finetune, Textual Inversion, LeCo, Anima LLLite) live in `kohya_gui_v2/` and
+are built from a registry of fields instead of six hand-written modules.
+
+The classic GUI (v1, the tabs in `kohya_gui/`) opens with `--classic`, for
+example `gui-uv.bat --classic` or `./gui-uv.sh --classic`. It stays for at least
+one release after the switch. Both read `config.toml`, and this GUI opens the
+`.json` files the classic one saved. The classic GUI cannot open the `.toml`
+files this one saves.
 
 ## Aids and tools from v1
 
@@ -34,16 +37,14 @@ the live parsers and the gap analysis.
 ## Launching
 
 ```
-uv run python kohya_gui_v2.py --headless
+uv run python kohya_gui.py --headless
 ```
 
-The launcher shares its code with `kohya_gui.py` (`kohya_gui/launcher_common.py`):
-the same flags with the same meaning (`--config`, `--listen`, `--username`,
-`--password`, `--server_port`, `--inbrowser`, `--share`, `--do_not_share`,
-`--root_path`, `--headless`, `--language`, `--do_not_use_shell`, `--debug`), the
-same startup (offline asset patches, headless recommendation, proxy bypass for
-the local startup check) and the same warning when `--listen` binds a
-non-local address or `--share` is used without `--username` and `--password`.
+The classic GUI (`kohya_gui/classic_ui.py`) starts through the same code
+(`kohya_gui/launcher_common.py`): the same flags with the same meaning, the same
+startup (offline asset patches, headless recommendation, proxy bypass for the
+local startup check) and the same warning when `--listen` binds a non-local
+address or `--share` is used without `--username` and `--password`.
 All six training tabs render, plus v1's own
 Settings and About tabs.
 
@@ -136,7 +137,7 @@ to preview what would be converted, or without `--dry-run` to write the
 
 ## Where v2 differs from v1 on purpose
 
-v1 (`kohya_gui/`) has since fixed most of the defects the first equivalence
+The classic GUI (v1, `kohya_gui/`) has since fixed most of the defects the first equivalence
 runs found (LeCo `prompts_file` on the command line, the LoRA `lr_warmup_steps`
 formula, dead keys such as DreamBooth `split_mode` and Textual Inversion
 `epoch`), and v2 carries v1's later trainer fixes (`max_token_length` 75 and

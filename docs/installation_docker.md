@@ -26,10 +26,8 @@ Install the NVIDIA Container Toolkit with this guide.
 - The container listens on `0.0.0.0` and `docker-compose.yaml` publishes port 7860 on every host interface. Anyone on your network can reach the GUI. Bind the port to the local host (`127.0.0.1:7860:7860`) in `docker-compose.yaml`, or add `--username` and `--password` to the `CMD` in the `Dockerfile`.
 - It is required that all training data is stored in the `dataset` subdirectory, which is mounted into the container at `/dataset`.
 - Please note that the file picker functionality is not available. Instead, you will need to manually input the folder path and configuration file path.
-- TensorBoard has been separated from the project.
-  - TensorBoard is not included in the Docker image.
-  - The "Start TensorBoard" button has been hidden.
-  - TensorBoard is launched from a distinct container [as shown here](/docker-compose.yaml#L41).
+- TensorBoard runs in its own container, [as shown here](/docker-compose.yaml#L41). Use that one: a TensorBoard started with the button in the GUI runs inside the GUI container, whose port 6006 is not published.
+- Add `--classic` to the `CMD` in the `Dockerfile` to get the classic GUI.
 - The browser won't be launched automatically. You will need to manually open the browser and navigate to [http://localhost:7860/](http://localhost:7860/) and [http://localhost:6006/](http://localhost:6006/)
 - This Dockerfile has been designed to be easily disposable. You can discard the container at any time and restart it with the new code version.
 

@@ -1,16 +1,11 @@
-import importlib.util
-import os
-import sys
+import logging
 
-# kohya_gui.py shares its name with the kohya_gui/ package, so load it by path.
-_repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-if _repo_root not in sys.path:
-    sys.path.insert(0, _repo_root)
-_spec = importlib.util.spec_from_file_location(
-    "kohya_gui_launcher", os.path.join(_repo_root, "kohya_gui.py")
-)
-launcher = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(launcher)
+import pytest
+from conftest import load_launcher
+
+from kohya_gui import classic_ui, custom_logging
+
+launcher = load_launcher()
 
 
 def test_do_not_use_shell_is_accepted_and_ignored():
@@ -21,3 +16,25 @@ def test_do_not_use_shell_is_accepted_and_ignored():
     assert with_flag.pop("do_not_use_shell") is True
     assert without.pop("do_not_use_shell") is False
     assert with_flag == without
+
+
+@pytest.mark.parametrize("argv, classic", [([], False), (["--classic"], True)])
+def test_classic_flag_picks_the_gui(argv, classic, monkeypatch):
+    opened = []
+    monkeypatch.setattr(launcher, "UI", lambda **kw: opened.append("new"))
+    monkeypatch.setattr(classic_ui, "UI", lambda **kw: opened.append("classic"))
+    launcher.main([*argv, "--headless"])
+    assert opened == ["classic" if classic else "new"]
+
+
+def test_debug_flag_shows_debug_lines(monkeypatch):
+    # The logger exists since import, so --debug has to change it afterwards.
+    log = custom_logging.setup_logging()
+    levels = [handler.level for handler in log.handlers]
+    monkeypatch.setattr(launcher, "UI", lambda **kw: None)
+    try:
+        launcher.main(["--debug"])
+        assert log.handlers and all(h.level == logging.DEBUG for h in log.handlers)
+    finally:
+        for handler, level in zip(log.handlers, levels):
+            handler.setLevel(level)
