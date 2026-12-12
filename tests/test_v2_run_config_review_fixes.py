@@ -209,3 +209,19 @@ def test_a_legacy_zero_is_not_dropped_by_the_fallback(arch, legacy):
 
     name = legacy.split("_", 1)[1]
     assert derive({legacy: 0}, arch)[name] == 0.0
+
+
+@pytest.mark.parametrize(
+    "legacy",
+    [
+        "anima_sigmoid_scale",
+        "lumina_sigmoid_scale",
+        "anima_discrete_flow_shift",
+        "lumina_discrete_flow_shift",
+    ],
+)
+def test_legacy_flow_keys_are_known_sources(legacy):
+    # Greptile on #3674: keys derive() reads must not be reported as ignored.
+    from kohya_gui_v2 import legacy_import
+
+    assert legacy in legacy_import._composite_source_keys_for("finetune")

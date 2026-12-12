@@ -1,8 +1,9 @@
 import os
+
 import gradio as gr
 
-from .custom_logging import setup_logging
 from .class_gui_config import KohyaSSGUIConfig
+from .custom_logging import setup_logging
 
 # Set up logging
 log = setup_logging()
@@ -27,7 +28,7 @@ def create_prompt_file(sample_prompts, output_dir):
     Returns:
         str: The path to the prompt file.
     """
-    sample_prompts_path = os.path.join(output_dir, "sample/prompt.txt")
+    sample_prompts_path = os.path.join(output_dir, "sample", "prompt.txt")
 
     if not os.path.exists(os.path.dirname(sample_prompts_path)):
         os.makedirs(os.path.dirname(sample_prompts_path))
@@ -110,12 +111,12 @@ class SampleImages:
 
     def __init__(
         self,
-        config: KohyaSSGUIConfig = {},
+        config: KohyaSSGUIConfig | None = None,
     ):
         """
         Initializes the SampleImages class.
         """
-        self.config = config
+        self.config = config if config is not None else {}
 
         self.initialize_accordion()
 

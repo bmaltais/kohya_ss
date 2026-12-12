@@ -106,34 +106,27 @@ def test_nothing_listening_fails_after_the_deadline_and_says_why(caplog):
 
 
 def test_retries_until_the_server_comes_up(monkeypatch):
-    port = _free_port()
+    # The first attempt is refused (faked: on Windows a closed port takes ~2 s to
+    # refuse, so a server started "late" is often up before the first try ends).
+    server = ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
     calls = []
     real_head = launcher_common.httpx.head
 
-    def counting_head(*args, **kwargs):
+    def refused_once_head(*args, **kwargs):
         calls.append(time.monotonic())
+        if len(calls) == 1:
+            raise launcher_common.httpx.ConnectError("refused")
         return real_head(*args, **kwargs)
 
-    monkeypatch.setattr(launcher_common.httpx, "head", counting_head)
-    servers = []
-
-    def start_late():
-        # Nothing listens yet: the first attempts are refused.
-        time.sleep(0.6)
-        server = ThreadingHTTPServer(("127.0.0.1", port), _Handler)
-        servers.append(server)
-        server.serve_forever(poll_interval=0.05)
-
-    threading.Thread(target=start_late, daemon=True).start()
+    monkeypatch.setattr(launcher_common.httpx, "head", refused_once_head)
     try:
-        assert wait_for_local_server(
-            f"http://127.0.0.1:{port}/", deadline=8, interval=0.2
-        )
-        assert len(calls) > 1
+        url = f"http://127.0.0.1:{server.server_address[1]}/"
+        assert wait_for_local_server(url, deadline=8, interval=0.1)
+        assert len(calls) == 2
     finally:
-        for server in servers:
-            server.shutdown()
-            server.server_close()
+        server.shutdown()
+        server.server_close()
 
 
 def test_a_request_never_runs_past_the_deadline():

@@ -67,14 +67,6 @@ def _zero_to_none(value):
     return value
 
 
-def _first_set(values: dict, *names: str):
-    """The first of `names` with a value, a 0 included (`a or b` would skip a 0)."""
-    for name in names:
-        if values.get(name) not in (None, ""):
-            return values[name]
-    return None
-
-
 def derive(values: dict, arch_key: str) -> dict:
     out = {}
 
@@ -190,10 +182,18 @@ def derive(values: dict, arch_key: str) -> dict:
     # discrete_flow_shift: lumina/anima/flux1 3-way dispatch, float() cast
     # for the lumina/anima branches.
     if arch_key == "lumina":
-        v = _first_set(values, "lumina_discrete_flow_shift", "discrete_flow_shift")
+        # A legacy 0 is a value (`a or b` would skip it); literal gets keep the
+        # legacy-key extractor (_composite_source_keys_for) aware of both names.
+        v = values.get("lumina_discrete_flow_shift")
+        if v in (None, ""):
+            v = values.get("discrete_flow_shift")
         out["discrete_flow_shift"] = float(v) if v not in (None, "") else None
     elif arch_key == "anima":
-        v = _first_set(values, "anima_discrete_flow_shift", "discrete_flow_shift")
+        # A legacy 0 is a value (`a or b` would skip it); literal gets keep the
+        # legacy-key extractor (_composite_source_keys_for) aware of both names.
+        v = values.get("anima_discrete_flow_shift")
+        if v in (None, ""):
+            v = values.get("discrete_flow_shift")
         out["discrete_flow_shift"] = float(v) if v not in (None, "") else None
     elif arch_key == "flux1":
         out["discrete_flow_shift"] = values.get("discrete_flow_shift")
@@ -232,10 +232,18 @@ def derive(values: dict, arch_key: str) -> dict:
 
     # sigmoid_scale: anima/lumina dispatch, float() cast.
     if arch_key == "lumina":
-        v = _first_set(values, "lumina_sigmoid_scale", "sigmoid_scale")
+        # A legacy 0 is a value (`a or b` would skip it); literal gets keep the
+        # legacy-key extractor (_composite_source_keys_for) aware of both names.
+        v = values.get("lumina_sigmoid_scale")
+        if v in (None, ""):
+            v = values.get("sigmoid_scale")
         out["sigmoid_scale"] = float(v) if v not in (None, "") else None
     elif arch_key == "anima":
-        v = _first_set(values, "anima_sigmoid_scale", "sigmoid_scale")
+        # A legacy 0 is a value (`a or b` would skip it); literal gets keep the
+        # legacy-key extractor (_composite_source_keys_for) aware of both names.
+        v = values.get("anima_sigmoid_scale")
+        if v in (None, ""):
+            v = values.get("sigmoid_scale")
         out["sigmoid_scale"] = float(v) if v not in (None, "") else None
     else:
         out["sigmoid_scale"] = None
