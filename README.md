@@ -391,7 +391,12 @@ The upcoming release and the last published release are detailed here. For the f
 
 This entry collects what is on the `dev` branch. The version number is set when the release is tagged. For the full list, see the pull requests merged into [`dev`](https://github.com/bmaltais/kohya_ss/pulls?q=is%3Apr+is%3Amerged+base%3Adev).
 
-Nothing yet.
+**Fixes**
+- Start tensorboard works again. v27.0.0 failed with `No module named 'pkg_resources'`; TensorBoard is now 2.22 (with protobuf 6 and wandb 0.28) (#3679).
+- Start tensorboard tells you when it could not start (an empty or missing logging folder, a port already in use) instead of reporting "started". The tabs share one TensorBoard, and Stop ends it.
+
+**Security**
+- TensorBoard listens only on `127.0.0.1`, not on every interface. With `--listen <address>` it listens on that address, and `TENSORBOARD_HOST` overrides both. TensorBoard has no login: `--username` and `--password` protect only the GUI. When the GUI listens on a network address, set `TENSORBOARD_HOST=127.0.0.1` and reach TensorBoard through an SSH tunnel, unless everyone on that network may see your logs.
 
 ### v27.0.0
 

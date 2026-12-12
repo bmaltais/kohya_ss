@@ -114,6 +114,10 @@ def prepare_startup(kwargs: dict) -> bool:
     install_offline_template_patches()
     # Add custom JavaScript if specified
     add_javascript(kwargs.get("language"))
+    # TensorBoard listens where the GUI does (127.0.0.1 unless --listen widens it);
+    # a TENSORBOARD_HOST set by the user wins.
+    if kwargs.get("listen"):
+        os.environ.setdefault("TENSORBOARD_HOST", kwargs["listen"])
     headless = kwargs.get("headless", False)
     log.info(f"headless: {headless}")
     if should_recommend_headless(headless):

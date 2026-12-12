@@ -221,7 +221,7 @@ def test_tensorboard_buttons_are_fed_by_the_logging_dir_field(training_type):
     demo, comps = build(training_type)
     (start,) = fns_named(demo, "start_tensorboard")
     assert list(start.inputs) == [comps["logging_dir"]]
-    assert fns_named(demo, "stop_tensorboard")
+    assert fns_named(demo, "stop_process")
 
 
 def test_leco_has_no_tensorboard_as_in_v1():
