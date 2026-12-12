@@ -7,8 +7,12 @@ the `--listen`/`--share` warning are security behaviour).
 
 import argparse
 import os
+import time
+from urllib.parse import urlsplit
 
 import gradio as gr
+import httpx
+from gradio import networking
 
 from .common_gui import (
     HEADLESS_RECOMMENDATION_MESSAGE,
@@ -22,6 +26,11 @@ from .offline_assets import install_offline_template_patches
 log = setup_logging()
 
 LOCAL_HOSTS = (None, "127.0.0.1", "localhost", "::1")
+
+# Same codes as gradio.networking.url_ok (401/302 when auth or a redirect is set).
+_OK_STATUSES = (200, 401, 301, 302, 303, 307, 308)
+# Gradio's own check, kept to answer for URLs that are not this GUI's (share links).
+_GRADIO_URL_OK = networking.url_ok
 
 EXPOSURE_WARNING = (
     "The GUI is reachable from other machines (--listen/--share) without --username and --password: "
@@ -146,9 +155,66 @@ def warn_if_exposed(launch_params: dict) -> None:
         log.warning(EXPOSURE_WARNING)
 
 
+def wait_for_local_server(
+    url: str,
+    *,
+    deadline: float = 20.0,
+    request_timeout: float = 10.0,
+    interval: float = 0.5,
+) -> bool:
+    """Wait until the GUI answers at its own `url`; False after `deadline` seconds.
+
+    Gradio's own check is one `httpx.head(timeout=3)` through the system proxy that
+    gives up at the first timeout (#3655, #2399). This one never uses a proxy, as it
+    only probes the GUI's own address, and keeps retrying timeouts and refused
+    connections until the deadline: the first page of a big GUI can take over 3 s on
+    a slow PC or under an antivirus scan.
+    """
+    end = time.monotonic() + deadline
+    while True:
+        try:
+            response = httpx.head(
+                url, timeout=request_timeout, verify=False, trust_env=False
+            )
+            if response.status_code in _OK_STATUSES:
+                return True
+        except httpx.HTTPError:
+            pass
+        remaining = end - time.monotonic()
+        if remaining <= 0:
+            break
+        time.sleep(min(interval, remaining))
+    log.error(
+        f"The GUI could not reach its own address {url} within {deadline:g} s. "
+        "A firewall, antivirus or VPN program that blocks local connections is the "
+        "likely cause: allow connections to 127.0.0.1 for this program, or turn "
+        "that software off, then start the GUI again."
+    )
+    return False
+
+
+def install_local_startup_check(server_name) -> None:
+    """Make `Blocks.launch()` use `wait_for_local_server` for the GUI's own URL.
+
+    launch() looks `networking.url_ok` up when it runs, so replacing the module
+    attribute is enough. Other URLs (the share link) still go to Gradio's check,
+    which may need the proxy.
+    """
+    local_hosts = {"127.0.0.1", "localhost", "::1", "0.0.0.0"}
+    local_hosts.add(server_name or "127.0.0.1")
+
+    def url_ok(url: str) -> bool:
+        if urlsplit(url).hostname in local_hosts:
+            return wait_for_local_server(url)
+        return _GRADIO_URL_OK(url)
+
+    networking.url_ok = url_ok
+
+
 def launch_ui(ui_interface: gr.Blocks, launch_params: dict) -> None:
-    """Warn on exposure, keep Gradio's local startup check off the proxy, then launch."""
+    """Warn on exposure, make the local startup check proxy-proof, then launch."""
     warn_if_exposed(launch_params)
     # Gradio's local startup check must not go through an HTTP proxy (#2399)
     ensure_local_bypasses_proxy(launch_params.get("server_name"))
+    install_local_startup_check(launch_params.get("server_name"))
     ui_interface.launch(**launch_params)
