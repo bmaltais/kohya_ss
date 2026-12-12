@@ -85,12 +85,14 @@ def _wait_until_serving(url: str, proc: subprocess.Popen, log: Path) -> None:
     )
 
 
-def _launch_gui(work: Path, headless: bool):
-    """Run ``kohya_gui_v2.py`` on a free port (yield its URL); kill it by PID."""
+def _launch_gui(work: Path, headless: bool, tensorboard_port: int = 0):
+    """Run ``kohya_gui_v2.py`` on a free port (yield its URL); kill it by PID.
+    ``tensorboard_port`` is the port its Start tensorboard button uses."""
     log = work / "gui.log"
     port = _free_port()
     # PYTHONUNBUFFERED: the log is a file, so without it READY_LINE sits in a buffer.
     env = dict(os.environ, GRADIO_ANALYTICS_ENABLED="False", PYTHONUNBUFFERED="1")
+    env["TENSORBOARD_PORT"] = str(tensorboard_port or _free_port())
     # The Open / Save / Browse buttons raise a native file dialog (Tk) when no
     # path is given. A test must never reach the owner's screen, so the GUI
     # gets no display: a dialog attempt (a regression) raises TclError "no
@@ -136,9 +138,19 @@ def _launch_gui(work: Path, headless: bool):
 
 
 @pytest.fixture(scope="session")
-def gui_url(tmp_path_factory):
+def tensorboard_port():
+    """The port the ``gui_url`` GUI's Start tensorboard button uses, never 6006."""
+    return _free_port()
+
+
+@pytest.fixture(scope="session")
+def gui_url(tmp_path_factory, tensorboard_port):
     """The GUI as ``--headless`` runs it (no Browse buttons)."""
-    yield from _launch_gui(tmp_path_factory.mktemp("gui_v2"), headless=True)
+    yield from _launch_gui(
+        tmp_path_factory.mktemp("gui_v2"),
+        headless=True,
+        tensorboard_port=tensorboard_port,
+    )
 
 
 @pytest.fixture(scope="session")

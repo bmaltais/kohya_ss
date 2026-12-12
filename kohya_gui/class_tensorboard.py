@@ -1,9 +1,15 @@
+import atexit
 import os
-import gradio as gr
+import shutil
+import signal
+import socket
 import subprocess
+import sys
+import threading
 import time
 import webbrowser
-import shutil
+
+import gradio as gr
 
 
 def check_avx_support():
@@ -12,36 +18,42 @@ def check_avx_support():
 
         info = cpuinfo.get_cpu_info()
         return "avx" in info.get("flags", [])
-    except Exception:
-        return False
+    except Exception:  # noqa: BLE001
+        return False  # best effort: any failure means no AVX
 
 
 visibility = bool(shutil.which("tensorboard") and check_avx_support())
 
-from easygui import msgbox
-from threading import Thread, Event
-from .custom_logging import setup_logging
+from .class_command_executor import kill_process_tree
 from .common_gui import setup_environment
+from .custom_logging import setup_logging
+
+log = setup_logging()
+
+# How long Start waits for TensorBoard to answer, and Stop for it to exit.
+START_TIMEOUT_S = 20
+STOP_TIMEOUT_S = 10
 
 
 class TensorboardManager:
     DEFAULT_TENSORBOARD_PORT = 6006
-    DEFAULT_TENSORBOARD_HOST = "0.0.0.0"
+    # Logs and samples are not for the network: the launchers widen this to the
+    # --listen address (TENSORBOARD_HOST), so TensorBoard listens where the GUI does.
+    DEFAULT_TENSORBOARD_HOST = "127.0.0.1"
 
-    def __init__(self, logging_dir, headless: bool = False, wait_time=5):
+    # One TensorBoard per GUI: every tab's manager shares this process, as they
+    # share the port. Start on any tab replaces it, Stop on any tab ends it.
+    proc = None
+
+    def __init__(self, logging_dir, headless: bool = False):
         self.logging_dir = logging_dir
         self.headless = headless
-        self.wait_time = wait_time
-        self.tensorboard_proc = None
-        self.tensorboard_port = os.environ.get(
-            "TENSORBOARD_PORT", self.DEFAULT_TENSORBOARD_PORT
+        self.tensorboard_port = int(
+            os.environ.get("TENSORBOARD_PORT", self.DEFAULT_TENSORBOARD_PORT)
         )
         self.tensorboard_host = os.environ.get(
             "TENSORBOARD_HOST", self.DEFAULT_TENSORBOARD_HOST
         )
-        self.log = setup_logging()
-        self.thread = None
-        self.stop_event = Event()
 
         self.gradio_interface()
 
@@ -50,26 +62,8 @@ class TensorboardManager:
             visible=visibility and (not started or self.headless)
         ), gr.Button(visible=visibility and (started or self.headless))
 
-    def open_tensorboard_url(self):
-        tensorboard_url = f"http://localhost:{self.tensorboard_port}"
-        self.log.info(f"Opening TensorBoard URL in browser: {tensorboard_url}")
-        webbrowser.open(tensorboard_url)
-
-    def start_tensorboard(self, logging_dir=None):
-        if self.tensorboard_proc is not None:
-            self.log.info(
-                "Tensorboard is already running. Terminating existing process before starting new one..."
-            )
-            self.stop_tensorboard()
-
-        if not os.path.exists(logging_dir) or not os.listdir(logging_dir):
-            self.log.error(
-                "Error: logging folder does not exist or does not contain logs."
-            )
-            msgbox(msg="Error: logging folder does not exist or does not contain logs.")
-            return self.get_button_states(started=False)
-
-        run_cmd = [
+    def build_command(self, logging_dir):
+        return [
             "tensorboard",
             "--logdir",
             logging_dir,
@@ -79,42 +73,91 @@ class TensorboardManager:
             str(self.tensorboard_port),
         ]
 
-        self.log.info(run_cmd)
-
-        self.log.info("Starting TensorBoard on port {}".format(self.tensorboard_port))
+    def answers(self):
+        """True when something accepts connections on the TensorBoard port."""
+        host = (
+            "127.0.0.1"
+            if self.tensorboard_host in ("", "0.0.0.0", "::")
+            else self.tensorboard_host
+        )
         try:
-            env = setup_environment()
-            self.tensorboard_proc = subprocess.Popen(run_cmd, env=env)
-        except Exception as e:
-            self.log.error("Failed to start Tensorboard:", e)
-            return self.get_button_states(started=False)
+            with socket.create_connection((host, self.tensorboard_port), timeout=0.5):
+                return True
+        except OSError:
+            return False
 
+    def refuse(self, message):
+        log.error(message)
+        gr.Warning(message)
+        return self.get_button_states(started=False)
+
+    def start_tensorboard(self, logging_dir=None):
+        if (
+            not logging_dir
+            or not os.path.isdir(logging_dir)
+            or not os.listdir(logging_dir)
+        ):
+            return self.refuse(
+                f"TensorBoard not started: the logging folder {logging_dir or '(not set)'} "
+                "does not exist or has no logs."
+            )
+
+        self.stop_process()
+        if self.answers():
+            return self.refuse(
+                f"TensorBoard not started: something already answers on port {self.tensorboard_port}. "
+                "Stop it, or set TENSORBOARD_PORT to another port."
+            )
+
+        run_cmd = self.build_command(logging_dir)
+        log.info(f"Starting TensorBoard: {run_cmd}")
+        try:
+            proc = subprocess.Popen(run_cmd, env=setup_environment())
+        except OSError as e:
+            return self.refuse(f"Failed to start TensorBoard: {e}")
+        TensorboardManager.proc = proc
+
+        deadline = time.monotonic() + START_TIMEOUT_S
+        while proc.poll() is None:
+            if self.answers():
+                break
+            if time.monotonic() > deadline:
+                self.stop_process()
+                return self.refuse(
+                    f"TensorBoard did not answer on port {self.tensorboard_port} within {START_TIMEOUT_S} s."
+                )
+            time.sleep(0.2)
+        else:
+            TensorboardManager.proc = None
+            return self.refuse(
+                f"TensorBoard exited with code {proc.returncode}. Port {self.tensorboard_port} "
+                "may be in use: set TENSORBOARD_PORT to another port."
+            )
+
+        url = f"http://localhost:{self.tensorboard_port}"
+        log.info(f"TensorBoard is running at {url}")
+        gr.Info(f"TensorBoard is running at {url}")
         if not self.headless:
-            self.stop_event.clear()
-
-            time.sleep(self.wait_time)
-            if not self.stop_event.is_set():
-                self.thread = Thread(target=self.open_tensorboard_url)
-                self.thread.start()
-
+            webbrowser.open(url)
         return self.get_button_states(started=True)
 
+    @classmethod
+    def stop_process(cls):
+        """End the shared TensorBoard and wait for it, so a restart finds the port free."""
+        proc, cls.proc = cls.proc, None
+        if proc is None or proc.poll() is not None:
+            return
+        log.info("Stopping TensorBoard...")
+        kill_process_tree(proc.pid)
+        try:
+            proc.wait(timeout=STOP_TIMEOUT_S)
+        except subprocess.TimeoutExpired:
+            log.error(
+                f"TensorBoard (pid {proc.pid}) did not exit in {STOP_TIMEOUT_S} s."
+            )
+
     def stop_tensorboard(self):
-        if self.tensorboard_proc is not None:
-            self.log.info("Stopping tensorboard process...")
-            try:
-                self.tensorboard_proc.terminate()
-                self.tensorboard_proc = None
-                self.log.info("...process stopped")
-            except Exception as e:
-                self.log.error("Failed to stop Tensorboard:", e)
-
-        if self.thread is not None:
-            self.stop_event.set()
-            self.thread.join()  # Wait for the thread to finish
-            self.thread = None
-            self.log.info("Thread terminated successfully.")
-
+        self.stop_process()
         return self.get_button_states(started=False)
 
     def gradio_interface(self):
@@ -147,3 +190,13 @@ class TensorboardManager:
                 outputs=[button_start_tensorboard, button_stop_tensorboard],
                 show_progress=False,
             )
+
+
+# The GUI's exit ends TensorBoard. atexit does not run on SIGTERM (kill, systemd,
+# docker stop), so turn it into a normal exit when nobody else handles it.
+atexit.register(TensorboardManager.stop_process)
+if (
+    threading.current_thread() is threading.main_thread()
+    and signal.getsignal(signal.SIGTERM) == signal.SIG_DFL
+):
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(128 + signal.SIGTERM))
