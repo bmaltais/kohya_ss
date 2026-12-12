@@ -21,12 +21,13 @@ import importlib
 import os
 import re
 import sys
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SD_SCRIPTS_DIR = os.path.join(ROOT, "sd-scripts")
 sys.path[:0] = [ROOT, os.path.join(ROOT, "scripts")]
 
-from kohya_gui_v2.reference import gap_analysis_path  # noqa: E402
+from kohya_gui_v2.reference import gap_analysis_path
 
 TABS = [
     "lora",
@@ -42,7 +43,7 @@ _BLOCK_SWAP_H2D = {
     "block_swap_ring_size",
     "use_pinned_memory_for_block_swap",
 }
-_SECTION_HEADING = re.compile(r"^## (.+)$", re.M)
+_SECTION_HEADING = re.compile(r"^## (.+)$", re.MULTILINE)
 _SCRIPT_IN_HEADING = re.compile(r"`(\w+)\.py`")
 _ROW = re.compile(r"^\| `(\w+)` \| ([^|]+?) \| ([^|]+?) \| (.*) \|$")
 
@@ -72,7 +73,7 @@ def reference_rows(tab):
     A script that backs several architectures (train_network.py for sd15 and
     sd2) has one section each; their rows are concatenated.
     """
-    text = open(gap_analysis_path(tab), encoding="utf-8").read()
+    text = Path(gap_analysis_path(tab)).read_text(encoding="utf-8")
     parts = _SECTION_HEADING.split(text)
     result = {}
     for heading, body in zip(parts[1::2], parts[2::2]):
@@ -153,6 +154,7 @@ def sync_tab(tab, write):
     parts = _SECTION_HEADING.split(raw.replace("\r\n", "\n"))
     out = [parts[0]]
     changed = False
+    has_stale = False
     for heading, body in zip(parts[1::2], parts[2::2]):
         if _SCRIPT_IN_HEADING.search(heading) and any(
             map(_ROW.match, body.split("\n"))
@@ -165,20 +167,23 @@ def sync_tab(tab, write):
                     f"{tab}: ? {dest} is in the table but not in the parser  [{heading[:60]}]"
                 )
             changed |= (heading_new, body_new) != (heading, body)
+            has_stale |= bool(stale)
             heading, body = heading_new, body_new
         out.append(f"## {heading}")
         out.append(body)
     if changed and write:
         with open(path, "w", encoding="utf-8", newline="") as f:
             f.write("".join(out).replace("\n", eol))
-    return changed
+    return changed, has_stale
 
 
 def main():
     write = "--check" not in sys.argv
-    stale = [t for t in TABS if sync_tab(t, write)]
-    if stale and not write:
-        print("out of date:", ", ".join(stale))
+    # A table row for an argument the parser no longer has (`?` line) needs a
+    # person's decision, so it fails --check like a missing row does.
+    out_of_date = [t for t in TABS if any(sync_tab(t, write))]
+    if out_of_date and not write:
+        print("out of date:", ", ".join(out_of_date))
         return 1
     return 0
 

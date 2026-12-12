@@ -175,7 +175,7 @@ def test_action_bar_stays_in_view_on_a_long_page_and_start_comes_before_print(pa
     height = page.evaluate("document.documentElement.scrollHeight")
     assert height > 3 * 1000, height
     page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight / 2)")
-    page.wait_for_timeout(300)
+    page.wait_for_function("window.scrollY > 0")
     bar = page.locator(".v2-action-bar:visible").first
     for name in ("Start training", "Print training command", "Save config"):
         box = bar.get_by_role("button", name=name).bounding_box()

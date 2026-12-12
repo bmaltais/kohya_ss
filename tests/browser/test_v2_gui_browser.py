@@ -306,9 +306,12 @@ def test_fresh_lora_form_is_ready_to_train_and_architecture_sets_resolution(
     edited = page.locator("#v2_lora_resolution input, #v2_lora_resolution textarea")
     edited.first.fill("768,768")
     edited.first.blur()
-    page.wait_for_timeout(300)
+    assert eventually(resolution, "768,768") == "768,768"
     choose_architecture(page, "lora", "flux1")
-    page.wait_for_timeout(800)
+    # The switch has run when Flux's own default (weighting scheme "uniform",
+    # set in the same event as the resolution default) is on the page; the
+    # edited resolution is still there.
+    assert eventually(lambda: field_value(page, "lora", "weighting_scheme"), "uniform")
     assert resolution() == "768,768"
 
     # Open takes every value from the file, the architecture's defaults included.

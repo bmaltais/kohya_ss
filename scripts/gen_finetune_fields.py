@@ -16,6 +16,7 @@ import importlib
 import os
 import re
 import sys
+from pathlib import Path
 
 SD_SCRIPTS_DIR = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sd-scripts"
@@ -59,8 +60,10 @@ if _SCRIPTS_DIR not in sys.path:
 from gen_fields_common import (
     action_to_widget_and_default,
     emit_field_spec_line,
-)  # noqa: E402
-from kohya_gui_v2.reference import gap_analysis_path  # noqa: E402
+    write_generated,
+)
+
+from kohya_gui_v2.reference import gap_analysis_path
 
 GAP_FILE = gap_analysis_path("finetune")
 
@@ -74,8 +77,8 @@ def load_parser(module_name):
 
 def parse_gap_file(path):
     """Return {section_title: {name: (category, disposition)}}."""
-    text = open(path, encoding="utf-8").read()
-    sections = re.split(r"^## (.+?)\n", text, flags=re.M)
+    text = Path(path).read_text(encoding="utf-8")
+    sections = re.split(r"^## (.+?)\n", text, flags=re.MULTILINE)
     result = {}
     for i in range(1, len(sections), 2):
         title = sections[i].strip()
@@ -83,7 +86,7 @@ def parse_gap_file(path):
         rows = re.findall(
             r"^\| `([a-zA-Z0-9_]+)` \| ([^|]+?) \| ([^|]+?) \|",
             body,
-            flags=re.M,
+            flags=re.MULTILINE,
         )
         result[title] = {name: (cat.strip(), disp.strip()) for name, cat, disp in rows}
     return result
@@ -96,7 +99,7 @@ def section_key_for(title_prefix, sections):
     raise KeyError(f"No gap-analysis section found for prefix {title_prefix!r}")
 
 
-def main():
+def main(out_dir: str | None = None):
     gap_by_section = parse_gap_file(GAP_FILE)
 
     parsers = {
@@ -198,15 +201,7 @@ def main():
     lines.append("]")
     lines.append("")
 
-    out_dir = os.path.join(
-        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-        "kohya_gui_v2",
-        "tabs",
-    )
-    os.makedirs(out_dir, exist_ok=True)
-    out_path = os.path.join(out_dir, "finetune_fields_generated.py")
-    with open(out_path, "w", encoding="utf-8") as f:
-        f.write("\n".join(lines) + "\n")
+    out_path = write_generated(out_dir, "finetune_fields_generated.py", lines)
 
     print(f"Wrote {len(key_meta)} FieldSpecs to {out_path}")
     print(f"Architectures: {sorted(all_archs)}")

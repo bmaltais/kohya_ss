@@ -9,8 +9,8 @@ options into radios, so a regeneration of the generated specs cannot undo it.
 A value still round-trips as before: only the widget changes.
 """
 
+from collections.abc import Iterable
 from dataclasses import replace
-from typing import Iterable
 
 from .fields import FieldSpec, Widget
 from .layout_map import CURATED_ALLOW_CUSTOM
@@ -53,6 +53,23 @@ SLIDERS = {
     "v_pred_like_loss": (0, 1, 0.01),
     "vae_batch_size": (0, 32, 1),
 }
+
+
+# v1 raises the rank sliders' maximum for these LoRA types (full-matrix
+# LyCORIS modes take a "rank" up to 100000; shipped presets use it).
+BIG_RANK_FIELDS = frozenset({"network_dim", "conv_dim"})
+BIG_RANK_TYPES = frozenset(
+    {"LyCORIS/LoHa", "LyCORIS/LoKr", "LyCORIS/BOFT", "LyCORIS/Diag-OFT"}
+)
+BIG_RANK_MAXIMUM = 100000
+
+
+def slider_maximum(spec: FieldSpec, values: dict):
+    """The maximum a slider has for the form's current `values`: v1's raised
+    rank cap on the LyCORIS types that take one, else the spec's own."""
+    if spec.name in BIG_RANK_FIELDS and values.get("LoRA_type") in BIG_RANK_TYPES:
+        return BIG_RANK_MAXIMUM
+    return spec.maximum
 
 
 def _is_radio(spec: FieldSpec) -> bool:
