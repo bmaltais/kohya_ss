@@ -15,6 +15,8 @@ FIXTURES = _REPO_ROOT / "tests" / "fixtures"
 # Only the committed settings: the tab tests write their runs into
 # fixtures/output and fixtures/logs (ignored by git).
 SOURCES = [FIXTURES / "config", FIXTURES / "v2"]
+# The dataset file the saved settings name lives with the smoke fixtures.
+TOML_SOURCES = [*SOURCES, _REPO_ROOT / "tests" / "smoke" / "fixtures"]
 # Keys that must name a file or folder in the repo. logging_dir, output_dir and
 # train_dir are created by a run and need not exist.
 JSON_PATH_KEYS = ("dataset_config", "train_data_dir", "prompts_file")
@@ -38,8 +40,8 @@ def test_json_fixture_paths_exist(path):
 
 @pytest.mark.parametrize(
     "path",
-    sorted(p for d in SOURCES for p in d.rglob("*.toml")),
-    ids=lambda p: p.relative_to(FIXTURES).as_posix(),
+    sorted(p for d in TOML_SOURCES for p in d.rglob("*.toml")),
+    ids=lambda p: p.relative_to(_REPO_ROOT).as_posix(),
 )
 def test_toml_fixture_paths_exist(path):
     cfg = toml.loads(path.read_text(encoding="utf-8"))
