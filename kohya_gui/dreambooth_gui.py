@@ -27,6 +27,7 @@ from .common_gui import (
     validate_folder_path,
     validate_model_path,
     validate_args_setting,
+    validate_extra_args,
     verify_image_folder_pattern,
     setup_environment,
     write_toml_config,
@@ -699,10 +700,19 @@ def train_model(
 
     log.info("Validating lr scheduler arguments...")
     if not validate_args_setting(lr_scheduler_args):
-        return
+        return TRAIN_BUTTON_VISIBLE
 
     log.info("Validating optimizer arguments...")
     if not validate_args_setting(optimizer_args):
+        return TRAIN_BUTTON_VISIBLE
+
+    if not validate_extra_args(
+        {
+            "Additional parameters": additional_parameters,
+            "Extra accelerate launch arguments": extra_accelerate_launch_args,
+        },
+        headless,
+    ):
         return TRAIN_BUTTON_VISIBLE
 
     #

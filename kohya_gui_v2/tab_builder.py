@@ -37,6 +37,7 @@ from kohya_gui.common_gui import (
     validate_folder_path,
     verify_image_folder_pattern,
 )
+from kohya_gui.extra_args import extra_args_problem, split_extra_args
 from kohya_gui.redaction import is_secret_key, redact_command
 
 from .aids import (
@@ -97,10 +98,7 @@ def _accelerate_launch_flags(values: dict) -> list:
     if values.get("dynamo_use_dynamic"):
         flags.append("--dynamo_use_dynamic")
 
-    extra_args = values.get("extra_accelerate_launch_args") or ""
-    if extra_args:
-        for arg in extra_args.replace('"', "").split():
-            flags.append(shlex.quote(arg))
+    flags += split_extra_args(values.get("extra_accelerate_launch_args"))
 
     gpu_ids = values.get("gpu_ids") or ""
     if gpu_ids:
@@ -847,6 +845,17 @@ def build_training_tab(
                 "docs/image_folder_structure.md; the log lists what was found."
             )
             return gr.Button(), gr.Button(), gr.Textbox()
+        problem = extra_args_problem(
+            {
+                "Additional parameters": values.get("additional_parameters"),
+                "Extra accelerate launch arguments": values.get(
+                    "extra_accelerate_launch_args"
+                ),
+            }
+        )
+        if problem:
+            gr.Warning(problem)
+            return gr.Button(), gr.Button(), gr.Textbox()
         run_config = build_run_config(
             registry,
             values,
@@ -876,6 +885,8 @@ def build_training_tab(
             SD_SCRIPTS_BACKEND.config_file_flag,
             toml_path,
         ]
+        # Last, so they win over the TOML, as in v1.
+        run_cmd += split_extra_args(values.get("additional_parameters"))
 
         if print_only:
             # Console and logs/print_command.txt, secrets redacted, as in v1.

@@ -43,11 +43,29 @@ reuses the importer of v1's JSON presets (`legacy_import.py`).
   so a saved file reopens the same whatever config.toml says.
 - Not carried over: keys v1 only uses to list folders (`output_dir`,
   `logging_dir`, `reg_data_dir`, `train_data_dir`, `config_dir`,
-  `advanced.log_tracker_config_dir`), `advanced.additional_parameters`,
-  `advanced.noise_offset_type`, `huggingface.resume_from_huggingface`,
-  `model.sdxl`, Finetune's `folders.reg_data_dir`, and the keys of a v1 setting v2's tab has no field for. The
-  full table, with each reason, is `NOT_CARRIED` in `config_defaults.py`; a test
+  `advanced.log_tracker_config_dir`), `advanced.noise_offset_type`,
+  `huggingface.resume_from_huggingface`, `model.sdxl`, Finetune's
+  `folders.reg_data_dir`, and the keys of a v1 setting v2's tab has no field for.
+  The full table, with each reason, is `NOT_CARRIED` in `config_defaults.py`; a test
   fails when v1 reads a key that is neither carried nor in it.
+
+## Additional parameters
+
+LoRA, DreamBooth, Finetune and Textual Inversion have v1's **Additional
+parameters** box (Advanced section), for sd-scripts options the form has no
+field for. LeCo and Anima LLLite do not, as in v1.
+
+- The arguments go at the end of the trainer command, after `--config_file`, so
+  they win over the TOML as in v1. They are never in the run TOML.
+- Save and Open keep the text; so do v1 `.json` files, presets and
+  `advanced.additional_parameters` in config.toml.
+- Text is split on spaces; a quote (`"` or `'`) keeps what it holds as one
+  argument (`--x "a b"`), and a backslash stays as typed (`C:\my dir`). The same
+  parser (`kohya_gui/extra_args.py`) splits Extra accelerate launch arguments, in
+  v1 and v2. An unclosed quote shows a message and starts no run.
+- A secret flag typed there (`--wandb_api_key`, `--huggingface_token`, ...) is
+  hidden in the printed command, the logs and `logs/print_command.txt`, and Save
+  leaves it out (v1's Save too).
 
 ## Regenerating the field specs
 

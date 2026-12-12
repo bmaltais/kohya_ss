@@ -4,6 +4,7 @@ import shlex
 
 from .class_gui_config import KohyaSSGUIConfig
 from .custom_logging import setup_logging
+from .extra_args import split_extra_args
 
 # Set up logging
 log = setup_logging()
@@ -165,11 +166,7 @@ class AccelerateLaunch:
             "extra_accelerate_launch_args" in kwargs
             and kwargs["extra_accelerate_launch_args"] != ""
         ):
-            extra_accelerate_launch_args = kwargs[
-                "extra_accelerate_launch_args"
-            ].replace('"', "")
-            for arg in extra_accelerate_launch_args.split():
-                run_cmd.append(shlex.quote(arg))
+            run_cmd.extend(split_extra_args(kwargs["extra_accelerate_launch_args"]))
 
         if "gpu_ids" in kwargs and kwargs.get("gpu_ids") != "":
             run_cmd.append("--gpu_ids")

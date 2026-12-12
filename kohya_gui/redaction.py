@@ -3,6 +3,8 @@
 import re
 import shlex
 
+from .extra_args import token_spans
+
 REDACTED = "<redacted>"
 
 # `token` alone or an access-style token (huggingface_token, api_token, ...), but not
@@ -10,6 +12,14 @@ REDACTED = "<redacted>"
 _SECRET_KEY_RE = re.compile(
     r"^token$|(^|_)((huggingface|hf|access|auth|api)_token|api_?key|password|passwd|secret)$",
     re.IGNORECASE,
+)
+# An option name as the trainers declare them (`--seed`, `--flag=value`). Anything
+# else after a secret flag (a password such as `--MySecret!`) is that flag's value.
+_FLAG_RE = re.compile(r"^--[A-Za-z][A-Za-z0-9_-]*(=.*)?$", re.DOTALL)
+# Settings that hold free-text command-line arguments: a secret typed there would
+# be saved in clear (its key is not a secret name).
+ARGUMENT_TEXT_KEYS = frozenset(
+    {"additional_parameters", "extra_accelerate_launch_args"}
 )
 _TOML_ASSIGNMENT_RE = re.compile(r"^(\s*)([A-Za-z0-9_.\-\"]+)(\s*=\s*)(.*)$")
 
@@ -67,9 +77,9 @@ def redact_command(run_cmd) -> str:
     hide_next = False
     for arg in map(str, run_cmd):
         plain = _unquote(arg)
-        # The raw element decides whether it is a value: shlex.quote never quotes a
-        # plain `--flag`, so a quoted `'--x'` after a secret flag is its value.
-        if hide_next and not arg.startswith("--"):
+        # The raw element decides whether it is a value: a plain `--flag` is never
+        # quoted, so a quoted `'--x'` or a `--word!` after a secret flag is its value.
+        if hide_next and not _FLAG_RE.match(arg):
             shown.append(REDACTED)
             hide_next = False
         elif plain.startswith("--") and "=" in plain:
@@ -82,3 +92,28 @@ def redact_command(run_cmd) -> str:
             shown.append(arg)
             hide_next = plain.startswith("--") and is_secret_key(plain[2:])
     return " ".join(shown)
+
+
+def strip_secret_args(text: str) -> str:
+    """`text` (a box of command-line arguments) without any secret `--flag` and
+    its value; everything else stays as typed."""
+    kept, drop_value = [], False
+    for value, start, end in token_spans(text):
+        if drop_value and not _FLAG_RE.match(value):
+            drop_value = False
+            continue
+        drop_value = False
+        flag, has_value, _ = value.partition("=")
+        if _FLAG_RE.match(value) and is_secret_key(flag[2:]):
+            drop_value = not has_value
+            continue
+        kept.append(text[start:end])
+    return " ".join(kept)
+
+
+def saved_value(key, value):
+    """`value` as a saved config may hold it: a secret flag typed into an
+    argument box is dropped (a secret setting is skipped by its key instead)."""
+    if key in ARGUMENT_TEXT_KEYS and isinstance(value, str):
+        return strip_secret_args(value)
+    return value

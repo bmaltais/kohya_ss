@@ -40,6 +40,7 @@ from .common_gui import (
     try_save_training_config,
     update_my_data,
     validate_args_setting,
+    validate_extra_args,
     write_toml_config,
     validate_file_path,
     validate_folder_path,
@@ -480,6 +481,14 @@ def train_model(
 
     log.info("Validating optimizer arguments...")
     if not validate_args_setting(optimizer_args):
+        return TRAIN_BUTTON_VISIBLE
+
+    if not validate_extra_args(
+        {
+            "Extra accelerate launch arguments": extra_accelerate_launch_args,
+        },
+        headless,
+    ):
         return TRAIN_BUTTON_VISIBLE
 
     # Backend asserts if both compile paths are set (anima_train_control_net_lllite.py).

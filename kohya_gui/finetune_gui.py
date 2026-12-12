@@ -29,6 +29,7 @@ from .common_gui import (
     validate_folder_path,
     validate_model_path,
     validate_args_setting,
+    validate_extra_args,
     setup_environment,
     write_toml_config,
 )
@@ -855,6 +856,15 @@ def train_model(
 
     log.info("Validating optimizer arguments...")
     if not validate_args_setting(optimizer_args):
+        return TRAIN_BUTTON_VISIBLE
+
+    if not validate_extra_args(
+        {
+            "Additional parameters": additional_parameters,
+            "Extra accelerate launch arguments": extra_accelerate_launch_args,
+        },
+        headless,
+    ):
         return TRAIN_BUTTON_VISIBLE
 
     # Backend mirrors this as a startup assertion (see anima_train.py);

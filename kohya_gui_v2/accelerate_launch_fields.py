@@ -19,6 +19,26 @@ command line ahead of the script path, same as the old
 
 from .fields import FieldSpec, Widget
 
+# v1's Dynamo backend dropdown.
+DYNAMO_BACKENDS = [
+    "no",
+    "eager",
+    "aot_eager",
+    "inductor",
+    "aot_ts_nvfuser",
+    "nvprims_nvfuser",
+    "cudagraphs",
+    "ofi",
+    "fx2trt",
+    "onnxrt",
+    "tensorrt",
+    "ipex",
+    "tvm",
+]
+# Trainers whose parser does not declare `--dynamo_backend`: there it is a
+# launcher flag only (the other tabs get it from the generated specs).
+LAUNCHER_ONLY_DYNAMO_BACKEND = frozenset({"leco", "anima_lllite"})
+
 
 def _to_int(v):
     return int(v) if v not in (None, "") else v
@@ -46,10 +66,11 @@ def accelerate_launch_fields(training_type: str) -> list:
     """FieldSpecs for the launcher-level accelerate-launch controls missing
     from the argparse-generated field lists (`mixed_precision` and
     `dynamo_backend` are real trainer args and already come from the
-    generator, so they are intentionally excluded here).
+    generator, so they are intentionally excluded here; LeCo and Anima LLLite
+    do not declare `dynamo_backend`, so they get it here).
     """
     tt = frozenset({training_type})
-    return [
+    fields = [
         FieldSpec(
             name="num_processes",
             widget=Widget.NUMBER,
@@ -166,3 +187,18 @@ def accelerate_launch_fields(training_type: str) -> list:
             training_types=tt,
         ),
     ]
+    if training_type in LAUNCHER_ONLY_DYNAMO_BACKEND:
+        fields.append(
+            FieldSpec(
+                name="dynamo_backend",
+                widget=Widget.DROPDOWN,
+                default="no",
+                choices=DYNAMO_BACKENDS,
+                label="Dynamo backend",
+                info="The backend to use for the dynamo JIT compiler.",
+                gui_only=True,
+                group="accelerate_launch",
+                training_types=tt,
+            )
+        )
+    return fields
