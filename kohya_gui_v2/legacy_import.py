@@ -259,17 +259,28 @@ _ARCH_KEY_PREFIXES = ("sdxl", "sd3", "flux", "flux1", "anima", "lumina")
 
 # Derived fields computed from a differently named key.
 _OTHER_SOURCES = {
+    "apply_t5_attn_mask": {"model_type"},
     "cache_latents": {"train_inpainting"},
     "cache_latents_to_disk": {"train_inpainting"},
     "in_json": {"train_dir"},
     "lr_scheduler_num_cycles": {"epoch"},
     "lr_warmup_steps": {"lr_warmup"},
     "max_train_epochs": {"epoch", "max_train_steps"},
-    "network_args": {"LoRA_type"},
+    "network_args": {
+        "LoRA_type",
+        "loraplus_lr_ratio",
+        "loraplus_text_encoder_lr_ratio",
+        "loraplus_unet_lr_ratio",
+        "module_dropout",
+        "rank_dropout",
+    },
     "network_module": {"LoRA_type"},
     "network_train_text_encoder_only": {"text_encoder_lr", "unet_lr"},
     "network_train_unet_only": {"text_encoder_lr", "unet_lr"},
+    "sdpa": {"xformers"},
     "train_text_encoder": {"learning_rate_te1", "learning_rate_te2"},
+    "use_object_template": {"template"},
+    "use_style_template": {"template"},
     "wandb_run_name": {"output_name"},
 }
 

@@ -4,6 +4,8 @@ presets that omit paths, help wording, the architecture hint, imports.
 One file for the batch (the findings span `controls`, `fields`, `tab_builder`,
 `wording`, `essentials`, `arch_suggestion` and `legacy_import`)."""
 
+import ast
+import inspect
 import json
 from pathlib import Path
 
@@ -336,16 +338,33 @@ def test_a_derived_false_or_zero_the_file_does_not_give_is_not_supplied(tmp_path
 _GATES = {"dataset_config", "stop_text_encoder_training"}
 
 
+def _compared_literals(module) -> set:
+    """Every string a derivation module compares a value with, such as
+    "style template": the values a generic probe would never hit."""
+    return {
+        constant.value
+        for node in ast.walk(ast.parse(inspect.getsource(module)))
+        if isinstance(node, ast.Compare)
+        for constant in ast.walk(node)
+        if isinstance(constant, ast.Constant) and isinstance(constant.value, str)
+    }
+
+
 @pytest.mark.parametrize("training_type", sorted(legacy_import.DERIVE_FUNCS))
 def test_every_key_a_derivation_reads_is_a_known_source_of_its_field(training_type):
     derive = legacy_import.DERIVE_FUNCS[training_type]
+    module = legacy_import.DERIVATION_MODULES[training_type]
     fields = {spec.name for spec in legacy_import.REGISTRIES[training_type]}
-    archs = ("sd15", "base", "sdxl", "sd3", "flux1", "anima", "lumina")
+    # The whole module: derive() also reads keys through its helpers.
+    keys = legacy_import._composite_source_keys_for(training_type) | set(
+        legacy_import._SOURCE_KEY_PATTERN.findall(inspect.getsource(module))
+    )
+    probes = [True, "7", 3, *sorted(_compared_literals(module))]
     unknown = set()
-    for arch in archs:
+    for arch in ("sd15", "base", "sdxl", "sd3", "flux1", "anima", "lumina"):
         before = derive({}, arch)
-        for key in legacy_import._composite_source_keys_for(training_type) - _GATES:
-            for probe in (True, "7", 3):
+        for key in keys - _GATES:
+            for probe in probes:
                 try:
                     after = derive({key: probe}, arch)
                 except (TypeError, ValueError):
@@ -356,6 +375,13 @@ def test_every_key_a_derivation_reads_is_a_known_source_of_its_field(training_ty
                     ):
                         unknown.add((name, key))
     assert not unknown
+
+
+@pytest.mark.parametrize("choice", ["object template", "style template"])
+def test_a_saved_template_choice_is_supplied(tmp_path, choice):
+    # Greptile on #3676: v1's one dropdown becomes two checkboxes.
+    supplied = _supplied(tmp_path, "textual_inversion", {"template": choice})
+    assert {"use_object_template", "use_style_template"} <= supplied
 
 
 def test_every_shipped_preset_supplies_all_the_settings_it_changes():
