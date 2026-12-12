@@ -48,8 +48,9 @@ NO_FIELDSPEC_EXPECTED = {"split_mode", "train_blocks", "config_file", "output_co
 
 def _parse_gap_file():
     """Return {section_title: [(name, category, disposition, note), ...]}."""
-    text = open(GAP_FILE, encoding="utf-8").read()
-    sections = re.split(r"^## (.+?)\n", text, flags=re.M)
+    with open(GAP_FILE, encoding="utf-8") as gap_file:
+        text = gap_file.read()
+    sections = re.split(r"^## (.+?)\n", text, flags=re.MULTILINE)
     result = {}
     for i in range(1, len(sections), 2):
         title = sections[i].strip()
@@ -57,7 +58,7 @@ def _parse_gap_file():
         rows = re.findall(
             r"^\| `([a-zA-Z0-9_]+)` \| ([^|]+?) \| ([^|]+?) \| ([^|]+?) \|",
             body,
-            flags=re.M,
+            flags=re.MULTILINE,
         )
         result[title] = [
             (name, cat.strip(), disp.strip(), note.strip())

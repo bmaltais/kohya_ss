@@ -9,7 +9,6 @@ or ticks, on the architecture that uses it.
 """
 
 import pytest
-
 from test_v2_v1_parity import run_toml
 
 TYPED = [

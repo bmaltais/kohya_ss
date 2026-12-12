@@ -110,14 +110,8 @@ def derive(values: dict, arch_key: str) -> dict:
             grad_accum = int(values.get("gradient_accumulation_steps") or 1)
             epoch = int(values.get("epoch") or 0)
             reg_factor = 2 if values.get("reg_data_dir") else 1
-            max_train_steps = int(
-                math.ceil(
-                    float(total_steps)
-                    / train_batch_size
-                    / grad_accum
-                    * epoch
-                    * reg_factor
-                )
+            max_train_steps = math.ceil(
+                float(total_steps) / train_batch_size / grad_accum * epoch * reg_factor
             )
             out["max_train_steps"] = max_train_steps
         else:

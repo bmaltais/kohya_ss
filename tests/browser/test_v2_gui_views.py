@@ -284,7 +284,7 @@ def test_presets_and_tensorboard_are_on_the_tabs_that_have_them_in_v1(page):
     def tensorboard_buttons():
         return (
             page.locator(".v2-training-tab:visible button, .v2-training-tab:visible a")
-            .filter(has_text=re.compile("tensorboard", re.I))
+            .filter(has_text=re.compile("tensorboard", re.IGNORECASE))
             .count()
         )
 

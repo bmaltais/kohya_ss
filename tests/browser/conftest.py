@@ -24,8 +24,8 @@ import pytest
 BROWSER_DIR = Path(__file__).resolve().parent
 REPO_ROOT = BROWSER_DIR.parents[1]
 STARTUP_TIMEOUT_S = 90
-# Gradio prints this right after its own start-up check of the URL has passed
-# (gradio/blocks.py, launch(): url_ok(), then this line when share is off).
+# `Blocks.launch()` prints this once the server is up and its start-up check
+# (networking.url_ok) has passed, with share off (gradio/blocks.py).
 READY_LINE = "To create a public link"
 # Text in the GUI's own log that fails the module. With no display, any native
 # dialog attempt (Tk) raises TclError "no display name".
@@ -61,11 +61,8 @@ def _free_port() -> int:
 
 
 def _wait_until_serving(url: str, proc: subprocess.Popen, log: Path) -> None:
-    """Wait for the GUI to answer. After the port opens, Gradio checks its own URL
-    (HEAD /, 3 s limit) and then prints READY_LINE; the page's first request takes
-    about 1.5 s, so a request of ours made inside that check doubles it and the
-    check stops the app. So wait for the line (it comes after the check), then ask
-    for the page."""
+    """Wait for the GUI to answer: first for the line `launch()` prints once the
+    server has passed its own start-up check (READY_LINE), then for the page."""
     deadline = time.monotonic() + STARTUP_TIMEOUT_S
     while READY_LINE not in log.read_text(errors="replace"):
         if proc.poll() is not None:

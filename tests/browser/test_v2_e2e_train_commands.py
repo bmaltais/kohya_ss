@@ -16,9 +16,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import pytest
-import toml
-
 import test_preset_commands as layer1
+import toml
 
 from .test_v2_gui_browser import choose_architecture, open_sections, select_tab
 

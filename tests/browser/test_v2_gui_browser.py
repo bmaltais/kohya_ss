@@ -15,7 +15,6 @@ import json
 import re
 import time
 
-
 from kohya_gui_v2.tabs.anima_lllite_fields import ANIMA_LLLITE_REGISTRY
 from kohya_gui_v2.tabs.dreambooth_fields import DREAMBOOTH_REGISTRY
 from kohya_gui_v2.tabs.finetune_fields import FINETUNE_REGISTRY
@@ -301,7 +300,7 @@ def test_fresh_lora_form_is_ready_to_train_and_architecture_sets_resolution(
     assert field_value(page, "lora", "save_precision") == "fp16"
 
     choose_architecture(page, "lora", "sdxl")
-    resolution = lambda: field_value(page, "lora", "resolution")  # noqa: E731
+    resolution = lambda: field_value(page, "lora", "resolution")
     assert eventually(resolution, "1024,1024") == "1024,1024"
 
     edited = page.locator("#v2_lora_resolution input, #v2_lora_resolution textarea")
