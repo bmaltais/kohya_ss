@@ -10,6 +10,16 @@ one release after the switch. Both read `config.toml`, and this GUI opens the
 `.json` files the classic one saved. The classic GUI cannot open the `.toml`
 files this one saves.
 
+## Using it
+
+1. Pick the tab for what you train, then the **Architecture** (SD 1.5, SDXL, Flux and so on). Only the settings that architecture uses are shown.
+2. Fill in **Essentials**, the open section: model, images, output folder and the few settings you usually change. The other sections are closed and hold working defaults.
+3. Looking for a setting? Type part of its name in **Filter parameters**. Esc brings the page back.
+4. **Open** in the Configuration File section loads a saved `.toml`, or a `.json` from the classic GUI. After opening a `.json`, **Save** writes a `.toml` next to it.
+5. **Print training command** shows what would run. **Start training** runs it.
+
+The rest of this page is for people who work on the code.
+
 ## Aids and tools from v1
 
 v2 calls v1's own widgets for these, so they behave as in v1 (`kohya_gui_v2/aids.py` holds the table of which tab has which):
