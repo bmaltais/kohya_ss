@@ -131,3 +131,14 @@ def test_every_port_key_has_fieldspec_or_documented_derivation(
 
 def test_no_duplicate_fieldspec_names():
     assert len(FINETUNE_REGISTRY) > 100
+
+
+@pytest.mark.parametrize("arch", sorted(ARCH_SCRIPTS))
+def test_a_typed_metadata_file_reaches_the_run_config(arch):
+    """The "Metadata JSON file" field is the only way to name `in_json` in v2
+    (v1's train_dir + metadata file name pair has no v2 field), so derive must
+    keep what was typed instead of overwriting it with a missing composite."""
+    values = {spec.name: spec.default for spec in FINETUNE_REGISTRY}
+    assert derive(values, arch)["in_json"] is None  # nothing typed, nothing sent
+    values["in_json"] = "/data/meta cap.json"
+    assert derive(values, arch)["in_json"] == "/data/meta cap.json"

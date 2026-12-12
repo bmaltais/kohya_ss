@@ -126,17 +126,10 @@ def derive(values: dict, arch_key: str) -> dict:
     else:
         out["no_half_vae"] = None
 
-    # in_json: composite of the GUI's own `train_dir` widget (a metadata
-    # storage folder, DISTINCT from `train_data_dir`/image_folder -- the
-    # actual training images folder) + one of two metadata-filename
-    # widgets, switched by use_latent_files (finetune_gui.py section 4).
-    train_dir = values.get("train_dir") or ""
-    use_latent_files = values.get("use_latent_files")
-    if use_latent_files == "Yes":
-        filename = values.get("latent_metadata_filename") or ""
-    else:
-        filename = values.get("caption_metadata_filename") or ""
-    out["in_json"] = f"{train_dir}/{filename}" if train_dir and filename else None
+    # in_json: v1 composes it from a metadata folder (`train_dir`) and a file
+    # name chosen by use_latent_files. v2 has none of those three fields, only
+    # the "Metadata JSON file" field, so what was typed there is the value.
+    out["in_json"] = values.get("in_json") or None
 
     # xformers/sdpa: FieldSpecs are now the direct trainer-facing booleans
     # (two independent checkboxes), not a dropdown -- the one-time
