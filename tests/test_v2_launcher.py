@@ -148,8 +148,11 @@ def test_exposure_warning_matches_v1(argv, warns, warnings_logged):
 def captured_launch(monkeypatch, tmp_path):
     """Run `v2.UI(...)` with the server launch and global gradio patches stubbed."""
     import gradio as gr
+    from gradio import networking
 
     launched = {}
+    # launch_ui replaces this; teardown restores Gradio's own check.
+    monkeypatch.setattr(networking, "url_ok", networking.url_ok)
     monkeypatch.setattr(
         gr.Blocks, "launch", lambda self, **kw: launched.update(kw) or launched
     )
@@ -214,6 +217,7 @@ def test_v2_ui_recommends_headless_without_display(
 
 def test_v2_ui_has_settings_and_about_tabs(tmp_path):
     import gradio as gr
+
     from kohya_gui.class_gui_config import KohyaSSGUIConfig
 
     config = KohyaSSGUIConfig(config_file_path=str(tmp_path / "missing.toml"))
