@@ -118,6 +118,47 @@ RENAME_MAPS = {
 }
 
 
+# v1 names a widget that only one architecture uses `<prefix>_<name>`
+# (anima_attn_mode, flux_fused_backward_pass); v2 has one `<name>` field for all.
+ARCH_PARAM_PREFIXES = {
+    "sdxl": ("sdxl_",),
+    "sd3": ("sd3_",),
+    "flux1": ("flux1_", "flux_"),
+    "anima": ("anima_",),
+    "lumina": ("lumina_",),
+    "hunyuan_image": ("hunyuan_image_", "hunyuan_"),
+}
+
+
+def _arch_prefixed(cfg: dict, arch_key: str, registry: FieldRegistry) -> dict:
+    """{key: field} for the architecture's own `<prefix>_<field>` parameters in
+    `cfg` whose field is in `registry`."""
+    names = set(registry.names())
+    found = {}
+    for key in cfg:
+        for prefix in ARCH_PARAM_PREFIXES.get(arch_key, ()):
+            if key.startswith(prefix) and key[len(prefix) :] in names:
+                found[key] = key[len(prefix) :]
+                break
+    return found
+
+
+# v1 parameters v2 holds in other fields, whatever a field of the same name is.
+CONVERTED_PARAMS = frozenset({"xformers"})
+
+
+def direct_field(training_type: str, arch_key: str, param: str) -> str | None:
+    """The v2 field v1's `param` fills as it is (renamed, or stripped of the
+    architecture's prefix); None when v2 converts it or has no field for it."""
+    if param in CONVERTED_PARAMS:
+        return None
+    registry = REGISTRIES[training_type]
+    name = RENAME_MAPS[training_type].get(param, param)
+    if name in registry.names():
+        return name
+    return _arch_prefixed({param: None}, arch_key, registry).get(param)
+
+
 def _architecture_for_lora(values: dict) -> str:
     if values.get("sdxl"):
         return "sdxl"
@@ -347,14 +388,25 @@ def import_json(path: str, training_type: str | None = None) -> ImportResult:
     """
     with open(path, "r", encoding="utf-8") as f:
         cfg = json.load(f)
+    return import_legacy(cfg, training_type)
 
+
+def import_legacy(
+    cfg: dict, training_type: str | None = None, arch_key: str | None = None
+) -> ImportResult:
+    """`import_json` for a dict of v1 GUI parameters (what a legacy preset
+    holds, or what `config_defaults` reads from config.toml). `arch_key`
+    forces the architecture; by default it is detected from `cfg`."""
     if training_type is None:
         training_type = detect_training_type(cfg)
 
     registry: FieldRegistry = REGISTRIES[training_type]
     rename_map = RENAME_MAPS[training_type]
 
-    renamed = dict(cfg)
+    arch_key = arch_key or ARCH_DETECTORS[training_type](cfg)
+    prefixed = _arch_prefixed(cfg, arch_key, registry)
+    # The architecture's own value wins over a plain one (another architecture's).
+    renamed = {**cfg, **{field: cfg[key] for key, field in prefixed.items()}}
     for gui_name, v2_name in rename_map.items():
         if gui_name in cfg:
             renamed[v2_name] = cfg[gui_name]
@@ -383,7 +435,6 @@ def import_json(path: str, training_type: str | None = None) -> ImportResult:
         # legacy presets (e.g. dynamo_backend=\"no\", max_token_length=\"75\").
         values[spec.name] = spec.normalize_widget_value(raw)
 
-    arch_key = ARCH_DETECTORS[training_type](renamed)
     # A saved TOML reopens on this architecture (convert_presets_to_toml).
     values["architecture"] = arch_key
     derived = DERIVE_FUNCS[training_type](renamed, arch_key)
@@ -401,6 +452,7 @@ def import_json(path: str, training_type: str | None = None) -> ImportResult:
     # file, or a real gap-analysis miss).
     recognized = (
         set(rename_map.keys())
+        | set(prefixed)
         | {spec.name for spec in registry}
         | _composite_source_keys_for(training_type)
     )
