@@ -6,6 +6,7 @@ layout_map group/label/info, and curated free-text→dropdown choices.
 
 from __future__ import annotations
 
+import ast
 import itertools
 import os
 import re
@@ -218,6 +219,22 @@ def layout_presentation(name: str, action=None):
     )
 
 
+# CURATED_CHOICES lists are a union over every tab. Lumina's `nextdit_shift`
+# sits in `timestep_sampling`, so a tab with no Lumina script drops it: its
+# scripts reject the value.
+OMITTED_CHOICES = {
+    ("dreambooth", "timestep_sampling"): {"nextdit_shift"},
+    ("anima_lllite", "timestep_sampling"): {"nextdit_shift"},
+}
+
+
+def _without_omitted(training_type: str, name: str, choices_repr: str) -> str:
+    omitted = OMITTED_CHOICES.get((training_type, name))
+    if not omitted:
+        return choices_repr
+    return repr([c for c in ast.literal_eval(choices_repr) if c not in omitted])
+
+
 def emit_field_spec_line(
     name: str,
     widget: str,
@@ -240,7 +257,7 @@ def emit_field_spec_line(
     if widget_override:
         widget = widget_override
     if choices_override is not None:
-        choices_repr = choices_override
+        choices_repr = _without_omitted(training_type, name, choices_override)
     if default_override is not None:
         default_repr = default_override
 
@@ -258,3 +275,19 @@ def emit_field_spec_line(
         f"archs={archs_repr}, training_types=frozenset({{{training_type!r}}}), "
         f"group={group!r}{coerce_kwargs}{choices_kwargs}{keep_kwargs}),"
     )
+
+
+def write_generated(out_dir: str | None, filename: str, lines: list[str]) -> str:
+    """Write a generated fields module, formatted with Black (as it is
+    committed), into `out_dir` (default `kohya_gui_v2/tabs`); returns its path.
+    Regenerating reproduces the committed file byte for byte, which
+    `tests/test_v2_form_review_fixes.py` checks."""
+    import black
+
+    out_dir = out_dir or os.path.join(ROOT, "kohya_gui_v2", "tabs")
+    os.makedirs(out_dir, exist_ok=True)
+    out_path = os.path.join(out_dir, filename)
+    source = black.format_str("\n".join(lines) + "\n", mode=black.Mode())
+    with open(out_path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(source)
+    return out_path

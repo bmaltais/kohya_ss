@@ -81,6 +81,7 @@ RENAME_MAPS = {
     "finetune": {
         "optimizer": "optimizer_type",
         "max_resolution": "resolution",
+        "image_folder": "train_data_dir",
         "sd3_text_encoder_batch_size": "text_encoder_batch_size",
     },
     "textual_inversion": {
@@ -187,6 +188,32 @@ DERIVATION_MODULES = {
     "anima_lllite": anima_lllite_derivations,
 }
 
+# Finetune's v1 JSON keeps the metadata folder and file names apart;
+# `_compose_finetune_in_json` joins them into v2's one "Metadata JSON file".
+_FINETUNE_METADATA_KEYS = frozenset(
+    {
+        "train_dir",
+        "use_latent_files",
+        "caption_metadata_filename",
+        "latent_metadata_filename",
+    }
+)
+
+
+def _compose_finetune_in_json(cfg: dict) -> dict:
+    """`cfg` with `in_json` set the way v1 composes it when it trains: the
+    metadata folder and the latent (use_latent_files "Yes") or the caption file
+    name. Left alone when the file has its own `in_json` or no metadata folder."""
+    train_dir = cfg.get("train_dir")
+    if cfg.get("in_json") or not train_dir:
+        return cfg
+    latent = cfg.get("use_latent_files", "Yes") == "Yes"
+    name = cfg.get(
+        "latent_metadata_filename" if latent else "caption_metadata_filename"
+    ) or ("meta_lat.json" if latent else "meta_cap.json")
+    return {**cfg, "in_json": f"{train_dir}/{name}"}
+
+
 _SOURCE_KEY_PATTERN = re.compile(r'values(?:\.get)?\(?\[?"([a-zA-Z0-9_]+)"')
 
 # A handful of derivations build the source key dynamically
@@ -209,7 +236,8 @@ EXTRA_SOURCE_KEYS = {
         f"{prefix}{suffix}"
         for prefix in _DYNAMIC_SOURCE_KEY_PREFIXES
         for suffix in _DYNAMIC_SOURCE_KEY_SUFFIXES
-    },
+    }
+    | _FINETUNE_METADATA_KEYS,
 }
 
 
@@ -262,9 +290,12 @@ class ImportResult:
     architecture: str
     values: dict
     unrecognized_keys: list = field(default_factory=list)
+    # The field names the file itself gives a value (directly, renamed or
+    # derived); `values` holds the field's default for every other one.
+    supplied_keys: frozenset = frozenset()
 
 
-def import_json(path: str, training_type: str = None) -> ImportResult:
+def import_json(path: str, training_type: str | None = None) -> ImportResult:
     """Import a legacy JSON preset into a v2 values dict.
 
     `training_type`, if given, is trusted (the calling tab already knows
@@ -288,6 +319,9 @@ def import_json(path: str, training_type: str = None) -> ImportResult:
         if gui_name in cfg:
             renamed[v2_name] = cfg[gui_name]
 
+    if training_type == "finetune":
+        renamed = _compose_finetune_in_json(renamed)
+
     # xformers dropdown ("none"/"sdpa"/"xformers", or a stale plain boolean
     # from an older GUI schema) -> xformers/sdpa mutually exclusive
     # booleans. This must happen once here, against the raw JSON value,
@@ -310,6 +344,8 @@ def import_json(path: str, training_type: str = None) -> ImportResult:
         values[spec.name] = spec.normalize_widget_value(raw)
 
     arch_key = ARCH_DETECTORS[training_type](renamed)
+    # A saved TOML reopens on this architecture (convert_presets_to_toml).
+    values["architecture"] = arch_key
     derived = DERIVE_FUNCS[training_type](renamed, arch_key)
     for key, raw in derived.items():
         try:
@@ -328,11 +364,14 @@ def import_json(path: str, training_type: str = None) -> ImportResult:
         | {spec.name for spec in registry}
         | _composite_source_keys_for(training_type)
     )
-    unrecognized = sorted(k for k in cfg.keys() if k not in recognized)
+    unrecognized = sorted(k for k in cfg if k not in recognized)
+
+    supplied = {spec.name for spec in registry if spec.name in renamed} | set(derived)
 
     return ImportResult(
         training_type=training_type,
         architecture=arch_key,
         values=values,
         unrecognized_keys=unrecognized,
+        supplied_keys=frozenset(supplied),
     )

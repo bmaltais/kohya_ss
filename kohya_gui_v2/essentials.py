@@ -11,8 +11,8 @@ the section hides when nothing in it does. The scheduler knobs follow the
 scheduler and show only for the schedulers that read them.
 """
 
+from collections.abc import Iterable
 from dataclasses import replace
-from typing import Iterable
 
 from .arch_scope import label_vae
 from .controls import apply_controls
@@ -121,7 +121,10 @@ FIELD_HELP = {
         "The base model to train on: a checkpoint file, a Diffusers folder or "
         "a Hugging Face model name."
     ),
-    "vae": "Optional. A separate VAE file to use instead of the one inside the model.",
+    "vae": (
+        "Optional for most models: a separate VAE file to use instead of the "
+        "one inside the model. Anima needs it."
+    ),
     "clip_l": "Path to the CLIP-L text encoder file.",
     "clip_g": "Path to the CLIP-G text encoder file.",
     "t5xxl": "Path to the T5-XXL text encoder file.",
@@ -177,6 +180,12 @@ FIELD_HELP = {
 }
 
 ESSENTIALS_HELP = {
+    "finetune": {
+        "train_data_dir": (
+            "The folder with the images the metadata JSON file lists, and their "
+            "caption files if you use them. No numbered subfolders."
+        ),
+    },
     "leco": {
         "prompts_file": (
             "Required. LECO trains from text prompts, so no image dataset is "
@@ -184,6 +193,7 @@ ESSENTIALS_HELP = {
         ),
     },
     "anima_lllite": {
+        "vae": "Required. Path to the Qwen-Image VAE file.",
         "conditioning_data_dir": (
             "Required. Folder of conditioning images (canny, lineart, depth, ...) "
             "with the same file names as the training images."

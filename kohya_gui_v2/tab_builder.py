@@ -52,8 +52,9 @@ from .aids import (
 from .arch_suggestion import suggestion_notice
 from .builder import build_components, initial_value
 from .config_io import build_run_config, load_config, save_config
+from .controls import BIG_RANK_FIELDS, slider_maximum
 from .essentials import ESSENTIALS, ESSENTIALS_SECTION
-from .fields import FieldRegistry, FieldSpec
+from .fields import FieldRegistry, FieldSpec, Widget
 from .layout_map import (
     OPEN_BY_DEFAULT,
     SECTION_ORDER,
@@ -289,10 +290,13 @@ def load_form_file(
 ) -> tuple:
     """(values, architecture, unrecognized legacy keys) of the config file at
     `path`: a v1 `.json` goes through the legacy import (the same path for Open
-    and for a preset), anything else is the trainer's own TOML."""
+    and for a preset), anything else is the trainer's own TOML. A `.json` gives
+    only the keys the file holds: v1 keeps the form's value for a key a file
+    omits (a preset has no model or folder paths), so the others are left out."""
     if path.lower().endswith(".json"):
         result = import_json(path, training_type=training_type)
-        return result.values, result.architecture, list(result.unrecognized_keys)
+        values = {k: v for k, v in result.values.items() if k in result.supplied_keys}
+        return values, result.architecture, list(result.unrecognized_keys)
     values = load_config(registry, path)
     return values, values.get("architecture", default_arch), []
 
@@ -306,6 +310,9 @@ def form_updates(specs: list, values: dict, arch_key: str) -> list:
         # Saved configs never hold secrets (config_io.save_config), so a
         # file without one must not blank what was typed into the field.
         if is_secret_key(spec.name) and not values.get(spec.name):
+            updates.append(gr.update())
+            continue
+        if spec.name not in values:  # a file that omits the key: keep the form's
             updates.append(gr.update())
             continue
         update = {"value": values.get(spec.name)}
@@ -659,6 +666,10 @@ def build_training_tab(
         field_updates = []
         for spec in ordered_specs:
             update = {"visible": field_visible[spec.name]}
+            if spec.widget is Widget.SLIDER and spec.name in BIG_RANK_FIELDS:
+                # Only the maximum: a value is never echoed back (v1's #3606
+                # race), and Gradio checks Train/Save against this maximum.
+                update["maximum"] = slider_maximum(spec, raw_values)
             if spec.choices_for_arch is not None:
                 # Offer only this architecture's choices, and move off a value
                 # (e.g. a Flux LoRA type on sd15) that it does not offer.

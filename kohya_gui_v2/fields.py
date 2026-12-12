@@ -7,9 +7,12 @@ gets built, the order component values are wired into event handlers, and
 how a value round-trips through TOML.
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
-from typing import Any, Callable, Optional
+from typing import Any
+
+from .layout_map import CURATED_ALLOW_CUSTOM
 
 
 class Widget(Enum):
@@ -66,28 +69,28 @@ class FieldSpec:
     name: str
     widget: Widget
     default: Any = None
-    label: Optional[str] = None
-    info: Optional[str] = None
-    choices: Optional[list] = None
+    label: str | None = None
+    info: str | None = None
+    choices: list | None = None
     group: str = "general"
-    archs: Optional[frozenset] = None
-    training_types: Optional[frozenset] = None
+    archs: frozenset | None = None
+    training_types: frozenset | None = None
     gui_only: bool = False
     keep_if_falsy: bool = False
-    to_toml: Optional[Callable[[Any], Any]] = None
+    to_toml: Callable[[Any], Any] | None = None
     # Replaces `to_toml` for the run config only (what the trainer reads), where
     # v1 leaves out a value the saved config must keep (e.g. max_token_length
     # 75). None means `to_toml` applies to both.
-    to_run_toml: Optional[Callable[[Any], Any]] = None
-    from_toml: Optional[Callable[[Any], Any]] = None
-    visible_when: Optional[VisibleWhen] = None
+    to_run_toml: Callable[[Any], Any] | None = None
+    from_toml: Callable[[Any], Any] | None = None
+    visible_when: VisibleWhen | None = None
     # GUI-only bookkeeping value that must exist as a component (so it takes
     # part in save/open) but never renders, e.g. the raw `training_type`.
     hidden: bool = False
     # For dropdowns whose valid choices depend on the architecture (e.g. the
     # LoRA type): maps an architecture key to the choices offered for it.
     # `choices` stays the full list (used to validate loaded values).
-    choices_for_arch: Optional[Callable[[Optional[str]], list]] = None
+    choices_for_arch: Callable[[str | None], list] | None = None
     # {value: {field name: new value}}: when a person picks `value` in this
     # field, the tab sets those other fields (e.g. the Chroma-safe defaults on
     # picking "chroma"). Only a pick triggers it, not opening a config file,
@@ -95,27 +98,27 @@ class FieldSpec:
     # table is each architecture's defaults, and a pick sets only the fields
     # still at the previously picked architecture's value, so an edit survives
     # (see ready_defaults.py and tab_builder.input_set_updates).
-    on_input_set: Optional[dict] = None
+    on_input_set: dict | None = None
     # Example text shown in an empty textbox (v1's "(Optional) eg: ...").
-    placeholder: Optional[str] = None
+    placeholder: str | None = None
     # A bounded number shown as a slider with a visible range (Widget.SLIDER).
-    minimum: Optional[float] = None
-    maximum: Optional[float] = None
-    step: Optional[float] = None
+    minimum: float | None = None
+    maximum: float | None = None
+    step: float | None = None
 
-    def supports_arch(self, arch_key: Optional[str]) -> bool:
+    def supports_arch(self, arch_key: str | None) -> bool:
         return self.archs is None or arch_key is None or arch_key in self.archs
 
     def supports_visibility(self, raw_values: dict) -> bool:
         return self.visible_when is None or self.visible_when.predicate(raw_values)
 
-    def choices_for(self, arch_key: Optional[str]) -> Optional[list]:
+    def choices_for(self, arch_key: str | None) -> list | None:
         """Choices offered for `arch_key` (the full list when not arch-scoped)."""
         if self.choices_for_arch is None or arch_key is None:
             return self.choices
         return self.choices_for_arch(arch_key)
 
-    def choice_for_arch(self, arch_key: Optional[str], current: Any) -> Any:
+    def choice_for_arch(self, arch_key: str | None, current: Any) -> Any:
         """`current` when the architecture offers it, else the architecture's
         default pick: the spec default if offered, otherwise the first choice."""
         choices = self.choices_for(arch_key)
@@ -123,7 +126,7 @@ class FieldSpec:
             return current
         return self.default if self.default in choices else choices[0]
 
-    def supports_training_type(self, training_type: Optional[str]) -> bool:
+    def supports_training_type(self, training_type: str | None) -> bool:
         return (
             self.training_types is None
             or training_type is None
@@ -169,6 +172,10 @@ class FieldSpec:
                         pass
                 if str(choice) == str(value):
                     return choice
+            if self.name in CURATED_ALLOW_CUSTOM and str(value).strip():
+                # Typed values are allowed here (the dropdown takes them), e.g.
+                # a custom optimizer class or a caption extension.
+                return value
             return self.default
         return value
 
@@ -203,7 +210,7 @@ class FieldRegistry:
         return [s.name for s in self._specs]
 
     def for_selection(
-        self, arch_key: Optional[str] = None, training_type: Optional[str] = None
+        self, arch_key: str | None = None, training_type: str | None = None
     ):
         """Yield specs visible/eligible for the given architecture + training type."""
         for spec in self._specs:

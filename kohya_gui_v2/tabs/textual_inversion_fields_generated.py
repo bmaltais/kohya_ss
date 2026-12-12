@@ -317,7 +317,7 @@ TEXTUAL_INVERSION_FIELDS = [
         info="use multi-line captions as they are (including line breaks). Multiple caption candidates can be separated by lines starting with `--multiline_caption_separator`, and one is chosen randomly at each step",
         archs=None,
         training_types=frozenset({"textual_inversion"}),
-        group="advanced",
+        group="dataset",
     ),
     FieldSpec(
         name="enable_wildcard",
@@ -1044,7 +1044,7 @@ TEXTUAL_INVERSION_FIELDS = [
         info="prefix of the lines which separate caption candidates when `--enable_multiline_caption` is enabled. Text after `#` on the line is a comment",
         archs=None,
         training_types=frozenset({"textual_inversion"}),
-        group="advanced",
+        group="dataset",
     ),
     FieldSpec(
         name="multires_noise_discount",

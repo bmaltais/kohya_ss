@@ -11,7 +11,7 @@ the picked one, or one the tab does not offer, gives no suggestion.
 """
 
 import re
-from typing import Optional, Sequence
+from collections.abc import Sequence
 
 # (architecture key, pattern on the lower-case name). "xl" must end a word part
 # ("pixel" and "xlarge" are not SDXL); "anima" must not start "animagine".
@@ -26,6 +26,10 @@ RULES = (
     ("hunyuan_image", r"hunyuan"),
 )
 
+# Finetune and Textual Inversion have one choice for SD 1.x and 2.x together,
+# under their own key.
+TAB_KEYS = {"sd15": ("base", "sd_v1v2"), "sd2": ("base", "sd_v1v2")}
+
 
 def _name(model: str) -> str:
     """The file or folder name of `model` (a path or a repo id), lower case."""
@@ -35,7 +39,7 @@ def _name(model: str) -> str:
 
 def suggest_architecture(
     model: str, current: str, choices: Sequence[str]
-) -> Optional[str]:
+) -> str | None:
     """The architecture `model` names when it is one the tab offers and not the
     one picked, else None."""
     if len(choices) < 2:
@@ -45,6 +49,8 @@ def suggest_architecture(
     if len(matched) != 1:
         return None
     (arch,) = matched
+    if arch not in choices:
+        arch = next((key for key in TAB_KEYS.get(arch, ()) if key in choices), arch)
     return arch if arch != current and arch in choices else None
 
 
