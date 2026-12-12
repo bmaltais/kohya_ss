@@ -21,9 +21,19 @@ _CJK_RE = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
 
 # Fields whose legitimate 0 / 0.0 must reach the trainer: the run-config falsy
 # filter would drop them and sd-scripts would apply its own default instead
-# (max_data_loader_n_workers 0 -> 8, guidance_scale 0.0 -> 3.5). Emitted as
+# (max_data_loader_n_workers 0 -> 8, guidance_scale 0.0 -> 3.5,
+# timestep_uniform_ratio 0 -> 0.01, max_grad_norm 0 (no clipping) -> 1.0,
+# prior_loss_weight 0 (ignore the regularisation loss) -> 1.0). Emitted as
 # `keep_if_falsy=True`; a cleared widget ("" or None) is still omitted.
-KEEP_IF_FALSY = frozenset({"max_data_loader_n_workers", "guidance_scale"})
+KEEP_IF_FALSY = frozenset(
+    {
+        "max_data_loader_n_workers",
+        "guidance_scale",
+        "timestep_uniform_ratio",
+        "max_grad_norm",
+        "prior_loss_weight",
+    }
+)
 
 
 def _normalize_choice(c):

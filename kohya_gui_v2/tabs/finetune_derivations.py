@@ -182,10 +182,18 @@ def derive(values: dict, arch_key: str) -> dict:
     # discrete_flow_shift: lumina/anima/flux1 3-way dispatch, float() cast
     # for the lumina/anima branches.
     if arch_key == "lumina":
+        # A legacy 0 is a value (`a or b` would skip it); literal gets keep the
+        # legacy-key extractor (_composite_source_keys_for) aware of both names.
         v = values.get("lumina_discrete_flow_shift")
+        if v in (None, ""):
+            v = values.get("discrete_flow_shift")
         out["discrete_flow_shift"] = float(v) if v not in (None, "") else None
     elif arch_key == "anima":
+        # A legacy 0 is a value (`a or b` would skip it); literal gets keep the
+        # legacy-key extractor (_composite_source_keys_for) aware of both names.
         v = values.get("anima_discrete_flow_shift")
+        if v in (None, ""):
+            v = values.get("discrete_flow_shift")
         out["discrete_flow_shift"] = float(v) if v not in (None, "") else None
     elif arch_key == "flux1":
         out["discrete_flow_shift"] = values.get("discrete_flow_shift")
@@ -195,7 +203,9 @@ def derive(values: dict, arch_key: str) -> dict:
     # model_prediction_type: lumina/flux1 dispatch.
     if arch_key == "lumina":
         out["model_prediction_type"] = (
-            values.get("lumina_model_prediction_type") or None
+            values.get("lumina_model_prediction_type")
+            or values.get("model_prediction_type")
+            or None
         )
     elif arch_key == "flux1":
         out["model_prediction_type"] = values.get("model_prediction_type") or None
@@ -204,9 +214,17 @@ def derive(values: dict, arch_key: str) -> dict:
 
     # timestep_sampling: lumina/anima/flux1 3-way dispatch.
     if arch_key == "lumina":
-        out["timestep_sampling"] = values.get("lumina_timestep_sampling") or None
+        out["timestep_sampling"] = (
+            values.get("lumina_timestep_sampling")
+            or values.get("timestep_sampling")
+            or None
+        )
     elif arch_key == "anima":
-        out["timestep_sampling"] = values.get("anima_timestep_sampling") or None
+        out["timestep_sampling"] = (
+            values.get("anima_timestep_sampling")
+            or values.get("timestep_sampling")
+            or None
+        )
     elif arch_key == "flux1":
         out["timestep_sampling"] = values.get("timestep_sampling") or None
     else:
@@ -214,10 +232,18 @@ def derive(values: dict, arch_key: str) -> dict:
 
     # sigmoid_scale: anima/lumina dispatch, float() cast.
     if arch_key == "lumina":
+        # A legacy 0 is a value (`a or b` would skip it); literal gets keep the
+        # legacy-key extractor (_composite_source_keys_for) aware of both names.
         v = values.get("lumina_sigmoid_scale")
+        if v in (None, ""):
+            v = values.get("sigmoid_scale")
         out["sigmoid_scale"] = float(v) if v not in (None, "") else None
     elif arch_key == "anima":
+        # A legacy 0 is a value (`a or b` would skip it); literal gets keep the
+        # legacy-key extractor (_composite_source_keys_for) aware of both names.
         v = values.get("anima_sigmoid_scale")
+        if v in (None, ""):
+            v = values.get("sigmoid_scale")
         out["sigmoid_scale"] = float(v) if v not in (None, "") else None
     else:
         out["sigmoid_scale"] = None
@@ -270,15 +296,6 @@ def derive(values: dict, arch_key: str) -> dict:
     # derive() pass would get re-split into ["[]"], crashing
     # optimizer.py's `key, value = arg.split("=")` -- see dreambooth
     # optimizer_args regression, 2026-07-12).
-
-    # sample_prompts: raw textbox content written to a prompt file under
-    # output_dir; the TOML value is the file path, not the raw text.
-    sample_prompts = values.get("sample_prompts")
-    output_dir = values.get("output_dir")
-    if sample_prompts and output_dir:
-        from kohya_gui.class_sample_images import create_prompt_file
-
-        out["sample_prompts"] = create_prompt_file(sample_prompts, output_dir)
 
     # split_mode / train_blocks: no widgets at all for this tab -- always
     # None, never reach the TOML (arch-matrix-finetune.md lines 198-199).

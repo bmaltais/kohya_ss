@@ -18,13 +18,14 @@ import os
 import shlex
 import time
 from collections import OrderedDict
+from collections.abc import Callable
 from datetime import datetime
-from typing import Callable, Optional
 
 import gradio as gr
 import toml
 
 from kohya_gui.class_command_executor import CommandExecutor
+from kohya_gui.class_sample_images import create_prompt_file
 from kohya_gui.common_gui import (
     get_any_file_path,
     get_file_path,
@@ -140,15 +141,73 @@ def check_run_directories(values: dict, headless: bool) -> bool:
     return require_writable_directory(values.get("output_dir"), headless=headless)
 
 
+def with_prompt_file(run_config: dict, output_dir: str) -> dict:
+    """`run_config` with its `sample_prompts` text written to
+    `<output_dir>/sample/prompt.txt` and replaced by that path: the widget holds
+    the prompts themselves, the trainer wants a file. This is the one place the
+    file is written, as v1 does when it builds its TOML; Save and re-deriving
+    leave the widget's text alone."""
+    prompts = run_config.get("sample_prompts")
+    # An opened run TOML holds the path of the prompt file it wrote: keep it, as
+    # writing the path as prompt text would overwrite the prompts in that file.
+    if not prompts or os.path.isfile(str(prompts).strip()):
+        return run_config
+    path = create_prompt_file(run_config["sample_prompts"], output_dir)
+    return {**run_config, "sample_prompts": path}
+
+
 def write_run_toml(run_config: dict, output_dir: str, training_type: str) -> str:
     """Write the run config (real values, secrets included: the trainer reads
     it) into the output dir and return its path. Never print this file as is;
     use `print_command_and_toml`, which redacts secrets."""
+    run_config = with_prompt_file(run_config, output_dir)
     ts = datetime.now().strftime("%Y%m%d-%H%M%S")
     toml_path = os.path.join(output_dir, f"config_{training_type}_v2-{ts}.toml")
     with open(toml_path, "w", encoding="utf-8") as f:
         toml.dump(run_config, f)
     return toml_path
+
+
+def missing_required_fields(registry: FieldRegistry, values: dict) -> list[str]:
+    """Labels of the fields that are always required for a real run but
+    silently default to "" when a user clicks Train/Print without ever loading
+    a preset (fresh page, or Save-as/New-tab with a blank form). Their absence
+    doesn't fail fast in v2 -- it surfaces as an opaque traceback from deep
+    inside sd-scripts (e.g. dreambooth_dataset.py's `assert resolution is not
+    None`) or, worse, a silently-wrong run (blank output_dir falling back to
+    the OS temp dir). Only check fields the registry actually declares, since
+    not every training type uses all of them (e.g. LeCo has no
+    resolution/train_data_dir).
+
+    A dataset config names the image folders itself (and Anima LLLite's derive
+    clears `train_data_dir` when one is set), so it satisfies the image folder.
+    """
+    checks = (
+        ("pretrained_model_name_or_path", "Pretrained model name or path"),
+        ("train_data_dir", "Image folder"),
+        ("resolution", "Resolution"),
+        ("output_dir", "Output directory"),
+    )
+    field_names = {spec.name for spec in registry}
+    missing = []
+    for name, label in checks:
+        if name == "train_data_dir" and values.get("dataset_config"):
+            continue
+        if name in field_names and not str(values.get(name) or "").strip():
+            missing.append(label)
+    return missing
+
+
+def strip_path_values(values: dict) -> dict:
+    """`values` with the whitespace around every path field removed, so the
+    folder check, the run config and the TOML write all see the same path (a
+    trailing space is a different folder on Linux)."""
+    return {
+        name: (
+            value.strip() if isinstance(value, str) and path_kind_for(name) else value
+        )
+        for name, value in values.items()
+    }
 
 
 # v1 checks the N_name layout of the image folders before these tabs train.
@@ -269,7 +328,7 @@ def _specs_for_layout(registry: FieldRegistry) -> list[FieldSpec]:
 
 def _group_specs_by_section(
     specs: list[FieldSpec],
-) -> "OrderedDict[str, list[FieldSpec]]":
+) -> OrderedDict[str, list[FieldSpec]]:
     buckets: dict[str, list[FieldSpec]] = {s: [] for s in SECTION_ORDER}
     extra: dict[str, list[FieldSpec]] = {}
     for spec in specs:
@@ -278,7 +337,7 @@ def _group_specs_by_section(
             extra.setdefault(section, []).append(spec)
         else:
             buckets[section].append(spec)
-    ordered: "OrderedDict[str, list[FieldSpec]]" = OrderedDict()
+    ordered: OrderedDict[str, list[FieldSpec]] = OrderedDict()
     for s in SECTION_ORDER:
         if buckets[s]:
             ordered[s] = buckets[s]
@@ -297,7 +356,7 @@ def build_training_tab(
     config=None,
     config_placeholder: str = "",
     default_arch: str = "sd15",
-    required_cli_fields: Optional[frozenset] = None,
+    required_cli_fields: frozenset | None = None,
     description: str = "",
 ):
     """Build one full training tab. Returns (architecture, ordered_names, ordered_components).
@@ -312,17 +371,18 @@ def build_training_tab(
         if description:
             gr.Markdown(description, elem_classes=["v2-tab-description"])
 
-        with gr.Accordion("Configuration File", open=False, elem_classes=["v2-config"]):
-            with gr.Row():
-                config_file_name = gr.Textbox(
-                    label="Config file",
-                    value="",
-                    placeholder=config_placeholder
-                    or f"./config_{training_type}_v2.toml",
-                )
-                button_open = gr.Button("Open")
-                button_save = gr.Button("Save")
-                button_save_as = gr.Button("Save as")
+        with (
+            gr.Accordion("Configuration File", open=False, elem_classes=["v2-config"]),
+            gr.Row(),
+        ):
+            config_file_name = gr.Textbox(
+                label="Config file",
+                value="",
+                placeholder=config_placeholder or f"./config_{training_type}_v2.toml",
+            )
+            button_open = gr.Button("Open")
+            button_save = gr.Button("Save")
+            button_save_as = gr.Button("Save as")
 
         with gr.Row(elem_classes=["v2-toolbar"]):
             architecture = gr.Dropdown(
@@ -715,6 +775,7 @@ def build_training_tab(
     def _build_values(arch_key, *component_values):
         raw = dict(zip(ordered_names, component_values))
         raw["architecture"] = arch_key
+        raw = strip_path_values(raw)
         raw.update(derive(raw, arch_key))
         return raw
 
@@ -751,33 +812,9 @@ def build_training_tab(
             [gr.Textbox(value=path)] + updates + [gr.Dropdown(value=arch_key), arch_key]
         )
 
-    def _missing_required_fields(values: dict) -> list[str]:
-        """Fields that are always required for a real run but silently
-        default to "" when a user clicks Train/Print without ever loading a
-        preset (fresh page, or Save-as/New-tab with a blank form). Their
-        absence doesn't fail fast in v2 -- it surfaces as an opaque
-        traceback from deep inside sd-scripts (e.g. dreambooth_dataset.py's
-        `assert resolution is not None`) or, worse, a silently-wrong run
-        (blank output_dir falling back to the OS temp dir). Only check
-        fields the registry actually declares, since not every training
-        type uses all of them (e.g. LeCo has no resolution/train_data_dir).
-        """
-        checks = (
-            ("pretrained_model_name_or_path", "Pretrained model name or path"),
-            ("train_data_dir", "Image folder"),
-            ("resolution", "Resolution"),
-            ("output_dir", "Output directory"),
-        )
-        field_names = {spec.name for spec in registry}
-        missing = []
-        for name, label in checks:
-            if name in field_names and not str(values.get(name) or "").strip():
-                missing.append(label)
-        return missing
-
     def do_train(arch_key, print_only, *component_values):
         values = _build_values(arch_key, *component_values)
-        missing = _missing_required_fields(values)
+        missing = missing_required_fields(registry, values)
         if missing:
             gr.Warning(
                 "Cannot start training -- missing required field(s): "
@@ -802,10 +839,7 @@ def build_training_tab(
 
         if not check_run_directories(values, headless):
             return gr.Button(), gr.Button(), gr.Textbox()
-        # require_writable_directory checked the stripped path; write to the same one.
-        toml_path = write_run_toml(
-            run_config, str(values["output_dir"]).strip(), training_type
-        )
+        toml_path = write_run_toml(run_config, values["output_dir"], training_type)
 
         script = arch_scripts.get(arch_key, next(iter(arch_scripts.values())))
         run_cmd = (

@@ -1125,6 +1125,7 @@ ANIMA_LLLITE_FIELDS = [
         group="basic",
         to_toml=_to_float,
         from_toml=_to_float,
+        keep_if_falsy=True,
     ),
     FieldSpec(
         name="max_timestep",
@@ -2069,6 +2070,7 @@ ANIMA_LLLITE_FIELDS = [
         group="advanced",
         to_toml=_to_float,
         from_toml=_to_float,
+        keep_if_falsy=True,
     ),
     FieldSpec(
         name="token_warmup_min",
