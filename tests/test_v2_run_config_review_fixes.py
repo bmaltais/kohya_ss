@@ -18,6 +18,7 @@ from kohya_gui.common_gui import resolve_lr_warmup_steps
 from kohya_gui_v2.tab_builder import (
     missing_required_fields,
     strip_path_values,
+    with_prompt_file,
     write_run_toml,
 )
 
@@ -180,3 +181,31 @@ def test_output_dir_with_a_trailing_space_is_one_folder_everywhere(tab, tmp_path
     assert out.is_dir()
     assert not Path(f"{out} ").exists()
     assert list(out.glob("config_*_v2-*.toml"))
+
+
+def test_an_existing_prompt_file_path_is_kept(tmp_path):
+    # Greptile on #3674: an opened run TOML puts the prompt file's path in the
+    # field; writing it as prompt text would overwrite the user's prompts.
+    prompts = tmp_path / "sample" / "prompt.txt"
+    prompts.parent.mkdir()
+    prompts.write_text("a photo of a cat --w 512\n")
+    config = with_prompt_file({"sample_prompts": str(prompts)}, str(tmp_path))
+    assert config["sample_prompts"] == str(prompts)
+    assert prompts.read_text() == "a photo of a cat --w 512\n"
+
+
+@pytest.mark.parametrize(
+    "arch, legacy",
+    [
+        ("anima", "anima_sigmoid_scale"),
+        ("lumina", "lumina_sigmoid_scale"),
+        ("anima", "anima_discrete_flow_shift"),
+        ("lumina", "lumina_discrete_flow_shift"),
+    ],
+)
+def test_a_legacy_zero_is_not_dropped_by_the_fallback(arch, legacy):
+    # Greptile on #3674: `legacy or plain` turned an imported 0 into None.
+    from kohya_gui_v2.tabs.finetune_derivations import derive
+
+    name = legacy.split("_", 1)[1]
+    assert derive({legacy: 0}, arch)[name] == 0.0

@@ -147,7 +147,10 @@ def with_prompt_file(run_config: dict, output_dir: str) -> dict:
     the prompts themselves, the trainer wants a file. This is the one place the
     file is written, as v1 does when it builds its TOML; Save and re-deriving
     leave the widget's text alone."""
-    if not run_config.get("sample_prompts"):
+    prompts = run_config.get("sample_prompts")
+    # An opened run TOML holds the path of the prompt file it wrote: keep it, as
+    # writing the path as prompt text would overwrite the prompts in that file.
+    if not prompts or os.path.isfile(str(prompts).strip()):
         return run_config
     path = create_prompt_file(run_config["sample_prompts"], output_dir)
     return {**run_config, "sample_prompts": path}
