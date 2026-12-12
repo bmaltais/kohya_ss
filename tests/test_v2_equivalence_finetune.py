@@ -14,6 +14,7 @@ import os
 import pytest
 
 from conftest import (
+    FIXTURE_IMAGES,
     registry_defaults,
     build_train_model_kwargs,
     run_train_model_and_load_toml,
@@ -209,9 +210,7 @@ def test_finetune_equivalence(preset_path, tmp_path):
     if not os.path.isdir(kwargs["image_folder"]):
         kwargs["image_folder"] = ""
     if not kwargs["image_folder"]:
-        kwargs["image_folder"] = os.path.join(
-            os.path.dirname(os.path.dirname(__file__)), "test", "img"
-        )
+        kwargs["image_folder"] = FIXTURE_IMAGES
 
     # Both sides run against the same scratch output dir and name, so the
     # path-derived keys (output_dir, output_name, sample_prompts,
@@ -239,7 +238,7 @@ def test_finetune_equivalence(preset_path, tmp_path):
         if gui_name in cfg_keys:
             cfg_keys.add(v2_name)
     # train_data_dir (image_folder) is always synthesized by this harness
-    # (falls back to test/img when absent from the preset, same as the
+    # (falls back to the fixture images when absent from the preset, same as the
     # LoRA/DreamBooth harnesses) -- both sides always receive a real path,
     # so it's never a genuine "gap-added field" concern.
     cfg_keys.add("train_data_dir")

@@ -1,7 +1,7 @@
 """Shared pytest fixtures/helpers for kohya_gui tests.
 
 `build_train_model_kwargs` fills a train_model()'s full positional-keyword
-signature from a real preset JSON fixture in test/config/, patching any
+signature from a real preset JSON fixture in tests/fixtures/config/, patching any
 param missing from the fixture (newer fields) with a type-appropriate
 default so the call succeeds without a live Gradio session.
 """
@@ -19,6 +19,13 @@ import toml
 # Repo root (parent of tests/). Never hardcode machine-absolute paths in
 # fixtures; resolve in-repo relatives from here so WSL/Linux/Windows agree.
 _REPO_ROOT = Path(__file__).resolve().parents[1]
+
+# The one small dataset and LECO prompts file shared by the tests, the smoke
+# runner and the browser tests. The dataset folder keeps its spaces on purpose:
+# it catches path-quoting bugs in generated commands.
+SMOKE_FIXTURES = _REPO_ROOT / "tests" / "smoke" / "fixtures"
+FIXTURE_IMAGES = str(SMOKE_FIXTURES / "img with spaces")
+FIXTURE_LECO_PROMPTS = str(SMOKE_FIXTURES / "leco_prompts.toml")
 
 # Path-like kwargs that must exist on disk for train_model validation.
 _REPO_PATH_KEYS = frozenset(
@@ -64,8 +71,8 @@ BOOL_NAME_HINTS = (
 def resolve_repo_path(value: str) -> str:
     """Map a fixture path to an absolute path under the repo when possible.
 
-    Accepts portable relatives like ``./test/config/dataset.toml`` or
-    ``test/config/dataset.toml``. Does not invent machine-specific roots.
+    Accepts portable relatives like ``./tests/fixtures/config/dataset.toml`` or
+    ``tests/fixtures/config/dataset.toml``. Does not invent machine-specific roots.
     Absolute paths that already exist are left unchanged.
     """
     if not isinstance(value, str) or not value.strip():

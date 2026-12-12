@@ -23,7 +23,7 @@ from conftest import (
     run_train_model_and_load_toml,
 )
 
-FIXTURE = "test/config/TI-AdamW8bit-toml.json"
+FIXTURE = "tests/fixtures/config/TI-AdamW8bit-toml.json"
 
 NUMERIC_FIXUPS = (
     "lr_warmup_steps",

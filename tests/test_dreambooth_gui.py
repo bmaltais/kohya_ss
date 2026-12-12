@@ -30,7 +30,7 @@ from conftest import (
     run_train_model_and_load_toml,
 )
 
-FIXTURE = "test/config/dreambooth-AdamW.json"
+FIXTURE = "tests/fixtures/config/dreambooth-AdamW.json"
 NUMERIC_FIXUPS = ("max_grad_norm",)
 
 
