@@ -296,3 +296,24 @@ def test_presets_and_tensorboard_are_on_the_tabs_that_have_them_in_v1(page):
     assert tensorboard_buttons() > 0
     select_tab(page, "LeCo", "leco")
     assert tensorboard_buttons() == 0
+
+
+def test_finetune_has_a_dataset_preparation_accordion_that_builds_the_metadata(page):
+    # Prepare is not clicked: that would run a script on the machine's files.
+    select_tab(page, "Finetune", "finetune")
+    accordion = page.locator("#v2_finetune_dataset_prep")
+    accordion.wait_for(state="visible")
+    label = accordion.locator(".label-wrap").first
+    label.click()
+    try:
+        accordion.get_by_role("button", name="Prepare metadata").wait_for(
+            state="visible"
+        )
+        accordion.get_by_role("button", name="Stop", exact=True).wait_for(
+            state="visible"
+        )
+        accordion.get_by_label("Metadata file to write").wait_for(state="visible")
+        assert accordion.get_by_role("button", name="Browse").count() == 0
+    finally:
+        label.click()  # the shared page goes back as it was
+    assert not page.browser_errors
