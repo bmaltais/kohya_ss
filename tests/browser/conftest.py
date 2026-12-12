@@ -10,6 +10,7 @@ in its first view before each test (``first_view_page``). The GUI and the
 browser are killed by PID at the end of the run.
 """
 
+import contextlib
 import os
 import socket
 import subprocess
@@ -126,8 +127,9 @@ def _launch_gui(work: Path, headless: bool, tensorboard_port: int = 0):
             yield url
         finally:
             # A failed test can leave the GUI's TensorBoard running.
-            for child in psutil.Process(proc.pid).children(recursive=True):
-                child.kill()
+            with contextlib.suppress(psutil.NoSuchProcess):  # it just exited
+                for child in psutil.Process(proc.pid).children(recursive=True):
+                    child.kill()
             proc.terminate()
             try:
                 proc.wait(timeout=10)
