@@ -206,6 +206,9 @@ _CONVERTED_FIELDS = frozenset(
     {"xformers", "sdpa", "max_train_epochs", "lr_warmup_steps"}
 )
 
+# v1's CrossAttention dropdown: v2's xformers and sdpa boxes.
+XFORMERS_CHOICES = ("none", "sdpa", "xformers")
+
 _PARAMS = {
     "advanced.state_dir": "resume",
     "advanced.vae_dir": "vae",
@@ -339,9 +342,8 @@ class ConfigDefaults:
 
     # field name -> value, for the form's default architecture.
     initial: dict = field(default_factory=dict)
-    # {architecture: {field: value}} for the fields whose value differs by
-    # architecture (complete: every architecture has the field).
-    arch_rows: dict = field(default_factory=dict)
+    # The architecture field's `on_input_set` table, config.toml's sections added.
+    arch_sets: dict | None = None
 
 
 @lru_cache(maxsize=None)
@@ -378,8 +380,12 @@ def _read(config, training_type: str, arch_key: str, warned: set) -> dict:
         if value is _MISSING:
             continue
         name = direct_field(training_type, arch_key, param)
-        if name is not None and not REGISTRIES[training_type][name].accepts(value):
-            _warn(key, value, warned)
+        if param == "xformers":
+            fits = value in XFORMERS_CHOICES
+        else:
+            fits = name is None or REGISTRIES[training_type][name].accepts(value)
+        if not fits:
+            _warn(key, warned)
             continue
         legacy[param] = value
         key_of[param] = key
@@ -402,7 +408,7 @@ def _read(config, training_type: str, arch_key: str, warned: set) -> dict:
             values[name] = value
         else:
             for param in derived_sources(name) & set(legacy):
-                _warn(key_of[param], legacy[param], warned)
+                _warn(key_of[param], warned)
     return values
 
 
@@ -416,18 +422,18 @@ def _import(legacy, key_of, training_type, arch_key, warned):
                 import_legacy({**good, param: value}, training_type, arch_key)
                 good[param] = value
             except Exception:
-                _warn(key_of[param], value, warned)
+                _warn(key_of[param], warned)
         return import_legacy(good, training_type, arch_key)
 
 
-def _warn(key: str, value, warned: set) -> None:
+def _warn(key: str, warned: set) -> None:
+    # Never the value: it can be a token typed the wrong way.
     if key not in warned:
         warned.add(key)
         log.warning(
-            "config.toml: %s = %r does not fit its field in the v2 form; "
+            "config.toml: the value of %s does not fit its field; "
             "using the default.",
             key,
-            value,
         )
 
 
@@ -435,8 +441,10 @@ def config_defaults(
     config, training_type: str, arch_choices: list, default_arch: str
 ) -> ConfigDefaults:
     """The values config.toml gives the `training_type` tab, as v2 fields."""
+    registry = REGISTRIES[training_type]
+    built_in = registry["architecture"].on_input_set
     if config is None or not hasattr(config, "get"):
-        return ConfigDefaults()
+        return ConfigDefaults(arch_sets=built_in)
     warned: set = set()
     own = {
         arch
@@ -449,14 +457,15 @@ def config_defaults(
         for arch in own | {default_arch}
     }
     initial = results[default_arch]
-    registry = REGISTRIES[training_type]
-    rows: dict = {arch: {} for arch in arch_choices}
+    sets = {arch: dict((built_in or {}).get(arch, {})) for arch in arch_choices}
     for name in {n for r in results.values() for n in r}:
-        by_arch = {
-            arch: results.get(arch, initial).get(name, registry[name].default)
-            for arch in arch_choices
-        }
-        if len({repr(v) for v in by_arch.values()}) > 1:
-            for arch, value in by_arch.items():
-                rows[arch][name] = value
-    return ConfigDefaults(initial=initial, arch_rows=rows if any(rows.values()) else {})
+        from_file = {a: results.get(a, initial).get(name) for a in arch_choices}
+        if len({repr(v) for v in from_file.values()}) == 1:
+            continue  # the same everywhere: a switch has nothing to set
+        # config.toml wins over the built-in table, that one over the spec.
+        for arch, value in from_file.items():
+            if value is not None:
+                sets[arch][name] = value
+            else:
+                sets[arch].setdefault(name, registry[name].default)
+    return ConfigDefaults(initial, sets if any(sets.values()) else None)

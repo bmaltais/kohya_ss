@@ -255,17 +255,6 @@ def input_set_updates(
     ]
 
 
-def _with_config_rows(on_input_set: dict | None, rows: dict) -> dict | None:
-    """The architecture's per-architecture defaults plus what config.toml sets
-    for one architecture (a field the table already sets keeps its row)."""
-    if not rows:
-        return on_input_set
-    return {
-        arch: {**row, **(on_input_set or {}).get(arch, {})}
-        for arch, row in rows.items()
-    }
-
-
 def pick_save_path(path: str, save_as: bool, headless: bool) -> str:
     """The file to save to; "" for none. A native dialog only when a person
     is at the machine: headless never opens one (v1 hides the buttons), it
@@ -761,9 +750,7 @@ def build_training_tab(
     # They go only to fields still at the previous architecture's value, so the
     # tab remembers the architecture it is on: the pick sets it, and Open (which
     # fires no `.input`) sets it to the loaded file's.
-    arch_sets = _with_config_rows(
-        registry["architecture"].on_input_set, from_config.arch_rows
-    )
+    arch_sets = from_config.arch_sets
     arch_targets = (
         sorted({n for sets in arch_sets.values() for n in sets}) if arch_sets else []
     )

@@ -18,7 +18,7 @@ from kohya_gui.class_gui_config import KohyaSSGUIConfig
 from kohya_gui_v2 import config_defaults as cd
 from kohya_gui_v2.config_io import build_run_config, load_config, save_config
 from kohya_gui_v2.legacy_import import REGISTRIES, direct_field, import_legacy
-from kohya_gui_v2.tab_builder import _with_config_rows, input_set_updates
+from kohya_gui_v2.tab_builder import input_set_updates
 from kohya_gui_v2.tabs.anima_lllite_tab import anima_lllite_tab
 from kohya_gui_v2.tabs.dreambooth_tab import dreambooth_tab
 from kohya_gui_v2.tabs.finetune_tab import finetune_tab
@@ -321,6 +321,8 @@ def test_bad_values_warn_once_and_keep_the_default(tmp_path, caplog):
             "basic.learning_rate": "fast",
             "advanced.loss_type": "nope",
             "folders.output_dir": ["a"],
+            "advanced.xformers": "sdap",
+            "huggingface.token": ["hf_secret"],
         },
     )
     with caplog.at_level(logging.WARNING):
@@ -331,8 +333,16 @@ def test_bad_values_warn_once_and_keep_the_default(tmp_path, caplog):
     warned = [
         r.getMessage() for r in caplog.records if "config.toml:" in r.getMessage()
     ]
-    for key in ("basic.learning_rate", "advanced.loss_type", "folders.output_dir"):
+    assert form["xformers"].value is True  # not v1's "none"
+    for key in (
+        "basic.learning_rate",
+        "advanced.loss_type",
+        "folders.output_dir",
+        "advanced.xformers",
+        "huggingface.token",
+    ):
         assert sum(key in m for m in warned) == 1
+    assert not any("hf_secret" in m for m in warned)
 
 
 @pytest.mark.parametrize("tab", TAB_NAMES)
@@ -355,9 +365,7 @@ def test_a_config_value_survives_an_architecture_switch(tmp_path):
         {"basic.max_resolution": "768,768", "flux1.discrete_flow_shift": 2.5},
     )
     shown = cd.config_defaults(config, "lora", archs_of("lora"), "sd15")
-    sets = _with_config_rows(
-        REGISTRIES["lora"]["architecture"].on_input_set, shown.arch_rows
-    )
+    sets = shown.arch_sets
     targets = sorted({n for row in sets.values() for n in row})
     now = [shown.initial.get(n, REGISTRIES["lora"][n].default) for n in targets]
     updates = dict(zip(targets, input_set_updates(sets, targets, "flux1", "sd15", now)))
@@ -367,6 +375,15 @@ def test_a_config_value_survives_an_architecture_switch(tmp_path):
         "weighting_scheme" in targets
         and updates["weighting_scheme"]["value"] == "uniform"
     )
+
+
+def test_an_architecture_section_wins_over_the_built_in_table(tmp_path):
+    built_in = REGISTRIES["lora"]["architecture"].on_input_set
+    other = next(a for a in ("flux1", "anima") if "weighting_scheme" in built_in[a])
+    config = write_config(tmp_path, {"sd3.weighting_scheme": "mode"})
+    sets = cd.config_defaults(config, "lora", archs_of("lora"), "sd15").arch_sets
+    assert sets["sd3"]["weighting_scheme"] == "mode"
+    assert sets[other]["weighting_scheme"] == built_in[other]["weighting_scheme"]
 
 
 def test_saving_and_running_use_the_spec_default_not_config_toml(tmp_path):
