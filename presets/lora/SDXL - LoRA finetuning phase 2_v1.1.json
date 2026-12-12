@@ -31,7 +31,6 @@
     "gradient_checkpointing": true,
     "keep_tokens": 1,
     "learning_rate": 0.0001,
-    "lora_network_weights": "D:/lycoris/sdxl\\sdxl-kill bill, the bride-lora-1.0av2.safetensors",
     "lr_scheduler": "constant",
     "lr_scheduler_num_cycles": "1",
     "lr_scheduler_power": "",

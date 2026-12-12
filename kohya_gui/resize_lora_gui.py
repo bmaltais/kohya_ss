@@ -1,5 +1,4 @@
 import gradio as gr
-import subprocess
 import os
 import sys
 from .common_gui import (
@@ -7,9 +6,11 @@ from .common_gui import (
     get_file_path,
     scriptdir,
     list_files,
-    create_refresh_button, setup_environment
+    create_refresh_button,
+    setup_environment,
 )
 
+from .class_tool_runner import ToolRunner
 from .custom_logging import setup_logging
 
 # Set up logging
@@ -18,9 +19,11 @@ log = setup_logging()
 folder_symbol = "\U0001f4c2"  # 📂
 refresh_symbol = "\U0001f504"  # 🔄
 save_style_symbol = "\U0001f4be"  # 💾
-document_symbol = "\U0001F4C4"  # 📄
+document_symbol = "\U0001f4c4"  # 📄
 
 PYTHON = sys.executable
+
+runner = ToolRunner()
 
 
 def resize_lora(
@@ -57,6 +60,11 @@ def resize_lora(
                 f"Dynamic parameter for {dynamic_method} need to be between 0 and 1..."
             )
             return
+
+    save_to = (save_to or "").strip()
+    if not save_to:
+        log.info("Please provide a save-to path")
+        return
 
     # Check if save_to end with one of the defines extension. If not add .safetensors.
     if not save_to.endswith((".pt", ".safetensors")):
@@ -102,9 +110,8 @@ def resize_lora(
     log.info(f"Executing command: {command_to_run}")
 
     # Run the command in the sd-scripts folder context
-    subprocess.run(run_cmd, env=env)
-
-    log.info("Done resizing...")
+    returncode = runner.run(run_cmd, env=env)
+    runner.report(log, returncode, "resizing")
 
 
 ###
@@ -247,7 +254,9 @@ def gradio_resize_lora_tab(
                 interactive=True,
             )
 
-        convert_button = gr.Button("Resize model")
+        with gr.Row():
+            convert_button = gr.Button("Resize model")
+            runner.stop_button()
 
         convert_button.click(
             resize_lora,

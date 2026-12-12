@@ -2,7 +2,9 @@
 
 Opt-in (``uv run pytest -m smoke tests/smoke``). Every case builds its command
 through the GUI's own print-only path (the same entry layer 1 uses), runs it for
-real, then checks the exit code, the logged loss and the file it wrote.
+real, then checks the exit code, the logged loss and the file it wrote. A few
+cases run a second time with the command v2's Print button builds
+(``V2_CASES``, marker ``v2``, ids ``v2-<case>``): ``-m "smoke and v2"``.
 """
 
 import os
@@ -12,11 +14,19 @@ import time
 from pathlib import Path
 
 import pytest
-
-from smoke import checks
 import test_preset_commands as layer1
+
 from kohya_gui import common_gui
-from smoke.matrix import CASES, FAMILIES, SMOKE_BASE, Case, Env, Fixture
+from smoke import checks, commands
+from smoke.matrix import (
+    CASES,
+    FAMILIES,
+    SMOKE_BASE,
+    V2_CASES,
+    Case,
+    Env,
+    Fixture,
+)
 
 pytestmark = pytest.mark.smoke
 
@@ -46,7 +56,9 @@ def resolve_env(case: Case, request) -> dict:
     return resolved
 
 
-def build_argv(case: Case, fields: dict, out: Path) -> tuple[list[str], dict]:
+def build_argv(
+    case: Case, fields: dict, out: Path, gui: str = "v1"
+) -> tuple[list[str], dict]:
     paths = {
         "train_data_dir": str(DATA),
         "output_dir": str(out),
@@ -54,11 +66,9 @@ def build_argv(case: Case, fields: dict, out: Path) -> tuple[list[str], dict]:
         "logging_dir": str(out / "logs"),
     }
     merged = {**SMOKE_BASE, **fields, **paths}
-    harness = layer1.harness(case.tab)
-    seeded = layer1.Case(case.tab, case.id, overrides=tuple(merged.items()))
-    values = layer1._gui_values(harness, seeded)
     accelerate = common_gui.get_executable_path("accelerate")
-    return layer1.print_command(case.tab, values, accelerate=accelerate)
+    build = commands.v2_argv if gui == "v2" else commands.v1_argv
+    return build(case.tab, merged, accelerate)
 
 
 def last_error(log: str) -> str:
@@ -75,11 +85,19 @@ def last_progress(log: str) -> tuple[int, str]:
     return int(steps), loss
 
 
-@pytest.mark.parametrize("case", CASES, ids=lambda c: c.id)
-def test_trains_a_few_steps(case: Case, request, tmp_path_factory, smoke_results):
+RUNS = [("v1", c) for c in CASES] + [("v2", c) for c in CASES if c.id in V2_CASES]
+
+
+@pytest.mark.parametrize(
+    "gui, case",
+    RUNS,
+    ids=[c.id if gui == "v1" else f"v2-{c.id}" for gui, c in RUNS],
+)
+def test_trains_a_few_steps(gui, case: Case, request, tmp_path_factory, smoke_results):
     fields = resolve_env(case, request)
-    out = tmp_path_factory.mktemp(case.id)
-    argv, toml_config = build_argv(case, fields, out)
+    run_id = case.id if gui == "v1" else f"v2-{case.id}"
+    out = tmp_path_factory.mktemp(run_id)
+    argv, toml_config = build_argv(case, fields, out, gui)
 
     env = common_gui.setup_environment()
     if case.cpu:
@@ -87,6 +105,7 @@ def test_trains_a_few_steps(case: Case, request, tmp_path_factory, smoke_results
     start = time.time()
     proc = subprocess.run(
         argv,
+        check=False,  # the exit code is asserted below with the log's tail
         env=env,
         cwd=layer1.REPO_ROOT,
         stdout=subprocess.PIPE,
@@ -109,7 +128,7 @@ def test_trains_a_few_steps(case: Case, request, tmp_path_factory, smoke_results
     checked = checks.check_output(case, toml_config, out / "smoke.safetensors")
     smoke_results.append(
         {
-            "case": case.id,
+            "case": run_id,
             "steps": steps,
             "loss": loss,
             "seconds": seconds,

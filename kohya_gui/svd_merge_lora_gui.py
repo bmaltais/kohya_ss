@@ -1,15 +1,18 @@
-import gradio as gr
-import subprocess
 import os
 import sys
-from .common_gui import (
-    get_saveasfilename_path,
-    get_file_path,
-    scriptdir,
-    list_files,
-    create_refresh_button, setup_environment
-)
 
+import gradio as gr
+
+from .class_tool_runner import ToolRunner
+from .common_gui import (
+    create_refresh_button,
+    get_file_path,
+    get_saveasfilename_path,
+    list_files,
+    scriptdir,
+    setup_environment,
+    warn_zero_ratio_loras,
+)
 from .custom_logging import setup_logging
 
 # Set up logging
@@ -18,8 +21,10 @@ log = setup_logging()
 folder_symbol = "\U0001f4c2"  # 📂
 refresh_symbol = "\U0001f504"  # 🔄
 save_style_symbol = "\U0001f4be"  # 💾
-document_symbol = "\U0001F4C4"  # 📄
+document_symbol = "\U0001f4c4"  # 📄
 PYTHON = sys.executable
+
+runner = ToolRunner()
 
 
 def svd_merge_lora(
@@ -43,13 +48,36 @@ def svd_merge_lora(
         log.info(f"Output file '{save_to}' already exists. Aborting.")
         return
 
-    # Check if the ratio total is equal to one. If not normalise to 1
-    total_ratio = ratio_a + ratio_b + ratio_c + ratio_d
-    if total_ratio != 1:
-        ratio_a /= total_ratio
-        ratio_b /= total_ratio
-        ratio_c /= total_ratio
-        ratio_d /= total_ratio
+    all_models = [lora_a_model, lora_b_model, lora_c_model, lora_d_model]
+    all_ratios = [ratio_a, ratio_b, ratio_c, ratio_d]
+    warn_zero_ratio_loras(all_models, all_ratios)
+
+    # Only the selected models take part: an empty slot keeps its slider value but
+    # must not count in the normalisation or the all-zero check.
+    models = []
+    ratios_in = []
+    for model_path, ratio in zip(all_models, all_ratios):
+        if not model_path:
+            continue
+        if not os.path.isfile(model_path):
+            log.info(f"The provided model at {model_path} is not a file")
+            continue
+        models.append(rf"{model_path}")
+        ratios_in.append(ratio)
+
+    if not models:
+        log.info("No LoRA model selected. Nothing to merge. Aborting.")
+        return
+    if all(r == 0 for r in ratios_in):
+        log.info("All merge ratios are 0. Nothing to merge. Aborting.")
+        return
+
+    # Normalise positive ratios to sum to one. With a negative ratio (subtracting a
+    # LoRA) the sum can be zero, flip signs or scale the others up: pass them as is.
+    total_ratio = sum(ratios_in)
+    if min(ratios_in) >= 0 and total_ratio != 1:
+        ratios_in = [r / total_ratio for r in ratios_in]
+    ratios = [str(r) for r in ratios_in]
 
     run_cmd = [
         rf"{PYTHON}",
@@ -60,36 +88,21 @@ def svd_merge_lora(
         precision,
         "--save_to",
         save_to,
+        "--models",
+        *models,
+        "--ratios",
+        *ratios,
     ]
 
-    # Variables for model paths and their ratios
-    models = []
-    ratios = []
-
-    # Add non-empty models and their ratios to the command
-    def add_model(model_path, ratio):
-        if not os.path.isfile(model_path):
-            log.info(f"The provided model at {model_path} is not a file")
-            return False
-        models.append(fr"{model_path}")
-        ratios.append(str(ratio))
-        return True
-
-    if lora_a_model and add_model(lora_a_model, ratio_a):
-        pass
-    if lora_b_model and add_model(lora_b_model, ratio_b):
-        pass
-    if lora_c_model and add_model(lora_c_model, ratio_c):
-        pass
-    if lora_d_model and add_model(lora_d_model, ratio_d):
-        pass
-
-    if models and ratios:  # Ensure we have valid models and ratios before appending
-        run_cmd.extend(["--models"] + models)
-        run_cmd.extend(["--ratios"] + ratios)
-
     run_cmd.extend(
-        ["--device", device, "--new_rank", str(new_rank), "--new_conv_rank", str(new_conv_rank)]
+        [
+            "--device",
+            device,
+            "--new_rank",
+            str(new_rank),
+            "--new_conv_rank",
+            str(new_conv_rank),
+        ]
     )
 
     # Log the command
@@ -98,7 +111,8 @@ def svd_merge_lora(
     env = setup_environment()
 
     # Run the command
-    subprocess.run(run_cmd, env=env)
+    returncode = runner.run(run_cmd, env=env)
+    runner.report(log, returncode, "merging")
 
 
 ###
@@ -213,7 +227,7 @@ def gradio_svd_merge_lora_tab(headless=False):
         with gr.Row():
             ratio_a = gr.Slider(
                 label="Merge ratio model A",
-                minimum=0,
+                minimum=-1,
                 maximum=1,
                 step=0.01,
                 value=0.25,
@@ -221,7 +235,7 @@ def gradio_svd_merge_lora_tab(headless=False):
             )
             ratio_b = gr.Slider(
                 label="Merge ratio model B",
-                minimum=0,
+                minimum=-1,
                 maximum=1,
                 step=0.01,
                 value=0.25,
@@ -295,7 +309,7 @@ def gradio_svd_merge_lora_tab(headless=False):
         with gr.Row():
             ratio_c = gr.Slider(
                 label="Merge ratio model C",
-                minimum=0,
+                minimum=-1,
                 maximum=1,
                 step=0.01,
                 value=0.25,
@@ -303,7 +317,7 @@ def gradio_svd_merge_lora_tab(headless=False):
             )
             ratio_d = gr.Slider(
                 label="Merge ratio model D",
-                minimum=0,
+                minimum=-1,
                 maximum=1,
                 step=0.01,
                 value=0.25,
@@ -382,7 +396,9 @@ def gradio_svd_merge_lora_tab(headless=False):
                 interactive=True,
             )
 
-        convert_button = gr.Button("Merge model")
+        with gr.Row():
+            convert_button = gr.Button("Merge model")
+            runner.stop_button()
 
         convert_button.click(
             svd_merge_lora,

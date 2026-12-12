@@ -51,9 +51,7 @@ class TestValidateFolderPath(unittest.TestCase):
         # as root, where the check would legitimately pass.
         if os.access("/", os.W_OK):
             self.skipTest("running as a user that can write to /")
-        self.assertFalse(
-            common_gui.validate_folder_path("/", can_be_written_to=True)
-        )
+        self.assertFalse(common_gui.validate_folder_path("/", can_be_written_to=True))
 
 
 if __name__ == "__main__":

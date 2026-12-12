@@ -7,7 +7,7 @@ These tests exercise the dimension/alpha extraction logic in
 
 import sys
 import unittest
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 
 import torch
 
@@ -35,18 +35,21 @@ class TestResizeLoraModelConv2d(unittest.TestCase):
 
         # Mock merge_conv and rank_resize to avoid the full SVD pipeline
         # merge_conv returns a 4D tensor (out_size, in_size, kernel, kernel)
-        with patch(
-            "tools.resize_lora.merge_conv",
-            return_value=torch.randn(2048, 2048, 1, 1),
-        ), patch(
-            "tools.resize_lora.rank_resize",
-            return_value={
-                "new_rank": 8,
-                "new_alpha": 16.0,
-                "sum_retained": 0.95,
-                "fro_retained": 0.97,
-                "max_ratio": 3.2,
-            },
+        with (
+            patch(
+                "tools.resize_lora.merge_conv",
+                return_value=torch.randn(2048, 2048, 1, 1),
+            ),
+            patch(
+                "tools.resize_lora.rank_resize",
+                return_value={
+                    "new_rank": 8,
+                    "new_alpha": 16.0,
+                    "sum_retained": 0.95,
+                    "fro_retained": 0.97,
+                    "max_ratio": 3.2,
+                },
+            ),
         ):
             # Should not raise TypeError
             result = resize_lora_model(
@@ -78,18 +81,21 @@ class TestResizeLoraModelConv2d(unittest.TestCase):
             # No alpha key
         }
 
-        with patch(
-            "tools.resize_lora.merge_conv",
-            return_value=torch.randn(2048, 2048, 1, 1),
-        ), patch(
-            "tools.resize_lora.rank_resize",
-            return_value={
-                "new_rank": 8,
-                "new_alpha": 8.0,
-                "sum_retained": 0.95,
-                "fro_retained": 0.97,
-                "max_ratio": 3.2,
-            },
+        with (
+            patch(
+                "tools.resize_lora.merge_conv",
+                return_value=torch.randn(2048, 2048, 1, 1),
+            ),
+            patch(
+                "tools.resize_lora.rank_resize",
+                return_value={
+                    "new_rank": 8,
+                    "new_alpha": 8.0,
+                    "sum_retained": 0.95,
+                    "fro_retained": 0.97,
+                    "max_ratio": 3.2,
+                },
+            ),
         ):
             result = resize_lora_model(
                 lora_sd,
@@ -114,18 +120,21 @@ class TestResizeLoraModelConv2d(unittest.TestCase):
             "block.0.lora_down.alpha": torch.tensor(32.0),
         }
 
-        with patch(
-            "tools.resize_lora.merge_linear",
-            return_value=torch.randn(2048, 2048),
-        ), patch(
-            "tools.resize_lora.rank_resize",
-            return_value={
-                "new_rank": 8,
-                "new_alpha": 16.0,
-                "sum_retained": 0.95,
-                "fro_retained": 0.97,
-                "max_ratio": 3.2,
-            },
+        with (
+            patch(
+                "tools.resize_lora.merge_linear",
+                return_value=torch.randn(2048, 2048),
+            ),
+            patch(
+                "tools.resize_lora.rank_resize",
+                return_value={
+                    "new_rank": 8,
+                    "new_alpha": 16.0,
+                    "sum_retained": 0.95,
+                    "fro_retained": 0.97,
+                    "max_ratio": 3.2,
+                },
+            ),
         ):
             result = resize_lora_model(
                 lora_sd,

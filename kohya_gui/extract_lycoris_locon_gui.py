@@ -7,7 +7,8 @@ from .common_gui import (
     get_file_path,
     scriptdir,
     list_files,
-    create_refresh_button, setup_environment
+    create_refresh_button,
+    setup_environment,
 )
 
 from .custom_logging import setup_logging
@@ -18,7 +19,7 @@ log = setup_logging()
 folder_symbol = "\U0001f4c2"  # 📂
 refresh_symbol = "\U0001f504"  # 🔄
 save_style_symbol = "\U0001f4be"  # 💾
-document_symbol = "\U0001F4C4"  # 📄
+document_symbol = "\U0001f4c4"  # 📄
 
 PYTHON = sys.executable
 
@@ -72,7 +73,7 @@ def extract_lycoris_locon(
         path, ext = os.path.splitext(output_name)
         output_name = f"{path}_tmp{ext}"
 
-    run_cmd = [fr'{PYTHON}', fr'{scriptdir}/tools/lycoris_locon_extract.py']
+    run_cmd = [rf"{PYTHON}", rf"{scriptdir}/tools/lycoris_locon_extract.py"]
 
     if is_sdxl:
         run_cmd.append("--is_sdxl")
@@ -119,19 +120,18 @@ def extract_lycoris_locon(
         run_cmd.append("--disable_cp")
 
     # Add paths
-    run_cmd.append(fr"{base_model}")
-    run_cmd.append(fr"{db_model}")
-    run_cmd.append(fr"{output_name}")
+    run_cmd.append(rf"{base_model}")
+    run_cmd.append(rf"{db_model}")
+    run_cmd.append(rf"{output_name}")
 
     env = setup_environment()
 
     # Reconstruct the safe command string for display
     command_to_run = " ".join(run_cmd)
     log.info(f"Executing command: {command_to_run}")
-            
+
     # Run the command in the sd-scripts folder context
     subprocess.run(run_cmd, env=env)
-
 
     log.info("Done extracting...")
 

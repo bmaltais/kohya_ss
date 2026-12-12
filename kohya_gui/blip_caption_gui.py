@@ -4,7 +4,13 @@ import gradio as gr
 import subprocess
 import os
 import sys
-from .common_gui import get_folder_path, add_pre_postfix, scriptdir, list_dirs, setup_environment
+from .common_gui import (
+    get_folder_path,
+    add_pre_postfix,
+    scriptdir,
+    list_dirs,
+    setup_environment,
+)
 from .custom_logging import setup_logging
 
 # Set up logging
@@ -85,7 +91,7 @@ def caption_images(
     # Add URL for caption model weights
     run_cmd.append("--caption_weights")
     run_cmd.append(
-        rf"https://storage.googleapis.com/sfr-vision-language-research/BLIP/models/model_large_caption.pth"
+        r"https://storage.googleapis.com/sfr-vision-language-research/BLIP/models/model_large_caption.pth"
     )
 
     # Set up the environment

@@ -1,8 +1,6 @@
 # Standard library imports
 import os
-import subprocess
 import sys
-import json
 
 # Third-party imports
 import gradio as gr
@@ -15,7 +13,9 @@ from .common_gui import (
     list_files,
     create_refresh_button,
     setup_environment,
+    warn_zero_ratio_loras,
 )
+from .class_tool_runner import ToolRunner
 from .custom_logging import setup_logging
 
 # Set up logging
@@ -24,9 +24,11 @@ log = setup_logging()
 folder_symbol = "\U0001f4c2"  # 📂
 refresh_symbol = "\U0001f504"  # 🔄
 save_style_symbol = "\U0001f4be"  # 💾
-document_symbol = "\U0001F4C4"  # 📄
+document_symbol = "\U0001f4c4"  # 📄
 
 PYTHON = sys.executable
+
+runner = ToolRunner()
 
 
 def check_model(model):
@@ -51,17 +53,6 @@ class GradioFluxMergeLoRaTab:
     def __init__(self, headless=False):
         self.headless = headless
         self.build_tab()
-
-    def save_inputs_to_json(self, file_path, inputs):
-        with open(file_path, "w", encoding="utf-8") as file:
-            json.dump(inputs, file)
-        log.info(f"Saved inputs to {file_path}")
-
-    def load_inputs_from_json(self, file_path):
-        with open(file_path, "r", encoding="utf-8") as file:
-            inputs = json.load(file)
-        log.info(f"Loaded inputs from {file_path}")
-        return inputs
 
     def build_tab(self):
         current_flux_model_dir = os.path.join(scriptdir, "outputs")
@@ -195,8 +186,8 @@ class GradioFluxMergeLoRaTab:
 
             with gr.Row():
                 ratio_a = gr.Slider(
-                    label="Model A merge ratio (eg: 0.5 mean 50%)",
-                    minimum=0,
+                    label="Model A merge ratio (eg: 0.5 mean 50%, negative subtracts)",
+                    minimum=-2,
                     maximum=2,
                     step=0.01,
                     value=0.0,
@@ -204,8 +195,8 @@ class GradioFluxMergeLoRaTab:
                 )
 
                 ratio_b = gr.Slider(
-                    label="Model B merge ratio (eg: 0.5 mean 50%)",
-                    minimum=0,
+                    label="Model B merge ratio (eg: 0.5 mean 50%, negative subtracts)",
+                    minimum=-2,
                     maximum=2,
                     step=0.01,
                     value=0.0,
@@ -279,8 +270,8 @@ class GradioFluxMergeLoRaTab:
 
             with gr.Row():
                 ratio_c = gr.Slider(
-                    label="Model C merge ratio (eg: 0.5 mean 50%)",
-                    minimum=0,
+                    label="Model C merge ratio (eg: 0.5 mean 50%, negative subtracts)",
+                    minimum=-2,
                     maximum=2,
                     step=0.01,
                     value=0.0,
@@ -288,8 +279,8 @@ class GradioFluxMergeLoRaTab:
                 )
 
                 ratio_d = gr.Slider(
-                    label="Model D merge ratio (eg: 0.5 mean 50%)",
-                    minimum=0,
+                    label="Model D merge ratio (eg: 0.5 mean 50%, negative subtracts)",
+                    minimum=-2,
                     maximum=2,
                     step=0.01,
                     value=0.0,
@@ -360,9 +351,11 @@ class GradioFluxMergeLoRaTab:
                 concat = gr.Checkbox(label="Concat LoRA", value=False)
                 shuffle = gr.Checkbox(label="Shuffle LoRA weights", value=False)
                 no_metadata = gr.Checkbox(label="Don't save metadata", value=False)
-                diffusers  = gr.Checkbox(label="Diffusers LoRA", value=False)
+                diffusers = gr.Checkbox(label="Diffusers LoRA", value=False)
 
-            merge_button = gr.Button("Merge model")
+            with gr.Row():
+                merge_button = gr.Button("Merge model")
+                runner.stop_button()
 
             merge_button.click(
                 self.merge_flux_lora,
@@ -408,7 +401,7 @@ class GradioFluxMergeLoRaTab:
         concat,
         shuffle,
         no_metadata,
-        difffusers,
+        diffusers,
     ):
         log.info("Merge FLUX LoRA...")
         models = [
@@ -418,7 +411,11 @@ class GradioFluxMergeLoRaTab:
             lora_d_model,
         ]
         lora_models = [model for model in models if model]
-        ratios = [ratio for model, ratio in zip(models, [ratio_a, ratio_b, ratio_c, ratio_d]) if model]
+        ratios = [
+            ratio
+            for model, ratio in zip(models, [ratio_a, ratio_b, ratio_c, ratio_d])
+            if model
+        ]
 
         # if not verify_conditions(flux_model, lora_models):
         #     log.info(
@@ -430,18 +427,27 @@ class GradioFluxMergeLoRaTab:
             if not check_model(model):
                 return
 
+        warn_zero_ratio_loras(models, [ratio_a, ratio_b, ratio_c, ratio_d])
+
         run_cmd = [rf"{PYTHON}", rf"{scriptdir}/sd-scripts/networks/flux_merge_lora.py"]
 
         if flux_model:
             run_cmd.extend(["--flux_model", rf"{flux_model}"])
 
-        run_cmd.extend([
-            "--save_precision", save_precision,
-            "--precision", precision,
-            "--save_to", rf"{save_to}",
-            "--loading_device", loading_device,
-            "--working_device", working_device,
-        ])
+        run_cmd.extend(
+            [
+                "--save_precision",
+                save_precision,
+                "--precision",
+                precision,
+                "--save_to",
+                rf"{save_to}",
+                "--loading_device",
+                loading_device,
+                "--working_device",
+                working_device,
+            ]
+        )
 
         if lora_models:
             run_cmd.append("--models")
@@ -455,7 +461,7 @@ class GradioFluxMergeLoRaTab:
             run_cmd.append("--shuffle")
         if no_metadata:
             run_cmd.append("--no_metadata")
-        if difffusers:
+        if diffusers:
             run_cmd.append("--diffusers")
 
         env = setup_environment()
@@ -465,6 +471,5 @@ class GradioFluxMergeLoRaTab:
         log.info(f"Executing command: {command_to_run}")
 
         # Run the command in the sd-scripts folder context
-        subprocess.run(run_cmd, env=env)
-
-        log.info("Done merging...")
+        returncode = runner.run(run_cmd, env=env)
+        runner.report(log, returncode, "merging")

@@ -2,7 +2,14 @@ import gradio as gr
 import subprocess
 import os
 import sys
-from .common_gui import get_folder_path, get_file_path, scriptdir, list_files, list_dirs, setup_environment
+from .common_gui import (
+    get_folder_path,
+    get_file_path,
+    scriptdir,
+    list_files,
+    list_dirs,
+    setup_environment,
+)
 
 from .custom_logging import setup_logging
 
@@ -12,7 +19,7 @@ log = setup_logging()
 folder_symbol = "\U0001f4c2"  # 📂
 refresh_symbol = "\U0001f504"  # 🔄
 save_style_symbol = "\U0001f4be"  # 💾
-document_symbol = "\U0001F4C4"  # 📄
+document_symbol = "\U0001f4c4"  # 📄
 
 PYTHON = sys.executable
 

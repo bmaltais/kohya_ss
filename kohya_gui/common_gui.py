@@ -1,21 +1,22 @@
 try:
-    from tkinter import filedialog, Tk
+    from tkinter import Tk, filedialog
 except ImportError:
     pass
-from easygui import msgbox, ynbox
-from typing import Mapping, MutableMapping, Optional
-from .custom_logging import setup_logging
-from .redaction import is_secret_key, redact_toml_text
-from .sd_modeltype import SDModelType
-
+import json
 import os
 import re
-import gradio as gr
-import sys
 import shlex
-import json
 import shutil
+import sys
+from collections.abc import Callable, Mapping, MutableMapping
+
+import gradio as gr
 import toml
+from easygui import msgbox, ynbox
+
+from .custom_logging import setup_logging
+from .redaction import is_secret_key, redact_command, redact_toml_text
+from .sd_modeltype import SDModelType
 
 # Set up logging
 log = setup_logging()
@@ -131,8 +132,8 @@ def describe_max_train(max_train_steps, max_train_epochs) -> str:
 def should_recommend_headless(
     headless: bool = False,
     *,
-    environ: Optional[Mapping[str, str]] = None,
-    platform: Optional[str] = None,
+    environ: Mapping[str, str] | None = None,
+    platform: str | None = None,
 ) -> bool:
     """
     Return True when starting without --headless is likely to hang on native dialogs.
@@ -179,30 +180,105 @@ _PROXY_VARS = (
 _LOCAL_HOSTS = ("localhost", "127.0.0.1", "::1")
 
 
-def ensure_local_bypasses_proxy(
-    listen: Optional[str] = None,
-    *,
-    environ: Optional[MutableMapping[str, str]] = None,
-) -> None:
+_REGISTRY_PROXY_VARS = {
+    "http": "HTTP_PROXY",
+    "https": "HTTPS_PROXY",
+    "all": "ALL_PROXY",
+}
+
+
+def _read_windows_proxy_registry() -> tuple[Mapping[str, str], str]:
+    """Return the Windows system proxies and the ProxyOverride string (empty elsewhere)."""
+    if sys.platform != "win32":
+        return {}, ""
+    import urllib.request
+    import winreg
+
+    proxies = urllib.request.getproxies_registry()
+    try:
+        with winreg.OpenKey(
+            winreg.HKEY_CURRENT_USER,
+            r"Software\Microsoft\Windows\CurrentVersion\Internet Settings",
+        ) as key:
+            override = str(winreg.QueryValueEx(key, "ProxyOverride")[0])
+    except OSError:
+        override = ""
+    return proxies, override
+
+
+def _registry_override_to_no_proxy(override: str) -> list:
+    """Translate a ProxyOverride list (';'-separated) into NO_PROXY entries.
+
+    "<local>" (hosts without a dot) is already covered by the local hosts, and a
+    wildcard such as "*.corp" becomes the suffix ".corp". Patterns NO_PROXY cannot
+    express (a "*" anywhere but the start) are dropped.
     """
-    Keep Gradio's local startup check off the HTTP proxy (#2399).
+    entries = []
+    for item in override.split(";"):
+        item = item.strip().lstrip("*")
+        if item and "*" not in item and item != "<local>":
+            entries.append(item)
+    return entries
 
-    Gradio probes its own URL with httpx, which honours HTTP(S)_PROXY; without a
-    localhost exclusion the probe fails and launch() demands a share link. This
-    appends the local hosts, plus a specific --listen host, to NO_PROXY/no_proxy.
 
-    It acts only when a proxy variable is already set: a lone NO_PROXY makes
-    urllib ignore the Windows registry proxy for the whole process.
+def ensure_local_bypasses_proxy(
+    listen: str | None = None,
+    *,
+    environ: MutableMapping[str, str] | None = None,
+    registry: Callable[[], tuple[Mapping[str, str], str]] | None = None,
+) -> Callable[[], None]:
+    """
+    Keep Gradio's own requests to the GUI's address off the HTTP proxy (#2399, #3655).
+
+    `Blocks.launch()` calls its own URL with httpx (`startup-events`), which honours
+    HTTP(S)_PROXY; without a localhost exclusion that call fails. This appends the
+    local hosts, plus a specific --listen host, to NO_PROXY/no_proxy.
+
+    A lone NO_PROXY makes urllib ignore the Windows registry proxy for the whole
+    process, and httpx ignores the registry's ProxyOverride. So with no proxy
+    variable set, the registry proxies and ProxyOverride entries are exported to
+    the environment first. With no proxy at all, nothing changes.
+
+    The edit is only needed while `launch()` starts the server. NO_PROXY cannot
+    express the registry's `<local>` rule (every host without a dot), so the
+    caller must call the returned function as soon as the startup requests are
+    done: it puts the user's own variables back, and urllib/httpx then apply the
+    registry (with `<local>`) or the user's environment themselves.
 
     Parameters:
         listen: The --listen host (a wildcard or local address adds nothing new).
         environ: Environment to edit (defaults to os.environ; injectable for tests).
+        registry: Returns (proxies, ProxyOverride) of the Windows system settings
+            (defaults to the real registry on Windows; injectable for tests).
+
+    Returns:
+        A function that restores the environment variables this call changed
+        (safe to call more than once).
     """
     env = os.environ if environ is None else environ
-    if not any(env.get(key) for key in _PROXY_VARS):
-        return
+    names = (*_PROXY_VARS, "NO_PROXY", "no_proxy")
+    before = {name: env.get(name) for name in names}
+
+    def restore() -> None:
+        for name, value in before.items():
+            if value is None:
+                env.pop(name, None)
+            else:
+                env[name] = value
 
     hosts = list(_LOCAL_HOSTS)
+    if not any(env.get(key) for key in _PROXY_VARS):
+        proxies, override = (registry or _read_windows_proxy_registry)()
+        exported = {
+            var: proxies[name]
+            for name, var in _REGISTRY_PROXY_VARS.items()
+            if proxies.get(name)
+        }
+        if not exported:
+            return restore
+        env.update(exported)
+        hosts += _registry_override_to_no_proxy(override)
+
     if listen and listen not in ("0.0.0.0", "::", *_LOCAL_HOSTS):
         hosts.append(listen)
     # urllib/httpx prefer the lowercase name when both exist, so both must carry
@@ -213,6 +289,7 @@ def ensure_local_bypasses_proxy(
     merged += hosts
     value = ",".join(dict.fromkeys(merged))
     env["NO_PROXY"] = env["no_proxy"] = value
+    return restore
 
 
 HEADLESS_RECOMMENDATION_MESSAGE = (
@@ -461,7 +538,7 @@ def update_my_data(my_data):
                 my_data[key] = int(value)
             except ValueError:
                 # Handle the case where the string is not a valid float
-                my_data[key] = int(0)
+                my_data[key] = 0
 
     # Convert values to int if they are strings
     for key in ["lr_scheduler_num_cycles"]:
@@ -471,7 +548,7 @@ def update_my_data(my_data):
                 my_data[key] = int(value)
             except ValueError:
                 # Handle the case where the string is not a valid float
-                my_data[key] = int(1)
+                my_data[key] = 1
 
     for key in ["max_train_steps", "caption_dropout_every_n_epochs"]:
         value = my_data.get(key)
@@ -480,7 +557,7 @@ def update_my_data(my_data):
                 my_data[key] = int(value)
             except ValueError:
                 # Handle the case where the string is not a valid float
-                my_data[key] = int(0)
+                my_data[key] = 0
 
     # Convert values to int if they are strings
     for key in ["max_token_length"]:
@@ -490,7 +567,7 @@ def update_my_data(my_data):
                 my_data[key] = int(value)
             except ValueError:
                 # Handle the case where the string is not a valid float
-                my_data[key] = int(75)
+                my_data[key] = 75
 
     # Convert values to float if they are strings, correctly handling float representations
     for key in [
@@ -506,7 +583,7 @@ def update_my_data(my_data):
                 my_data[key] = float(value)
             except ValueError:
                 # Handle the case where the string is not a valid float
-                my_data[key] = float(0.0)
+                my_data[key] = 0.0
 
     # Convert values to float if they are strings, correctly handling float representations
     for key in ["lr_scheduler_power"]:
@@ -516,7 +593,7 @@ def update_my_data(my_data):
                 my_data[key] = float(value)
             except ValueError:
                 # Handle the case where the string is not a valid float
-                my_data[key] = float(1.0)
+                my_data[key] = 1.0
 
     # Update LoRA_type if it is set to LoCon
     if my_data.get("LoRA_type", "Standard") == "LoCon":
@@ -617,10 +694,17 @@ def get_file_path(
         root.wm_attributes("-topmost", 1)  # Ensure the dialog is topmost
         root.withdraw()  # Hide the root window to show only the dialog
 
+        # default_extension may be a single extension (".toml") or a
+        # space-separated list (".toml .json") when multiple file types
+        # should be selectable in the dialog; the filter pattern must list
+        # every extension or the OS dialog hides all but the first.
+        extensions = default_extension.split()
+        patterns = " ".join(f"*{ext}" for ext in extensions)
+
         # Open the file dialog and capture the selected file path
         file_path = filedialog.askopenfilename(
-            filetypes=((extension_name, f"*{default_extension}"), ("All files", "*.*")),
-            defaultextension=default_extension,
+            filetypes=((extension_name, patterns), ("All files", "*.*")),
+            defaultextension=extensions[0],
             initialfile=initial_file,
             initialdir=initial_dir,
         )
@@ -691,7 +775,7 @@ def get_any_file_path(file_path: str = "") -> str:
             if not file_path:
                 file_path = current_file_path
     except KeyError as e:
-        raise EnvironmentError(f"Failed to access environment variables: {e}")
+        raise OSError(f"Failed to access environment variables: {e}")
 
     # Return the selected or fallback file path
     return file_path
@@ -985,7 +1069,7 @@ def find_replace(
             f"No files with extension {caption_file_ext} were found in {folder_path}..."
         )
         log.warning(
-            "No files with extension {caption_file_ext} were found in {folder_path}..."
+            f"No files with extension {caption_file_ext} were found in {folder_path}..."
         )
         # Exit the function early
         return
@@ -1238,6 +1322,24 @@ def set_pretrained_model_name_or_path_input(
 ###
 
 
+def list_presets(path):
+    """The preset names in `path`: every `*.json` there, then the ones in its
+    `user_presets` folder (as `user_presets/<name>`), without the extension."""
+    json_files = [
+        os.path.splitext(file)[0]
+        for file in sorted(os.listdir(path))
+        if file.endswith(".json")
+    ]
+    user_presets_path = os.path.join(path, "user_presets")
+    if os.path.isdir(user_presets_path):
+        json_files += [
+            os.path.join("user_presets", os.path.splitext(file)[0])
+            for file in sorted(os.listdir(user_presets_path))
+            if file.endswith(".json")
+        ]
+    return json_files
+
+
 def resolve_lr_warmup_steps(lr_warmup, lr_warmup_steps):
     """Resolve effective lr_warmup_steps from percent and absolute override.
 
@@ -1246,7 +1348,9 @@ def resolve_lr_warmup_steps(lr_warmup, lr_warmup_steps):
     not raise TypeError (GH #3455).
 
     Precedence matches historical train_model behavior:
-    1. If absolute override > 0, use int(override); warn if percent also set.
+    1. If absolute override > 0, use int(override), or the float itself below 1
+       (a ratio of the train steps, as sd-scripts reads it); warn if percent
+       also set.
     2. Else if percent != 0, return percent / 100 (fraction of total steps).
     3. Else return 0.
 
@@ -1270,7 +1374,9 @@ def resolve_lr_warmup_steps(lr_warmup, lr_warmup_steps):
     steps = _as_float(lr_warmup_steps)
 
     if steps > 0:
-        resolved = int(steps)
+        # Below 1 it is a ratio of the train steps (sd-scripts int_or_float):
+        # int() would turn 0.1 into 0 warmup steps.
+        resolved = steps if steps < 1 else int(steps)
         if warmup > 0:
             log.warning(
                 "Both lr_warmup and lr_warmup_steps are set. "
@@ -1569,7 +1675,7 @@ def save_to_file(content):
     try:
         with open(file_path, "a", encoding="utf-8") as file:
             file.write(content + "\n")
-    except IOError as e:
+    except OSError as e:
         print(f"Error: Could not write to file - {e}")
     except OSError as e:
         print(f"Error: Could not create 'logs' directory - {e}")
@@ -1742,7 +1848,7 @@ def write_toml_config(path: str, data: dict, headless: bool = False) -> bool:
         return False
 
 
-def max_token_length_arg(value) -> Optional[int]:
+def max_token_length_arg(value) -> int | None:
     """The value for sd-scripts' --max_token_length: 75 is its default, so emit nothing."""
     value = int(value)
     return value if value > 75 else None
@@ -1814,7 +1920,7 @@ def is_file_writable(file_path: str) -> bool:
             pass
         # If the file can be opened, it is considered writable
         return True
-    except IOError as e:
+    except OSError as e:
         # If an IOError occurs, the file cannot be written to
         log.info(f"Error: {e}. File '{file_path}' is not writable.")
         return False
@@ -1825,13 +1931,13 @@ def print_command_and_toml(run_cmd, tmpfilename):
         "Here is the trainer command as a reference. It will not be executed:\n"
     )
     # Reconstruct the safe command string for display
-    command_to_run = " ".join(run_cmd)
+    command_to_run = redact_command(run_cmd)
 
     print(command_to_run)
-    print("")
+    print()
 
     log.info(f"Showing toml config file: {tmpfilename}")
-    print("")
+    print()
     with open(tmpfilename, "r", encoding="utf-8") as toml_file:
         log.info(redact_toml_text(toml_file.read()))
     log.info(f"end of toml config file: {tmpfilename}")
@@ -1877,3 +1983,12 @@ def setup_environment():
         env.setdefault("PYTHONUTF8", "1")
 
     return env
+
+
+def warn_zero_ratio_loras(models, ratios, names="ABCD"):
+    """Log a warning for each selected LoRA whose merge ratio is 0 (it adds nothing)."""
+    for name, model, ratio in zip(names, models, ratios):
+        if model and ratio == 0:
+            log.warning(
+                f"LoRA {name} is selected but its merge ratio is 0: it will have no effect."
+            )

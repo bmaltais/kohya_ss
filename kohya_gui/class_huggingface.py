@@ -1,6 +1,6 @@
 import gradio as gr
-import toml
 from .class_gui_config import KohyaSSGUIConfig
+
 
 class HuggingFace:
     def __init__(

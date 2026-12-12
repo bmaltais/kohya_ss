@@ -43,14 +43,14 @@ PRs target `dev`. `master` moves only at a release (see the `release` skill). `F
 
 - Python 3.11 (`pyproject.toml`). Dependencies live in `pyproject.toml` and `uv.lock` only. After changing a pin, run `uv lock` and commit both files.
 - Torch builds are `uv` dependency groups: `cuda` and `macos` (default), `rocm` and `xpu` (opt-in).
-- `kohya_gui.py` is the launcher. It shares a name with the `kohya_gui/` package, so code that loads it dynamically (see `test/test_allowed_paths.py`) imports it by file path.
+- `kohya_gui.py` is the launcher. It shares a name with the `kohya_gui/` package, so code that loads it dynamically (see `tests/test_allowed_paths.py`) imports it by file path.
 - `config.toml` is the user's file (gitignored, may hold a token). `config example.toml` is the tracked template. Copy it, do not edit it in place.
 
 ## Verification
 
 Run these before calling work done. CI runs the same tests.
 
-- `uv run pytest -q tests/ test/test_allowed_paths.py` runs the suite. It needs the submodule (`git submodule update --init`) and no GPU.
+- `uv run pytest -q tests/` runs the suite. It needs the submodule (`git submodule update --init`) and no GPU.
 - `uv run pytest -q tests/test_preset_commands.py` runs the preset check alone. Use it after any change to a tab, a preset or the sd-scripts pin.
 - `uv run black --check <changed files>` checks formatting.
 - `uv lock --check` checks the lock file after a pin change.
@@ -72,5 +72,4 @@ Playbooks in `.claude/skills/<name>/SKILL.md`. Claude Code loads them by name. A
 - `tools/AGENTS.md`: standalone CLI utility scripts (extraction, conversion, captioning)
 - `docs/AGENTS.md`: feature guides and localized documentation
 - `tests/AGENTS.md`: pytest regression suite
-- `test/AGENTS.md`: manual end-to-end scratch fixtures and the allowed-paths unittest
 - `sd-scripts/`: upstream submodule, out of scope for a local AGENTS.md (do not create one)

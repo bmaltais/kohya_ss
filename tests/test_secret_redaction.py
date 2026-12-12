@@ -72,3 +72,70 @@ def test_secret_key_matching_spares_unrelated_token_settings():
         assert is_secret_key(key), key
     for key in ("max_token_length", "keep_tokens", "num_vectors_per_token"):
         assert not is_secret_key(key), key
+
+
+def _argv_like_additional_parameters(text):
+    """What run_cmd_advanced_training builds from the additional-parameters box."""
+    import shlex
+
+    return ["python", "train.py"] + [shlex.quote(arg) for arg in text.split()]
+
+
+def test_redact_command_hides_secrets_whatever_the_shell_quoting(capsys, tmp_path):
+    from kohya_gui.redaction import REDACTED, redact_command
+
+    secret = "hf_QUOTED_secret_0123"
+    forms = [
+        f"--huggingface_token={secret}",
+        f"--huggingface_token='{secret}'",
+        f'--huggingface_token="{secret}"',
+        f"'--huggingface_token={secret}'",
+        f"--huggingface_token {secret}",
+        f"--huggingface_token '{secret}'",
+        f'--huggingface_token "{secret}"',
+        f"--wandb_api_key='{secret}'",
+        f"--huggingface_token='a'\"'\"'b{secret}'",
+    ]
+    for form in forms:
+        for argv in (
+            _argv_like_additional_parameters(form),
+            # the same text with no shlex.quote layer (the user's own argv)
+            ["python", "train.py"] + form.split(),
+        ):
+            shown = redact_command(argv)
+            assert secret not in shown, (form, shown)
+            assert REDACTED in shown, (form, shown)
+
+    # A secret flag still keeps unrelated neighbours intact.
+    shown = redact_command(
+        _argv_like_additional_parameters(
+            f"--max_token_length=75 --huggingface_token='{secret}' --seed=1"
+        )
+    )
+    assert "--max_token_length=75" in shown and "--seed=1" in shown
+
+
+def test_print_command_and_toml_redacts_quoted_secret_argument(tmp_path, capsys):
+    secret = "hf_QUOTED_secret_0123"
+    toml_file = tmp_path / "config.toml"
+    toml_file.write_text("learning_rate = 0.0001\n", encoding="utf-8")
+
+    print_command_and_toml(
+        _argv_like_additional_parameters(f"--huggingface_token='{secret}'"),
+        str(toml_file),
+    )
+
+    assert secret not in capsys.readouterr().out
+
+
+def test_redact_command_hides_a_quoted_secret_that_starts_with_dashes():
+    # Greptile on #3673: additional parameters are shlex.quoted word by word, so a
+    # password like `--MySecret!` arrives as `'--MySecret!'`. Unquoted it looks like
+    # a flag, but shlex.quote never quotes a plain `--flag`: it is the value.
+    from kohya_gui.redaction import REDACTED, redact_command
+
+    shown = redact_command(_argv_like_additional_parameters("--password --MySecret!"))
+    assert "MySecret" not in shown
+    assert shown.endswith(f"--password {REDACTED}")
+    # A real flag after a secret flag with no value is still shown.
+    assert redact_command(["train.py", "--password", "--fp16"]).endswith("--fp16")

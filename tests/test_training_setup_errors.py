@@ -13,7 +13,7 @@ from unittest.mock import patch
 from kohya_gui import common_gui, textual_inversion_gui
 from conftest import build_train_model_kwargs, mock_executor
 
-_TI_FIXTURE = "test/config/TI-AdamW8bit-toml.json"
+_TI_FIXTURE = "tests/fixtures/config/TI-AdamW8bit-toml.json"
 _TI_NUMERIC = (
     "lr_warmup_steps",
     "stop_text_encoder_training_pct",

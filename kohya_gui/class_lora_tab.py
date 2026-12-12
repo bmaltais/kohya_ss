@@ -23,7 +23,7 @@ class LoRATools:
         gradio_extract_lora_tab(headless=headless)
         gradio_flux_extract_lora_tab(headless=headless)
         gradio_extract_lycoris_locon_tab(headless=headless)
-        gradio_merge_lora_tab = GradioMergeLoRaTab()
+        GradioMergeLoRaTab()
         gradio_merge_lycoris_tab(headless=headless)
         gradio_svd_merge_lora_tab(headless=headless)
         gradio_resize_lora_tab(headless=headless)

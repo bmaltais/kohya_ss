@@ -1,0 +1,417 @@
+/*
+ * kohya_gui_v2 additions ONLY. Shared chrome (tooltip reveal, folder-button
+ * style, .styler/.ver-class fixes) lives once in assets/style.css and is
+ * loaded ahead of this file by kohya_gui_v2.py -- do not re-derive it here.
+ *
+ * v2 introduces no new typography, accent color, or theme: it reuses
+ * gr.themes.Default() untouched, same as the legacy GUI. The only new
+ * surface area is (1) per-section background tints, using the exact
+ * recipe the legacy GUI already uses per training-type accordion
+ * (elem_classes tint + hover-darken + 8px radius + transition -- see
+ * .basic_background / .advanced_background / etc. in style.css), extended
+ * to the ten section keys layout_map.py defines; (2) the filter bar and
+ * its hide/show mechanics, which have no legacy equivalent.
+ */
+
+/* ── readable help in light mode ──────────────────────────────────────── */
+/* Gradio's light theme draws help lines and slider limits in neutral-400,
+ * about 1.9:1 on white. v2's help is there to be read: 4.5:1 or more. */
+body:not(.dark) {
+    --body-text-color-subdued: var(--neutral-600);
+    --block-info-text-color: var(--neutral-600);
+}
+
+/* ── section tints (same recipe as legacy *_background classes) ───────── */
+.v2-section-model {
+    background: #eef0f2;
+    transition: background-color 0.3s ease, border 0.3s ease, box-shadow 0.3s ease;
+}
+.v2-section-model:hover {
+    background-color: #e3e6e9;
+    border: 1px solid #ccc;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+.dark .v2-section-model {
+    background: #20242a;
+}
+.dark .v2-section-model:hover {
+    background-color: #2a2f36;
+    border: 1px solid #444;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.v2-section-folders {
+    background: #eef1ee;
+    transition: background-color 0.3s ease, border 0.3s ease, box-shadow 0.3s ease;
+}
+.v2-section-folders:hover {
+    background-color: #e3e7e2;
+    border: 1px solid #ccc;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+.dark .v2-section-folders {
+    background: #1f2420;
+}
+.dark .v2-section-folders:hover {
+    background-color: #292f29;
+    border: 1px solid #444;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.v2-section-dataset {
+    background: #f0f0f0; /* same family as legacy .preset_background */
+    transition: background-color 0.3s ease, border 0.3s ease, box-shadow 0.3s ease;
+}
+.v2-section-dataset:hover {
+    background-color: #e6e6e6;
+    border: 1px solid #ccc;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+.dark .v2-section-dataset {
+    background: #1e1e1e;
+}
+.dark .v2-section-dataset:hover {
+    background-color: #282828;
+    border: 1px solid #404040;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.v2-section-basic {
+    background: #eaeff1; /* legacy .basic_background, verbatim */
+    transition: background-color 0.3s ease, border 0.3s ease, box-shadow 0.3s ease;
+}
+.v2-section-basic:hover {
+    background-color: #dfe4e7;
+    border: 1px solid #ccc;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+.dark .v2-section-basic {
+    background: #1f2328;
+}
+.dark .v2-section-basic:hover {
+    background-color: #292d32;
+    border: 1px solid #4a4e53;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.v2-section-network {
+    background: #ece9e6; /* same family as legacy .flux1_background */
+    transition: background-color 0.3s ease, border 0.3s ease, box-shadow 0.3s ease;
+}
+.v2-section-network:hover {
+    background-color: #e2dfdb;
+    border: 1px solid #ccc;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+.dark .v2-section-network {
+    background: #252321;
+}
+.dark .v2-section-network:hover {
+    background-color: #2f2d2b;
+    border: 1px solid #4f4d4b;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.v2-section-advanced {
+    background: #f4f4f4; /* legacy .advanced_background, verbatim */
+    transition: background-color 0.3s ease, border 0.3s ease, box-shadow 0.3s ease;
+}
+.v2-section-advanced:hover {
+    background-color: #ebebeb;
+    border: 1px solid #ccc;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+.dark .v2-section-advanced {
+    background: #222222;
+}
+.dark .v2-section-advanced:hover {
+    background-color: #2c2c2c;
+    border: 1px solid #444444;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.v2-section-samples {
+    background: #d9dde1; /* legacy .samples_background, verbatim */
+    transition: background-color 0.3s ease, border 0.3s ease, box-shadow 0.3s ease;
+}
+.v2-section-samples:hover {
+    background-color: #cfd3d8;
+    border: 1px solid #bbb;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+.dark .v2-section-samples {
+    background: #1b242c;
+}
+.dark .v2-section-samples:hover {
+    background-color: #252e36;
+    border: 1px solid #465058;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.v2-section-huggingface {
+    background: #e0e4e7; /* legacy .huggingface_background, verbatim */
+    transition: background-color 0.3s ease, border 0.3s ease, box-shadow 0.3s ease;
+}
+.v2-section-huggingface:hover {
+    background-color: #d6dce0;
+    border: 1px solid #bbb;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+.dark .v2-section-huggingface {
+    background: #1c2128;
+}
+.dark .v2-section-huggingface:hover {
+    background-color: #262b32;
+    border: 1px solid #474c53;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.v2-section-metadata {
+    background: #e8e6e9;
+    transition: background-color 0.3s ease, border 0.3s ease, box-shadow 0.3s ease;
+}
+.v2-section-metadata:hover {
+    background-color: #dedbe0;
+    border: 1px solid #ccc;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+.dark .v2-section-metadata {
+    background: #232025;
+}
+.dark .v2-section-metadata:hover {
+    background-color: #2d2a2f;
+    border: 1px solid #4c474e;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.v2-section-accelerate_launch {
+    background: #e6e9e4;
+    transition: background-color 0.3s ease, border 0.3s ease, box-shadow 0.3s ease;
+}
+.v2-section-accelerate_launch:hover {
+    background-color: #dbdfd8;
+    border: 1px solid #ccc;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+.dark .v2-section-accelerate_launch {
+    background: #1e231c;
+}
+.dark .v2-section-accelerate_launch:hover {
+    background-color: #282e26;
+    border: 1px solid #454e42;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* ── field rows: legacy relies on Gradio's own gr.Row() gap; the only
+   v2-specific need is a touch of breathing room when up to 4 fields share
+   one line ─────────────────────────────────────────────────────────────── */
+.v2-field-row {
+    /* !important: Gradio's own ".row.unequal-height" rule (added when
+       packed fields have different natural heights) also sets
+       align-items and otherwise wins on selector specificity, undoing
+       the stretch this rule asks for. */
+    align-items: stretch !important;
+    gap: 0.5rem;
+}
+.v2-field {
+    min-width: 0; /* allow shrink so rows of 3-4 fields don't overflow */
+}
+/* The tab's sections sit closer than Gradio's default gap between blocks, so the
+   closed ones (Dataset Preparation included) keep the default page short. */
+.v2-training-tab {
+    --layout-gap: 0.5rem;
+}
+/* Rows of packed fields sit closer than Gradio's default gap between blocks. */
+.v2-section {
+    --layout-gap: 0.6rem;
+}
+
+/* ── path-field Browse button: an icon button as tall as the input and level
+   with it (the field's label and help sit above the input, so the button
+   sits at the row's bottom, one block padding plus the border up). The text
+   inside ("Browse for a folder") is the accessible name; the icon is drawn
+   over it. Colors come from the theme's secondary-button variables, so it
+   matches Open/Save and dark mode and hover come free. ────────────────── */
+.v2-path-row {
+    align-items: stretch !important;
+    gap: 0.35rem;
+}
+.v2-path-browse {
+    --v2-browse-icon: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    align-self: flex-end;
+    /* 40px is the height of a Gradio textbox input in this theme. */
+    height: 40px !important;
+    min-height: 40px !important;
+    margin-bottom: calc(var(--block-padding-y, 10px) + 1px);
+    /* Width stays an absolute unit: Gradio's em-based button rules compound
+       against a self-referential "Nem" otherwise. */
+    width: 2.5rem !important;
+    min-width: 2.5rem !important;
+    max-width: 2.5rem !important;
+    flex-grow: 0 !important;
+    flex-shrink: 0 !important;
+    padding: 0 !important;
+    font-size: 0 !important;
+    cursor: pointer;
+    color: var(--button-secondary-text-color);
+    background: var(--button-secondary-background-fill);
+    border: var(--button-border-width) solid var(--button-secondary-border-color);
+    border-radius: var(--button-large-radius);
+    box-shadow: var(--button-secondary-shadow);
+    transition: background 0.2s, border 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.v2-path-browse::before {
+    content: "";
+    width: 1.15rem;
+    height: 1.15rem;
+    background: currentColor;
+    -webkit-mask: var(--v2-browse-icon) center / contain no-repeat;
+    mask: var(--v2-browse-icon) center / contain no-repeat;
+}
+.v2-path-browse-folder {
+    --v2-browse-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3C/svg%3E");
+}
+.v2-path-browse-file {
+    --v2-browse-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 3v5h5'/%3E%3C/svg%3E");
+}
+.v2-path-browse:hover,
+.v2-path-browse:focus-visible {
+    color: var(--button-secondary-text-color-hover);
+    background: var(--button-secondary-background-fill-hover);
+    border-color: var(--button-secondary-border-color-hover);
+    box-shadow: var(--button-secondary-shadow-hover);
+}
+.v2-path-browse:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+}
+
+/* ── under 1000 px a path never shares its row (an input would shrink below
+   a usable width), and the other fields wrap rather than squeeze ────────── */
+@media (max-width: 1000px) {
+    .v2-field-row {
+        flex-wrap: wrap;
+    }
+    /* !important: Gradio sets each child's flex and min-width inline. */
+    .v2-field-row .v2-path-row {
+        flex: 1 1 100% !important;
+    }
+    /* Gradio wraps a row's fields in a ".form" flex box of their own. */
+    .v2-field-row > :not(.v2-path-row),
+    .v2-field-row > .form > :not(.v2-path-row) {
+        flex: 1 1 18rem !important;
+        min-width: 18rem !important;
+    }
+}
+
+/* ── an essential field shows its help under the label, not only on hover
+   (the hover tooltip's own rules are in style.css) ───────────────────────── */
+.v2-help-inline .info-text {
+    position: static;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    color: var(--body-text-color-subdued);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+/* ── live filter hide (class only — never touch style.display, so arch-
+   driven visibility from tab_builder.py's gr.update(visible=...) always
+   wins once the filter is cleared) ─────────────────────────────────────── */
+.v2-filter-hidden {
+    display: none !important;
+}
+
+/* ── filter clear button: drawn inside the right end of the filter input
+   (the toolbar is its positioning box; the filter is its last child) ─────── */
+.v2-toolbar {
+    position: relative;
+    align-items: flex-end;
+}
+.v2-filter input,
+.v2-filter textarea {
+    padding-right: 2.5rem !important;
+}
+.v2-filter-clear {
+    position: absolute;
+    right: calc(var(--block-padding-x, 12px) + 4px);
+    bottom: calc(var(--block-padding-y, 10px) + 1px + 8px);
+    z-index: 2;
+    width: 1.5rem;
+    min-width: 1.5rem !important;
+    max-width: 1.5rem;
+    height: 1.5rem;
+    min-height: 0 !important;
+    padding: 0 !important;
+    line-height: 1;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    color: var(--body-text-color-subdued);
+}
+.v2-filter-clear:hover {
+    color: var(--body-text-color);
+    background: var(--background-fill-secondary);
+}
+
+/* ── Essentials: set apart from the other sections by an accent edge and a
+   faint tint of the accent (theme variables, so light and dark both work) ── */
+.v2-section-essentials {
+    border-left: 4px solid var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 5%, var(--background-fill-primary));
+}
+.dark .v2-section-essentials {
+    background: color-mix(in srgb, var(--color-accent) 9%, var(--background-fill-primary));
+}
+
+/* ── action bar: Start, Stop, Print, Save config stay at the bottom of the
+   viewport on a long page (sticky inside the tab's column) ──────────────── */
+/* Gradio clips the page with `overflow: hidden`, which makes the container a
+   scroll container and the bar stick to it (it never scrolls) instead of to
+   the viewport. `clip` clips the same way without being one. */
+.gradio-container {
+    overflow: clip !important;
+}
+.v2-action-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    align-items: center;
+    padding: 0.5rem 0.75rem;
+    background: var(--background-fill-primary);
+    border-top: 1px solid var(--border-color-primary);
+    box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.08);
+}
+.dark .v2-action-bar {
+    box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* ── filter map host: zero-footprint data carrier for the filter JS ────── */
+.v2-filter-map-host {
+    display: none !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+}
+
+/* ── reduced motion ──────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+    .v2-training-tab * {
+        transition: none !important;
+        animation: none !important;
+    }
+}

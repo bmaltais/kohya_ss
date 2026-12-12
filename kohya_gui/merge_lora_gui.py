@@ -1,8 +1,6 @@
 # Standard library imports
 import os
-import subprocess
 import sys
-import json
 
 # Third-party imports
 import gradio as gr
@@ -13,8 +11,11 @@ from .common_gui import (
     get_file_path,
     scriptdir,
     list_files,
-    create_refresh_button, setup_environment
+    create_refresh_button,
+    setup_environment,
+    warn_zero_ratio_loras,
 )
+from .class_tool_runner import ToolRunner
 from .custom_logging import setup_logging
 from .sd_modeltype import SDModelType
 
@@ -24,9 +25,11 @@ log = setup_logging()
 folder_symbol = "\U0001f4c2"  # 📂
 refresh_symbol = "\U0001f504"  # 🔄
 save_style_symbol = "\U0001f4be"  # 💾
-document_symbol = "\U0001F4C4"  # 📄
+document_symbol = "\U0001f4c4"  # 📄
 
 PYTHON = sys.executable
+
+runner = ToolRunner()
 
 
 def check_model(model):
@@ -51,17 +54,6 @@ class GradioMergeLoRaTab:
     def __init__(self, headless=False):
         self.headless = headless
         self.build_tab()
-
-    def save_inputs_to_json(self, file_path, inputs):
-        with open(file_path, "w", encoding="utf-8") as file:
-            json.dump(inputs, file)
-        log.info(f"Saved inputs to {file_path}")
-
-    def load_inputs_from_json(self, file_path):
-        with open(file_path, "r", encoding="utf-8") as file:
-            inputs = json.load(file)
-        log.info(f"Loaded inputs from {file_path}")
-        return inputs
 
     def build_tab(self):
         current_sd_model_dir = os.path.join(scriptdir, "outputs")
@@ -146,11 +138,11 @@ class GradioMergeLoRaTab:
                     show_progress=False,
                 )
 
-                #secondary event on sd_model for auto-detection of SDXL
+                # secondary event on sd_model for auto-detection of SDXL
                 sd_model.change(
                     lambda path: gr.Checkbox(value=SDModelType(path).Is_SDXL()),
                     inputs=sd_model,
-                    outputs=sdxl_model
+                    outputs=sdxl_model,
                 )
 
             with gr.Group(), gr.Row():
@@ -221,8 +213,8 @@ class GradioMergeLoRaTab:
 
             with gr.Row():
                 ratio_a = gr.Slider(
-                    label="Model A merge ratio (eg: 0.5 mean 50%)",
-                    minimum=0,
+                    label="Model A merge ratio (eg: 0.5 mean 50%, negative subtracts)",
+                    minimum=-1,
                     maximum=1,
                     step=0.01,
                     value=0.0,
@@ -230,8 +222,8 @@ class GradioMergeLoRaTab:
                 )
 
                 ratio_b = gr.Slider(
-                    label="Model B merge ratio (eg: 0.5 mean 50%)",
-                    minimum=0,
+                    label="Model B merge ratio (eg: 0.5 mean 50%, negative subtracts)",
+                    minimum=-1,
                     maximum=1,
                     step=0.01,
                     value=0.0,
@@ -305,8 +297,8 @@ class GradioMergeLoRaTab:
 
             with gr.Row():
                 ratio_c = gr.Slider(
-                    label="Model C merge ratio (eg: 0.5 mean 50%)",
-                    minimum=0,
+                    label="Model C merge ratio (eg: 0.5 mean 50%, negative subtracts)",
+                    minimum=-1,
                     maximum=1,
                     step=0.01,
                     value=0.0,
@@ -314,8 +306,8 @@ class GradioMergeLoRaTab:
                 )
 
                 ratio_d = gr.Slider(
-                    label="Model D merge ratio (eg: 0.5 mean 50%)",
-                    minimum=0,
+                    label="Model D merge ratio (eg: 0.5 mean 50%, negative subtracts)",
+                    minimum=-1,
                     maximum=1,
                     step=0.01,
                     value=0.0,
@@ -368,7 +360,9 @@ class GradioMergeLoRaTab:
                     show_progress=False,
                 )
 
-            merge_button = gr.Button("Merge model")
+            with gr.Row():
+                merge_button = gr.Button("Merge model")
+                runner.stop_button()
 
             merge_button.click(
                 self.merge_lora,
@@ -428,6 +422,8 @@ class GradioMergeLoRaTab:
             if not check_model(model):
                 return
 
+        warn_zero_ratio_loras(lora_models, ratios)
+
         if not sdxl_model:
             run_cmd = [rf"{PYTHON}", rf"{scriptdir}/sd-scripts/networks/merge_lora.py"]
         else:
@@ -466,6 +462,5 @@ class GradioMergeLoRaTab:
         log.info(f"Executing command: {command_to_run}")
 
         # Run the command in the sd-scripts folder context
-        subprocess.run(run_cmd, env=env)
-
-        log.info("Done merging...")
+        returncode = runner.run(run_cmd, env=env)
+        runner.report(log, returncode, "merging")

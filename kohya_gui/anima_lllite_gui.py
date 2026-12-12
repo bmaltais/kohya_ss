@@ -635,7 +635,9 @@ def train_model(
         "sigmoid_scale": float(anima_sigmoid_scale),
         "qwen3_max_token_length": int(anima_qwen3_max_token_length),
         "t5_max_token_length": int(anima_t5_max_token_length),
-        "attn_mode": anima_attn_mode if anima_attn_mode != "torch" else None,
+        # Always emitted (blank means torch): anima_train_control_net_lllite.py has
+        # no None -> "torch" fallback.
+        "attn_mode": anima_attn_mode or "torch",
         "split_attn": anima_split_attn,
         "vae_chunk_size": (int(anima_vae_chunk_size) if anima_vae_chunk_size else None),
         "vae_disable_cache": anima_vae_disable_cache,

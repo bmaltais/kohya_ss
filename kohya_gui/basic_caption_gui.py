@@ -51,11 +51,13 @@ def caption_images(
         missing_parameters.append("image directory")
     if not caption_ext:
         missing_parameters.append("caption file extension")
-        
+
     if missing_parameters:
         log.info(
             "The following parameter(s) are missing: {}. "
-            "Please provide these to proceed with captioning the images.".format(", ".join(missing_parameters))
+            "Please provide these to proceed with captioning the images.".format(
+                ", ".join(missing_parameters)
+            )
         )
         return
 
