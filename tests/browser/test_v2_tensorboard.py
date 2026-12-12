@@ -5,17 +5,18 @@ tests with a fake server are in ``tests/test_tensorboard.py``; this one proves
 the real TensorBoard answers, is shared between tabs, and stops.
 """
 
-import shutil
 import socket
 import time
 import urllib.request
 
 import pytest
 
+from kohya_gui.class_tensorboard import visibility
+
 from .test_v2_gui_browser import open_sections, select_tab
 
 pytestmark = pytest.mark.skipif(
-    not shutil.which("tensorboard"), reason="tensorboard not installed"
+    not visibility, reason="the GUI hides the buttons (no tensorboard, or no AVX)"
 )
 
 
@@ -54,8 +55,7 @@ def set_logging_dir(page, training_type, value):
         f"#v2_{training_type}_logging_dir input"
     ).first
     box.fill(value)
-    box.blur()
-    page.wait_for_timeout(300)
+    box.blur()  # sends the value before the click that follows
 
 
 def toast(page, text):

@@ -39,7 +39,8 @@ class TensorboardManager:
     DEFAULT_TENSORBOARD_HOST = "127.0.0.1"
 
     # One TensorBoard per GUI: every tab's manager shares this process, as they
-    # share the port. Start on any tab replaces it, Stop on any tab ends it.
+    # share the port. Start on any tab replaces it, Stop on any tab ends it, so
+    # both buttons stay on show: no tab knows what the others did.
     proc = None
 
     def __init__(self, logging_dir, headless: bool = False):
@@ -57,14 +58,10 @@ class TensorboardManager:
             if self.tensorboard_host in ("", "0.0.0.0", "::")
             else self.tensorboard_host
         )
-        self.url = f"http://{self.local_host}:{self.tensorboard_port}"
+        url_host = f"[{self.local_host}]" if ":" in self.local_host else self.local_host
+        self.url = f"http://{url_host}:{self.tensorboard_port}"
 
         self.gradio_interface()
-
-    def get_button_states(self, started=False):
-        return gr.Button(
-            visible=visibility and (not started or self.headless)
-        ), gr.Button(visible=visibility and (started or self.headless))
 
     def build_command(self, logging_dir):
         return [
@@ -90,7 +87,6 @@ class TensorboardManager:
     def refuse(self, message):
         log.error(message)
         gr.Warning(message)
-        return self.get_button_states(started=False)
 
     def start_tensorboard(self, logging_dir=None):
         if (
@@ -139,7 +135,6 @@ class TensorboardManager:
         gr.Info(f"TensorBoard is running at {self.url}")
         if not self.headless:
             webbrowser.open(self.url)
-        return self.get_button_states(started=True)
 
     @classmethod
     def stop_process(cls):
@@ -156,10 +151,6 @@ class TensorboardManager:
                 f"TensorBoard (pid {proc.pid}) did not exit in {STOP_TIMEOUT_S} s."
             )
 
-    def stop_tensorboard(self):
-        self.stop_process()
-        return self.get_button_states(started=False)
-
     def gradio_interface(self):
 
         with gr.Row():
@@ -170,7 +161,7 @@ class TensorboardManager:
             )
             button_stop_tensorboard = gr.Button(
                 value="Stop tensorboard",
-                visible=visibility and self.headless,
+                visible=visibility,
                 elem_id="myTensorButtonStop",
             )
             gr.Button(
@@ -179,16 +170,18 @@ class TensorboardManager:
                 visible=not visibility,
                 link=self.url,
             )
+            # One queue for every tab's buttons: a Start that waits for its
+            # process must not race another tab's Start or Stop over it.
             button_start_tensorboard.click(
                 self.start_tensorboard,
                 inputs=[self.logging_dir],
-                outputs=[button_start_tensorboard, button_stop_tensorboard],
                 show_progress=False,
+                concurrency_id="tensorboard",
             )
             button_stop_tensorboard.click(
-                self.stop_tensorboard,
-                outputs=[button_start_tensorboard, button_stop_tensorboard],
+                self.stop_process,
                 show_progress=False,
+                concurrency_id="tensorboard",
             )
 
 

@@ -396,7 +396,7 @@ This entry collects what is on the `dev` branch. The version number is set when 
 - Start tensorboard tells you when it could not start (an empty or missing logging folder, a port already in use) instead of reporting "started". The tabs share one TensorBoard, and Stop ends it.
 
 **Security**
-- TensorBoard listens only on `127.0.0.1`, not on every interface. With `--listen <address>` it listens on that address, and `TENSORBOARD_HOST` overrides both. Add `--username` and `--password` if you listen on a network address, as TensorBoard has no password of its own.
+- TensorBoard listens only on `127.0.0.1`, not on every interface. With `--listen <address>` it listens on that address, and `TENSORBOARD_HOST` overrides both. TensorBoard has no login: `--username` and `--password` protect only the GUI. When the GUI listens on a network address, set `TENSORBOARD_HOST=127.0.0.1` and reach TensorBoard through an SSH tunnel, unless everyone on that network may see your logs.
 
 ### v27.0.0
 

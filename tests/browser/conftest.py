@@ -19,6 +19,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+import psutil
 import pytest
 
 BROWSER_DIR = Path(__file__).resolve().parent
@@ -93,6 +94,7 @@ def _launch_gui(work: Path, headless: bool, tensorboard_port: int = 0):
     # PYTHONUNBUFFERED: the log is a file, so without it READY_LINE sits in a buffer.
     env = dict(os.environ, GRADIO_ANALYTICS_ENABLED="False", PYTHONUNBUFFERED="1")
     env["TENSORBOARD_PORT"] = str(tensorboard_port or _free_port())
+    env["TENSORBOARD_HOST"] = "127.0.0.1"
     # The Open / Save / Browse buttons raise a native file dialog (Tk) when no
     # path is given. A test must never reach the owner's screen, so the GUI
     # gets no display: a dialog attempt (a regression) raises TclError "no
@@ -123,6 +125,9 @@ def _launch_gui(work: Path, headless: bool, tensorboard_port: int = 0):
             _wait_until_serving(url, proc, log)
             yield url
         finally:
+            # A failed test can leave the GUI's TensorBoard running.
+            for child in psutil.Process(proc.pid).children(recursive=True):
+                child.kill()
             proc.terminate()
             try:
                 proc.wait(timeout=10)
