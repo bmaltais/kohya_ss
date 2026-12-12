@@ -10,6 +10,7 @@ from dataclasses import replace
 import gradio as gr
 import pytest
 
+from kohya_gui_v2 import tab_builder
 from kohya_gui_v2.arch_scope import scope_archs
 from kohya_gui_v2.fields import FieldSpec, Widget
 from kohya_gui_v2.tabs.anima_lllite_fields import ANIMA_LLLITE_REGISTRY
@@ -167,8 +168,6 @@ def test_headless_never_opens_a_native_file_dialog(tmp_path):
     """v1 hides its dialog buttons when headless; v2 must never call a dialog."""
     from unittest.mock import patch
 
-    from kohya_gui_v2 import tab_builder
-
     config = tmp_path / "c.toml"
     config.write_text("")
     with (
@@ -204,3 +203,20 @@ def test_headless_tab_has_no_visible_browse_button():
         if "v2-path-browse" in (getattr(b, "elem_classes", None) or [])
     ]
     assert buttons and not any(b.visible for b in buttons)
+
+
+@pytest.mark.parametrize("save_as", [False, True])
+def test_save_never_writes_over_a_classic_json(tmp_path, monkeypatch, save_as):
+    """Save writes TOML: over an opened .json, neither GUI could read it again."""
+    said = []
+    monkeypatch.setattr(tab_builder.gr, "Warning", said.append)
+    monkeypatch.setattr(tab_builder.gr, "Info", lambda m: None)
+    # The dialog gives back the opened path (its answer to Cancel, too).
+    monkeypatch.setattr(tab_builder, "get_saveasfile_path", lambda p, **kw: p)
+    opened = str(tmp_path / "mine.JSON")
+    target = tmp_path / "mine.toml"
+    pick = tab_builder.pick_save_path
+    assert pick(opened, save_as, headless=False) == str(target)
+    target.write_text("x = 1")
+    assert pick(opened, save_as, headless=False) == ""
+    assert str(target) in said[0]

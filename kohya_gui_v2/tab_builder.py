@@ -257,13 +257,33 @@ def pick_save_path(path: str, save_as: bool, headless: bool) -> str:
     is at the machine: headless never opens one (v1 hides the buttons), it
     needs a typed path."""
     if path and not save_as:
-        return path
+        return _toml_beside_json(path)
     if headless:
         gr.Warning("Headless: type the config file path to save to.")
         return ""
-    return get_saveasfile_path(
-        path, defaultextension=".toml", extension_name="TOML files (*.toml)"
+    return _toml_beside_json(
+        get_saveasfile_path(
+            path, defaultextension=".toml", extension_name="TOML files (*.toml)"
+        )
     )
+
+
+def _toml_beside_json(path: str) -> str:
+    """`path`, or for a classic `.json` config the `.toml` next to it: Save writes
+    TOML, and neither GUI could read a `.json` holding it. An existing `.toml` is
+    not replaced unasked: "" and a warning."""
+    stem, ext = os.path.splitext(path or "")
+    if ext.lower() != ".json":
+        return path
+    target = f"{stem}.toml"
+    if os.path.exists(target):
+        gr.Warning(
+            f"Not saved: {target} already exists. To replace it, put that path in "
+            "the config file box and save again."
+        )
+        return ""
+    gr.Info(f"Saving to {target}. The .json file is not changed.")
+    return target
 
 
 def pick_open_path(path: str, headless: bool) -> str:

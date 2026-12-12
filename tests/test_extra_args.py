@@ -154,3 +154,9 @@ def test_v1_wrong_argument_gives_the_start_button_back(gui, fixture, bad, monkey
     start, _, _ = gui.train_model(**kwargs)
     assert start.visible
     executor.execute_command.assert_not_called()
+
+
+def test_v1_gpu_id_given_as_a_number_is_an_argument():
+    # `gpu_ids = 0` in config.toml or a .json is a number; argv holds text.
+    assert AccelerateLaunch.run_cmd([], gpu_ids=0) == ["--gpu_ids", "0"]
+    assert AccelerateLaunch.run_cmd([], gpu_ids="0, 1") == ["--gpu_ids", "0, 1"]

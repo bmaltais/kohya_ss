@@ -159,68 +159,29 @@ The public GitHub `README.md` may still use marketing badges; the **in-app About
 
 ## Custom Path Defaults with `config.toml`
 
-The GUI supports a configuration file named `config.toml` that allows you to set default paths for many of the input fields. This is useful for avoiding repetitive manual selection of directories every time you start the GUI.
+`config.toml` holds your own default values. The GUI reads it at start and fills in the fields, so you do not have to pick the same folders each time.
 
-**Purpose of `config.toml`:**
+1. Copy `config example.toml` in the `kohya_ss` folder and name the copy `config.toml`.
+2. Open it in a text editor and change the values you want. Delete the lines you do not need: those fields keep the GUI's own default.
+3. Restart the GUI.
 
-*   Pre-fill default directory paths for pretrained models, datasets, output folders, LoRA models, etc.
-*   Streamline your workflow by having the GUI remember your preferred locations.
-
-**How to Use and Customize:**
-
-1.  **Create your configuration file:**
-    *   In the root directory of the `kohya_ss` repository, you'll find a file named `config example.toml`.
-    *   Copy this file and rename the copy to `config.toml`. This `config.toml` file will be automatically loaded when the GUI starts.
-2.  **Edit `config.toml`:**
-    *   Open `config.toml` with a text editor.
-    *   The file uses TOML (Tom's Obvious, Minimal Language) format, which consists of `key = "value"` pairs.
-    *   Modify the paths for the keys according to your local directory structure.
-    *   **Important:**
-        *   Use absolute paths (e.g., `C:/Users/YourName/StableDiffusion/Models` or `/home/yourname/sd-models`).
-        *   Alternatively, you can use paths relative to the `kohya_ss` root directory.
-        *   Ensure you use forward slashes (`/`) for paths, even on Windows, as this is generally more compatible with TOML and Python.
-        *   Make sure the specified directories exist on your system.
-
-**Structure of `config.toml`:**
-
-The `config.toml` file can have several sections, typically corresponding to different training modes or general settings. Common keys you might want to set include:
-
-*   `model_dir`: Default directory for loading base Stable Diffusion models.
-*   `lora_model_dir`: Default directory for saving and loading LoRA models.
-*   `output_dir`: Default base directory for training outputs (images, logs, model checkpoints).
-*   `dataset_dir`: A general default if you store all your datasets in one place.
-*   Specific input paths for different training tabs like Dreambooth, Finetune, LoRA, etc. (e.g., `db_model_dir`, `ft_source_model_name_or_path`).
-
-**Example Configurations:**
-
-Here's an example snippet of what your `config.toml` might look like:
+Values belong to a section, such as `[folders]`. `config example.toml` lists the sections and keys. For example:
 
 ```toml
-# General settings
-model_dir = "C:/ai_stuff/stable-diffusion-webui/models/Stable-diffusion"
-lora_model_dir = "C:/ai_stuff/stable-diffusion-webui/models/Lora"
-vae_dir = "C:/ai_stuff/stable-diffusion-webui/models/VAE"
-output_dir = "C:/ai_stuff/kohya_ss_outputs"
-logging_dir = "C:/ai_stuff/kohya_ss_outputs/logs"
+[model]
+models_dir = "C:/ai/models"
+train_data_dir = "C:/ai/datasets/my_lora/img"
 
-# Dreambooth specific paths
-db_model_dir = "C:/ai_stuff/stable-diffusion-webui/models/Stable-diffusion"
-db_reg_image_dir = "C:/ai_stuff/datasets/dreambooth_regularization_images"
-# Add other db_... paths as needed
+[folders]
+output_dir = "C:/ai/outputs"
+reg_data_dir = "C:/ai/datasets/regularization"
+logging_dir = "C:/ai/outputs/logs"
 
-# Finetune specific paths
-ft_model_dir = "C:/ai_stuff/stable-diffusion-webui/models/Stable-diffusion"
-# Add other ft_... paths as needed
-
-# LoRA / LoCon specific paths
-lc_model_dir = "C:/ai_stuff/stable-diffusion-webui/models/Stable-diffusion" # Base model for LoRA training
-lc_output_dir = "C:/ai_stuff/kohya_ss_outputs/lora"
-lc_dataset_dir = "C:/ai_stuff/datasets/my_lora_project"
-# Add other lc_... paths as needed
-
-# You can find a comprehensive list of all available keys in the `config example.toml` file.
-# Refer to it to customize paths for all supported options in the GUI.
+[basic]
+learning_rate = 0.0001
 ```
+
+Use forward slashes (`/`) in paths, on Windows too. A path is either absolute or relative to the `kohya_ss` folder.
 
 **Using a Custom Config File Path:**
 
@@ -228,8 +189,6 @@ If you prefer to name your configuration file differently or store it in another
 
 *   On Windows: `gui-uv.bat --config D:/my_configs/kohya_settings.toml`
 *   On Linux/macOS: `./gui-uv.sh --config /home/user/my_configs/kohya_settings.toml`
-
-By effectively using `config.toml`, you can significantly speed up your training setup process. Always refer to the `config example.toml` for the most up-to-date list of configurable paths.
 
 ## Server Options
 
@@ -392,7 +351,22 @@ The upcoming release and the last published release are detailed here. For the f
 
 This entry collects what is on the `dev` branch. The version number is set when the release is tagged. For the full list, see the pull requests merged into [`dev`](https://github.com/bmaltais/kohya_ss/pulls?q=is%3Apr+is%3Amerged+base%3Adev).
 
-Nothing yet.
+**Read before you update**
+- **The new GUI is now the default.** `gui-uv.sh`, `gui-uv.bat` and the Docker image open it. Each tab opens on the settings you need first, you can filter settings by name, and only the settings of the chosen architecture show. See [docs/gui_v2.md](docs/gui_v2.md).
+- **The classic GUI is still there.** Add `--classic`: `gui-uv.bat --classic` or `./gui-uv.sh --classic`. If something is missing or worse in the new GUI, please open an issue.
+- **Your saved `.json` configs open in the new GUI.** It saves `.toml` files, which the classic GUI cannot open. Your `.json` files are not changed.
+- `kohya_gui_v2.py`, the start command of the preview, is gone. Use the normal start command.
+- With `--language`, fewer labels are translated than in the classic GUI, because many labels changed.
+
+**Fixed in the new GUI since the v27.1.0 preview**
+- **Save no longer overwrites a `.json` config you opened.** It writes a `.toml` next to it. In the preview, the `.json` file ended up holding TOML, which neither GUI could open (#3686). To repair such a file, change its extension to `.toml`.
+- It reads your `config.toml` defaults (#3687).
+- It has the Additional parameters box. Opening a `.json` config or preset that uses it dropped those settings (#3688).
+
+**Fixed**
+- Additional parameters and Extra accelerate launch arguments keep a quoted value together (`--name "my run"`) and keep Windows paths as typed (#3688).
+- A Weights & Biases key or Hugging Face token typed in Additional parameters is no longer saved in the config file (#3688). If you shared a config that has one, replace the key.
+- `--debug` shows debug messages again. It had no effect (#3686).
 
 ### v27.1.0
 

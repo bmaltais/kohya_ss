@@ -1,4 +1,4 @@
-"""Launch behaviour shared by `kohya_gui.py` (v1) and `kohya_gui_v2.py`.
+"""Launch behaviour shared by `kohya_gui.py` and the classic GUI (`classic_ui.py`).
 
 One argument parser, one startup sequence, one launch-parameter assembly and one
 exposure warning, so the two launchers cannot drift apart (auth, proxy bypass and
@@ -49,6 +49,9 @@ def initialize_arg_parser() -> argparse.ArgumentParser:
         help="Path to the toml config file for interface defaults",
     )
     parser.add_argument("--debug", action="store_true", help="Debug on")
+    parser.add_argument(
+        "--classic", action="store_true", help="Open the classic GUI (v27 and older)"
+    )
     parser.add_argument(
         "--listen",
         type=str,

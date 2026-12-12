@@ -169,7 +169,7 @@ class AccelerateLaunch:
 
         if "gpu_ids" in kwargs and kwargs.get("gpu_ids") != "":
             run_cmd.append("--gpu_ids")
-            run_cmd.append(kwargs["gpu_ids"])
+            run_cmd.append(str(kwargs["gpu_ids"]))
 
         if "main_process_port" in kwargs and kwargs.get("main_process_port", 0) > 0:
             run_cmd.append("--main_process_port")

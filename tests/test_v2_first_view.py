@@ -6,11 +6,11 @@ architecture dropdown hidden, a one-line description, no Preview tab. The DOM
 these produce is checked in ``tests/browser/test_v2_gui_browser.py``.
 """
 
-import importlib.util
 import os
 
 import gradio as gr
 import pytest
+from conftest import load_launcher
 
 from kohya_gui.class_gui_config import KohyaSSGUIConfig
 from kohya_gui_v2.config_io import build_run_config, load_config, save_config
@@ -253,11 +253,7 @@ def test_single_choice_architecture_dropdown_is_hidden():
 
 
 def _launcher_ui(tmp_path):
-    spec = importlib.util.spec_from_file_location(
-        "kohya_gui_launcher_v2_w7a", os.path.join(_REPO_ROOT, "kohya_gui_v2.py")
-    )
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    module = load_launcher()
     config = KohyaSSGUIConfig(config_file_path=str(tmp_path / "no-config.toml"))
     ui, _ = module.initialize_ui_interface(config, "", headless=True)
     return ui

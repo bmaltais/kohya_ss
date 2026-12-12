@@ -1,4 +1,4 @@
-"""Opt-in headless-browser tests for the v2 GUI (``kohya_gui_v2.py``).
+"""Opt-in headless-browser tests for the GUI (``kohya_gui.py``).
 
 Everything under ``tests/browser`` carries the ``browser`` marker and is
 deselected unless the run asks for it (``pytest -m browser tests/browser``), so
@@ -88,7 +88,7 @@ def _wait_until_serving(url: str, proc: subprocess.Popen, log: Path) -> None:
 
 
 def _launch_gui(work: Path, headless: bool, tensorboard_port: int = 0):
-    """Run ``kohya_gui_v2.py`` on a free port (yield its URL); kill it by PID.
+    """Run ``kohya_gui.py`` on a free port (yield its URL); kill it by PID.
     ``tensorboard_port`` is the port its Start tensorboard button uses."""
     log = work / "gui.log"
     port = _free_port()
@@ -104,7 +104,7 @@ def _launch_gui(work: Path, headless: bool, tensorboard_port: int = 0):
         env.pop(display_var, None)
     command = [
         sys.executable,
-        str(REPO_ROOT / "kohya_gui_v2.py"),
+        str(REPO_ROOT / "kohya_gui.py"),
         "--server_port",
         str(port),
         # A path that does not exist: never read the user's config.toml.

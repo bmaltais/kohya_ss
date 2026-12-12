@@ -16,6 +16,10 @@ def setup_logging(clean=False, debug=False):
     global log
 
     if log is not None:
+        # Every module calls this at import, before the launcher has read --debug.
+        if debug:
+            for handler in log.handlers:
+                handler.setLevel(logging.DEBUG)
         return log
 
     try:

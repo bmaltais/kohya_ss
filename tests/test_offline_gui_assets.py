@@ -4,19 +4,20 @@ Covers theme fonts, About README sanitization, analytics default, and
 CDN HTML rewriting for iframe-resizer / Google Fonts preconnects.
 """
 
-import importlib.util
 import os
 import sys
 from pathlib import Path
-from unittest.mock import MagicMock, patch
 from urllib.parse import urlparse
 
 import pytest
+from conftest import load_launcher
 
 _repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if _repo_root not in sys.path:
     sys.path.insert(0, _repo_root)
 
+from kohya_gui import classic_ui  # noqa: E402
+from kohya_gui.class_gui_config import KohyaSSGUIConfig  # noqa: E402
 from kohya_gui.offline_assets import (  # noqa: E402
     build_offline_theme,
     load_iframe_resizer_js,
@@ -24,12 +25,6 @@ from kohya_gui.offline_assets import (  # noqa: E402
     sanitize_readme_for_about,
     theme_stylesheet_urls,
 )
-
-_spec = importlib.util.spec_from_file_location(
-    "kohya_gui_launcher", os.path.join(_repo_root, "kohya_gui.py")
-)
-kohya_gui_launcher = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(kohya_gui_launcher)
 
 _GOOGLE_FONTS_HOSTS = frozenset({"fonts.googleapis.com", "fonts.gstatic.com"})
 
@@ -108,71 +103,20 @@ def test_sanitize_readme_for_about_on_real_readme():
 # --- Cycle 3: Gradio analytics disabled ---
 
 
-def test_blocks_created_with_analytics_disabled():
-    mock_config = MagicMock()
-    mock_config.get.return_value = True
-
-    tab_patches = [
-        patch.object(
-            kohya_gui_launcher,
-            "dreambooth_tab",
-            return_value=(MagicMock(), MagicMock(), MagicMock(), MagicMock()),
-        ),
-        patch.object(kohya_gui_launcher, "lora_tab"),
-        patch.object(kohya_gui_launcher, "leco_tab"),
-        patch.object(kohya_gui_launcher, "anima_lllite_tab"),
-        patch.object(kohya_gui_launcher, "ti_tab"),
-        patch.object(kohya_gui_launcher, "finetune_tab"),
-        patch.object(kohya_gui_launcher, "utilities_tab"),
-        patch.object(kohya_gui_launcher, "settings_tab"),
-        patch.object(kohya_gui_launcher, "LoRATools"),
-    ]
-
-    with (
-        patch.object(kohya_gui_launcher.gr, "Blocks") as mock_blocks,
-        patch.object(kohya_gui_launcher.gr, "Tab") as mock_tab,
-        patch.object(kohya_gui_launcher.gr, "Markdown"),
-        patch.object(
-            kohya_gui_launcher, "build_offline_theme", wraps=build_offline_theme
-        ) as mock_theme,
-    ):
-        blocks_cm = MagicMock()
-        mock_blocks.return_value = blocks_cm
-        blocks_cm.__enter__.return_value = blocks_cm
-        blocks_cm.__exit__.return_value = None
-
-        tab_cm = MagicMock()
-        mock_tab.return_value = tab_cm
-        tab_cm.__enter__.return_value = tab_cm
-        tab_cm.__exit__.return_value = None
-
-        for p in tab_patches:
-            p.start()
-        try:
-            ui, shell_params = kohya_gui_launcher.initialize_ui_interface(
-                mock_config,
-                "./config.toml",
-                True,
-                "test-release",
-                "# readme",
-            )
-        finally:
-            for p in tab_patches:
-                p.stop()
-
-    mock_blocks.assert_called_once()
-    kwargs = mock_blocks.call_args.kwargs
-    assert kwargs.get("analytics_enabled") is False
-    # Gradio 6: css/head/theme moved off Blocks() onto launch() shell params.
-    assert "theme" not in kwargs
-    assert "css" not in kwargs
-    assert "head" not in kwargs
-    mock_theme.assert_called_once()
-    theme = shell_params.get("theme")
-    assert theme is not None
-    assert shell_params.get("css") is not None
-    assert shell_params.get("head") is not None
-    for url in theme_stylesheet_urls(theme):
+@pytest.mark.parametrize("gui", [load_launcher(), classic_ui], ids=["new", "classic"])
+def test_blocks_created_with_analytics_disabled(gui, monkeypatch):
+    monkeypatch.chdir(_repo_root)
+    ui, shell_params = gui.initialize_ui_interface(
+        config=KohyaSSGUIConfig(config_file_path="./no-config.toml"),
+        config_file_path="./no-config.toml",
+        headless=True,
+        release_info="test-release",
+        readme_content="# readme",
+    )
+    assert ui.analytics_enabled is False
+    # Gradio 6: css/head/theme go to launch(), not Blocks().
+    assert shell_params["css"] and shell_params["head"]
+    for url in theme_stylesheet_urls(shell_params["theme"]):
         assert not _is_google_fonts_url(url)
 
 
