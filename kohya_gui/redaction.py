@@ -67,7 +67,9 @@ def redact_command(run_cmd) -> str:
     hide_next = False
     for arg in map(str, run_cmd):
         plain = _unquote(arg)
-        if hide_next and not plain.startswith("--"):
+        # The raw element decides whether it is a value: shlex.quote never quotes a
+        # plain `--flag`, so a quoted `'--x'` after a secret flag is its value.
+        if hide_next and not arg.startswith("--"):
             shown.append(REDACTED)
             hide_next = False
         elif plain.startswith("--") and "=" in plain:

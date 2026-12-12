@@ -126,3 +126,16 @@ def test_print_command_and_toml_redacts_quoted_secret_argument(tmp_path, capsys)
     )
 
     assert secret not in capsys.readouterr().out
+
+
+def test_redact_command_hides_a_quoted_secret_that_starts_with_dashes():
+    # Greptile on #3673: additional parameters are shlex.quoted word by word, so a
+    # password like `--MySecret!` arrives as `'--MySecret!'`. Unquoted it looks like
+    # a flag, but shlex.quote never quotes a plain `--flag`: it is the value.
+    from kohya_gui.redaction import REDACTED, redact_command
+
+    shown = redact_command(_argv_like_additional_parameters("--password --MySecret!"))
+    assert "MySecret" not in shown
+    assert shown.endswith(f"--password {REDACTED}")
+    # A real flag after a secret flag with no value is still shown.
+    assert redact_command(["train.py", "--password", "--fp16"]).endswith("--fp16")
