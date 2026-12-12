@@ -97,7 +97,6 @@ STRING_OVERRIDES = (
     "log_tracker_config",
     "lr_scheduler_args",
     "optimizer_args",
-    "additional_parameters",
     "training_comment",
     "wandb_run_name",
     "output_name",

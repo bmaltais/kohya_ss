@@ -19,6 +19,8 @@ import pytest
 import test_preset_commands as layer1
 import toml
 
+from kohya_gui.extra_args import split_extra_args
+
 from .test_v2_gui_browser import choose_architecture, open_sections, select_tab
 
 FIXTURES = layer1.REPO_ROOT / "tests" / "smoke" / "fixtures"
@@ -222,7 +224,7 @@ def print_command(page):
     toast.wait_for(state="visible", timeout=15000)
     command = toast.locator(".toast-message-text").inner_text()
     page.locator(".toast-close").first.click()
-    return command.split()
+    return split_extra_args(command)  # keeps the backslashes of Windows paths
 
 
 def drive(page, run: Run, tmp_path: Path):

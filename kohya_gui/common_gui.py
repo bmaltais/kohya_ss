@@ -5,7 +5,6 @@ except ImportError:
 import json
 import os
 import re
-import shlex
 import shutil
 import sys
 from collections.abc import Callable, Mapping, MutableMapping
@@ -15,7 +14,13 @@ import toml
 from easygui import msgbox, ynbox
 
 from .custom_logging import setup_logging
-from .redaction import is_secret_key, redact_command, redact_toml_text
+from .extra_args import extra_args_problem, split_extra_args
+from .redaction import (
+    is_secret_key,
+    redact_command,
+    redact_toml_text,
+    saved_value,
+)
 from .sd_modeltype import SDModelType
 
 # Set up logging
@@ -1499,9 +1504,7 @@ def run_cmd_advanced_training(run_cmd: list = [], **kwargs):
              command and additional parameters and flags tailored to the user's specifications for the training process
     """
     if "additional_parameters" in kwargs and kwargs["additional_parameters"] != "":
-        additional_parameters = kwargs["additional_parameters"].replace('"', "")
-        for arg in additional_parameters.split():
-            run_cmd.append(shlex.quote(arg))
+        run_cmd.extend(split_extra_args(kwargs["additional_parameters"]))
 
     if "max_data_loader_n_workers" in kwargs:
         max_data_loader_n_workers = kwargs.get("max_data_loader_n_workers")
@@ -1610,7 +1613,7 @@ def SaveConfigFile(
     # Return the values of the variables as a dictionary
     # Secrets (HF token, wandb key, ...) are never written to a saved config.
     variables = {
-        name: value
+        name: saved_value(name, value)
         for name, value in sorted(parameters, key=lambda x: x[0])
         if name not in exclusion and not is_secret_key(name)
     }
@@ -1943,6 +1946,16 @@ def print_command_and_toml(run_cmd, tmpfilename):
     log.info(f"end of toml config file: {tmpfilename}")
 
     save_to_file(command_to_run)
+
+
+def validate_extra_args(boxes: dict, headless: bool = False) -> bool:
+    """True when every argument box (`{"Label": text}`) can be split into
+    arguments. An unclosed quote is shown to the user and the run must not start."""
+    msg = extra_args_problem(boxes)
+    if msg:
+        log.error(msg)
+        output_message(msg=msg, headless=headless)
+    return msg is None
 
 
 def validate_args_setting(input_string):
