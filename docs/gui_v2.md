@@ -37,13 +37,15 @@ reuses the importer of v1's JSON presets (`legacy_import.py`).
   (the default one at start). A value you changed is kept on a switch.
 - A key that does not fit its field (a wrong type, a choice the dropdown lacks)
   is logged once by name, and the field keeps its default.
+- Each tab reads only the keys its v1 tab reads: `[basic] max_train_steps` does
+  not change LeCo, whose steps are in `[training]`.
 - Save and Open compare with the field's own default, never with config.toml,
   so a saved file reopens the same whatever config.toml says.
 - Not carried over: keys v1 only uses to list folders (`output_dir`,
   `logging_dir`, `reg_data_dir`, `train_data_dir`, `config_dir`,
   `advanced.log_tracker_config_dir`), `advanced.additional_parameters`,
   `advanced.noise_offset_type`, `huggingface.resume_from_huggingface`,
-  `model.sdxl`, and the keys of a v1 setting v2's tab has no field for. The
+  `model.sdxl`, Finetune's `folders.reg_data_dir`, and the keys of a v1 setting v2's tab has no field for. The
   full table, with each reason, is `NOT_CARRIED` in `config_defaults.py`; a test
   fails when v1 reads a key that is neither carried nor in it.
 

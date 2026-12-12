@@ -158,6 +158,54 @@ _SECTION_KEYS = {
     ),
 }
 
+# The sections each v1 tab reads.
+_SHARED = (
+    "accelerate_launch advanced basic folders huggingface metadata model samples sdxl"
+)
+_TAB_SECTIONS = {
+    "lora": f"{_SHARED} sd3 flux1 anima lumina hunyuan_image",
+    "dreambooth": f"{_SHARED} sd3 flux1",
+    "finetune": f"{_SHARED} sd3 flux1 anima lumina",
+    "textual_inversion": _SHARED,
+    "leco": "accelerate_launch advanced leco model network save training",
+    "anima_lllite": "accelerate_launch advanced anima anima_lllite model save training",
+}
+# Sections a v1 tab reads in part: only these keys, or all but these.
+_ONLY = {
+    ("leco", "advanced"): (
+        "clip_skip full_bf16 full_fp16 gradient_checkpointing mem_eff_attn "
+        "min_snr_gamma noise_offset xformers zero_terminal_snr"
+    ),
+    ("anima_lllite", "advanced"): "full_bf16 full_fp16 gradient_checkpointing",
+}
+_MODEL_OWN = (
+    "no_metadata output_dir pretrained_model_name_or_path v2 v_parameterization"
+)
+_EXCEPT = {
+    ("lora", "advanced"): "no_token_padding zero_terminal_snr",
+    ("dreambooth", "advanced"): "zero_terminal_snr",
+    ("finetune", "advanced"): "zero_terminal_snr",
+    ("textual_inversion", "advanced"): "zero_terminal_snr",
+    ("lora", "model"): _MODEL_OWN,
+    ("dreambooth", "model"): _MODEL_OWN,
+    ("finetune", "model"): _MODEL_OWN,
+    ("textual_inversion", "model"): _MODEL_OWN,
+    ("textual_inversion", "basic"): "train_inpainting",
+    ("leco", "model"): "dataset_config train_data_dir",
+    ("leco", "save"): "save_every_n_epochs",
+    ("anima_lllite", "model"): "v2 v_parameterization",
+    ("anima_lllite", "training"): (
+        "gradient_accumulation_steps max_train_steps seed unet_lr"
+    ),
+}
+
+# The fields a converted key may fill. v2 works out every other derived setting
+# (W&B run name from the output name, train_text_encoder from the learning
+# rates...) when the run starts, from what the form then shows.
+_CONVERTED_FIELDS = frozenset(
+    {"xformers", "sdpa", "max_train_epochs", "lr_warmup_steps"}
+)
+
 _PARAMS = {
     "advanced.state_dir": "resume",
     "advanced.vae_dir": "vae",
@@ -175,8 +223,12 @@ _PARAMS = {
     "model.models_dir": "pretrained_model_name_or_path",
 }
 
-# v1's flat keys (no section) that fill a setting.
-_FLAT_KEYS = ("log_tracker_config_dir",)
+# v1's flat key (no section) that fills a setting, on the tabs with [advanced]'s
+# logging fields.
+_FLAT_KEYS = {
+    tab: ("log_tracker_config_dir",)
+    for tab in ("lora", "dreambooth", "finetune", "textual_inversion")
+}
 
 # v1 keeps a section per architecture. The architecture a section belongs to,
 # per tab where the tab's own architecture is named otherwise.
@@ -194,7 +246,6 @@ TAB_SECTION_ARCH = {"anima_lllite": {"anima": "anima_lllite"}}
 TAB_PARAMS = {
     "finetune": {
         "model.train_data_dir": "image_folder",
-        "folders.reg_data_dir": "train_dir",
     },
 }
 
@@ -240,6 +291,11 @@ _ROWS = [
         ["leco", "anima_lllite"],
         ["model.models_dir"],
         "these v1 tabs only list folders with it; the other tabs show it as the model",
+    ),
+    (
+        ["finetune"],
+        ["folders.reg_data_dir"],
+        "v1 puts the metadata file in it; v2's Prepare metadata has its own path",
     ),
     (["lora"], ["advanced.lowvram", "basic.stop_text_encoder_training"], _NO_FIELD),
     (
@@ -291,16 +347,14 @@ class ConfigDefaults:
 @lru_cache(maxsize=None)
 def _tab_keys(training_type: str) -> dict:
     """{config key: v1 GUI parameter} the tab reads."""
-    keys = {
-        f"{section}.{name}": name
-        for section, names in _SECTION_KEYS.items()
-        for name in names.split()
-    }
-    keys.update({key: key for key in _FLAT_KEYS})
-    keys.update(_PARAMS)
-    keys.update(TAB_PARAMS.get(training_type, {}))
+    keys = {key: key for key in _FLAT_KEYS.get(training_type, ())}
+    for section in _TAB_SECTIONS[training_type].split():
+        names = _ONLY.get((training_type, section), _SECTION_KEYS[section]).split()
+        skipped = _EXCEPT.get((training_type, section), "").split()
+        keys.update({f"{section}.{n}": n for n in names if n not in skipped})
+    renamed = {**_PARAMS, **TAB_PARAMS.get(training_type, {})}
     return {
-        key: param
+        key: renamed.get(key, param)
         for key, param in keys.items()
         if (training_type, key) not in NOT_CARRIED
     }
@@ -330,21 +384,25 @@ def _read(config, training_type: str, arch_key: str, warned: set) -> dict:
         legacy[param] = value
         key_of[param] = key
 
-    result = _import(legacy, key_of, training_type, arch_key, warned)
-    direct = {direct_field(training_type, arch_key, p) for p in legacy}
+    registry = REGISTRIES[training_type]
     values = {}
-    for name in result.supplied_keys:
+    for param, value in legacy.items():
+        name = direct_field(training_type, arch_key, param)
+        if name is not None and name not in _CONVERTED_FIELDS:
+            values[name] = registry[name].normalize_widget_value(value)
+
+    result = _import(legacy, key_of, training_type, arch_key, warned)
+    for name in result.supplied_keys & _CONVERTED_FIELDS:
         value = result.values[name]
-        spec = REGISTRIES[training_type][name]
-        if value is None and spec.widget is Widget.CHECKBOX:
+        if value is None and registry[name].widget is Widget.CHECKBOX:
             value = False  # v1's "off" (xformers = "none", say)
         if value is None:
             continue  # not applicable to this architecture
-        if name not in direct and not spec.accepts(value):
+        if registry[name].accepts(value):
+            values[name] = value
+        else:
             for param in derived_sources(name) & set(legacy):
                 _warn(key_of[param], legacy[param], warned)
-            continue
-        values[name] = value
     return values
 
 
