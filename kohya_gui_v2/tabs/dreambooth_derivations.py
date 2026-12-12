@@ -110,14 +110,8 @@ def derive(values: dict, arch_key: str) -> dict:
             grad_accum = int(values.get("gradient_accumulation_steps") or 1)
             epoch = int(values.get("epoch") or 0)
             reg_factor = 2 if values.get("reg_data_dir") else 1
-            max_train_steps = int(
-                math.ceil(
-                    float(total_steps)
-                    / train_batch_size
-                    / grad_accum
-                    * epoch
-                    * reg_factor
-                )
+            max_train_steps = math.ceil(
+                float(total_steps) / train_batch_size / grad_accum * epoch * reg_factor
             )
             out["max_train_steps"] = max_train_steps
         else:
@@ -160,20 +154,28 @@ def derive(values: dict, arch_key: str) -> dict:
     # widget, only meaningful for the archs with a separate text-encoder
     # cache step. SDXL has no "to disk" variant.
     if arch_key in TEXT_ENCODER_OUTPUTS_ARCHS:
-        source = values.get(f"{arch_key}_cache_text_encoder_outputs")
+        source = values.get(f"{arch_key}_cache_text_encoder_outputs") or values.get(
+            "cache_text_encoder_outputs"
+        )
         out["cache_text_encoder_outputs"] = True if source else None
     else:
         out["cache_text_encoder_outputs"] = None
 
     if arch_key in TEXT_ENCODER_OUTPUTS_TO_DISK_ARCHS:
-        source = values.get(f"{arch_key}_cache_text_encoder_outputs_to_disk")
+        source = values.get(
+            f"{arch_key}_cache_text_encoder_outputs_to_disk"
+        ) or values.get("cache_text_encoder_outputs_to_disk")
         out["cache_text_encoder_outputs_to_disk"] = True if source else None
     else:
         out["cache_text_encoder_outputs_to_disk"] = None
 
     # no_half_vae: sdxl-only composite (sdxl and sdxl_no_half_vae).
     if arch_key in NO_HALF_VAE_ARCHS:
-        out["no_half_vae"] = True if values.get("sdxl_no_half_vae") else None
+        out["no_half_vae"] = (
+            True
+            if values.get("sdxl_no_half_vae") or values.get("no_half_vae")
+            else None
+        )
     else:
         out["no_half_vae"] = None
 
@@ -181,9 +183,13 @@ def derive(values: dict, arch_key: str) -> dict:
     # sd3_fused_backward_pass (SD3), flux_fused_backward_pass (FLUX.1),
     # else the plain fused_backward_pass widget (base/SDXL).
     if arch_key == "sd3":
-        out["fused_backward_pass"] = bool(values.get("sd3_fused_backward_pass"))
+        out["fused_backward_pass"] = bool(
+            values.get("sd3_fused_backward_pass") or values.get("fused_backward_pass")
+        )
     elif arch_key == "flux1":
-        out["fused_backward_pass"] = bool(values.get("flux_fused_backward_pass"))
+        out["fused_backward_pass"] = bool(
+            values.get("flux_fused_backward_pass") or values.get("fused_backward_pass")
+        )
     else:
         out["fused_backward_pass"] = bool(values.get("fused_backward_pass"))
 
@@ -223,8 +229,8 @@ def derive(values: dict, arch_key: str) -> dict:
     # key depending on architecture (flux1_clip_l/flux1_t5xxl vs the plain
     # sd3 widgets clip_l/t5xxl).
     if arch_key == "flux1":
-        out["clip_l"] = values.get("flux1_clip_l") or None
-        out["t5xxl"] = values.get("flux1_t5xxl") or None
+        out["clip_l"] = values.get("flux1_clip_l") or values.get("clip_l") or None
+        out["t5xxl"] = values.get("flux1_t5xxl") or values.get("t5xxl") or None
     elif arch_key == "sd3":
         out["clip_l"] = values.get("clip_l") or None
         out["t5xxl"] = values.get("t5xxl") or None

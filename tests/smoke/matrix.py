@@ -160,6 +160,10 @@ LYCORIS_LOKR_CONV = (
     "LoKr trained with the GUI's default full preset"
 )
 
+# The cases that also run with the command v2's Print button builds (about 3
+# minutes on a 24 GB card): the CPU case and one LoRA per family.
+V2_CASES = ("cpu-sd15-lora", "sd15-lora-standard", "sdxl-lora-standard", "flux-lora")
+
 CASES = [
     # The one case that needs no download and no GPU (CI runs it on Linux and Windows).
     # Max train steps 0 takes the Epoch path (#2965): the GUI sends max_train_epochs and

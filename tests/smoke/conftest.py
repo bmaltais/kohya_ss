@@ -21,6 +21,10 @@ def pytest_configure(config):
         "markers",
         'cpu: smoke case that needs no GPU (pytest -m "smoke and cpu" tests/smoke)',
     )
+    config.addinivalue_line(
+        "markers",
+        'v2: smoke case run with the command v2 builds (pytest -m "smoke and v2" tests/smoke)',
+    )
     config.stash[RESULTS] = []
 
 
@@ -32,9 +36,11 @@ def pytest_collection_modifyitems(config, items):
     smoke = [i for i in items if _in_smoke(i)]
     for item in smoke:
         item.add_marker(pytest.mark.smoke)
-        case = getattr(getattr(item, "callspec", None), "params", {}).get("case")
-        if getattr(case, "cpu", False):
+        params = getattr(getattr(item, "callspec", None), "params", {})
+        if getattr(params.get("case"), "cpu", False):
             item.add_marker(pytest.mark.cpu)
+        if params.get("gui") == "v2":
+            item.add_marker(pytest.mark.v2)
     if "smoke" in (config.getoption("markexpr") or ""):
         return
     config.hook.pytest_deselected(items=smoke)

@@ -48,8 +48,9 @@ NO_FIELDSPEC_EXPECTED = {"split_mode", "train_blocks", "config_file", "output_co
 
 def _parse_gap_file():
     """Return {section_title: [(name, category, disposition, note), ...]}."""
-    text = open(GAP_FILE, encoding="utf-8").read()
-    sections = re.split(r"^## (.+?)\n", text, flags=re.M)
+    with open(GAP_FILE, encoding="utf-8") as gap_file:
+        text = gap_file.read()
+    sections = re.split(r"^## (.+?)\n", text, flags=re.MULTILINE)
     result = {}
     for i in range(1, len(sections), 2):
         title = sections[i].strip()
@@ -57,7 +58,7 @@ def _parse_gap_file():
         rows = re.findall(
             r"^\| `([a-zA-Z0-9_]+)` \| ([^|]+?) \| ([^|]+?) \| ([^|]+?) \|",
             body,
-            flags=re.M,
+            flags=re.MULTILINE,
         )
         result[title] = [
             (name, cat.strip(), disp.strip(), note.strip())
@@ -131,3 +132,14 @@ def test_every_port_key_has_fieldspec_or_documented_derivation(
 
 def test_no_duplicate_fieldspec_names():
     assert len(FINETUNE_REGISTRY) > 100
+
+
+@pytest.mark.parametrize("arch", sorted(ARCH_SCRIPTS))
+def test_a_typed_metadata_file_reaches_the_run_config(arch):
+    """The "Metadata JSON file" field is the only way to name `in_json` in v2
+    (v1's train_dir + metadata file name pair has no v2 field), so derive must
+    keep what was typed instead of overwriting it with a missing composite."""
+    values = {spec.name: spec.default for spec in FINETUNE_REGISTRY}
+    assert derive(values, arch)["in_json"] is None  # nothing typed, nothing sent
+    values["in_json"] = "/data/meta cap.json"
+    assert derive(values, arch)["in_json"] == "/data/meta cap.json"
