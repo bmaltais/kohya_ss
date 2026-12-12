@@ -14,6 +14,7 @@ import os
 import pytest
 
 from conftest import (
+    FIXTURE_IMAGES,
     build_train_model_kwargs,
     run_train_model_and_load_toml,
 )
@@ -177,9 +178,7 @@ def test_anima_lllite_equivalence(fixture_path, tmp_path):
     if not os.path.isdir(str(kwargs["train_data_dir"])):
         kwargs["train_data_dir"] = ""
     if not kwargs["train_data_dir"] and not kwargs.get("dataset_config"):
-        kwargs["train_data_dir"] = os.path.join(
-            os.path.dirname(os.path.dirname(__file__)), "test", "img"
-        )
+        kwargs["train_data_dir"] = FIXTURE_IMAGES
     if not os.path.isdir(str(kwargs.get("conditioning_data_dir") or "")):
         kwargs["conditioning_data_dir"] = kwargs["train_data_dir"]
 

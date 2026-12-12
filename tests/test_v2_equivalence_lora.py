@@ -15,6 +15,7 @@ import os
 import pytest
 
 from conftest import (
+    FIXTURE_IMAGES,
     build_train_model_kwargs,
     registry_defaults,
     run_train_model_and_load_toml,
@@ -213,9 +214,7 @@ def test_lora_equivalence(preset_path, tmp_path):
     if not os.path.isdir(kwargs["train_data_dir"]):
         kwargs["train_data_dir"] = ""
     if not kwargs["train_data_dir"]:
-        kwargs["train_data_dir"] = os.path.join(
-            os.path.dirname(os.path.dirname(__file__)), "test", "img"
-        )
+        kwargs["train_data_dir"] = FIXTURE_IMAGES
 
     # Both sides run against the same scratch output dir and name, so the
     # path-derived keys (output_dir, output_name, sample_prompts,
