@@ -227,3 +227,14 @@ def test_legacy_flow_keys_are_known_sources(legacy):
     from kohya_gui_v2 import legacy_import
 
     assert legacy in legacy_import._composite_source_keys_for("finetune")
+
+
+def test_a_leftover_anima_vae_is_not_used_for_another_architecture():
+    # Greptile on #3672: v1 keeps the Anima field when the architecture changes.
+    from kohya_gui_v2.tabs.finetune_derivations import derive
+
+    values = {"anima_vae": "/m/anima.safetensors", "vae": "/m/sdxl.safetensors"}
+    assert derive(values, "sdxl")["vae"] == values["vae"]
+    assert derive(values, "anima")["vae"] == values["anima_vae"]
+    values["vae"] = ""
+    assert derive(values, "sdxl")["vae"] is None

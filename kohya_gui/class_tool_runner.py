@@ -50,6 +50,14 @@ class ToolRunner:
             killed = [kill_process_tree(p.pid) for p in running]
             if not any(killed):
                 self.stopped = False
+                return
+            # A killed process takes a moment to exit; a job started meanwhile
+            # would keep the stopped flag and be reported as stopped too.
+            for process in running:
+                try:
+                    process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    pass  # it ignores the kill; nothing more to do here
 
     def stop_button(self) -> gr.Button:
         """Add a Stop button wired to this runner (call inside a Gradio layout)."""

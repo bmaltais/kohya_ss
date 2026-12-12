@@ -113,7 +113,7 @@ def unexplained(case, key, v1, v2, parser_default) -> str | None:
         return None
     if v1 == v2 or same_number(v1, v2) or normalised(v1) == normalised(v2):
         return None
-    if v1 is None and v2 == parser_default or same_number(v2, parser_default):
+    if v1 is None and (v2 == parser_default or same_number(v2, parser_default)):
         return None  # v2 sends what the trainer would use anyway
     if v1 is None and v2 == 0 and parser_default is None:
         return None  # v2 sends 0 for "off" where the trainer's default is unset
