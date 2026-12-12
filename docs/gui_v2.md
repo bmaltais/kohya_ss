@@ -13,7 +13,7 @@ v2 calls v1's own widgets for these, so they behave as in v1 (`kohya_gui_v2/aids
 
 - **Utilities, LoRA tools and Guides** are top-level tabs (v1 nests the LoRA tools inside Utilities). `utilities_tab` takes the folder fields of the DreamBooth tab, as in v1.
 - **Dataset Preparation** (the folder builder and dataset balancing) is a closed accordion right after Essentials on LoRA, DreamBooth and Textual Inversion. "Copy info to respective fields" fills the tab's train data, regularisation, output and logging directory fields.
-- **Finetune Dataset Preparation** is a closed accordion after Essentials with its own content (`kohya_gui_v2/finetune_prep.py`). v1 builds the metadata JSON hidden inside Start; v2 has a **Prepare metadata** button (and Stop). It reads the tab's Image folder, Caption file extension and Output directory, runs `finetune/merge_captions_to_metadata.py` (one `{"caption": ...}` entry per image, keyed by absolute path, which is all the Finetune dataset needs for every architecture) and puts the file in **Metadata JSON file**. The one control of its own is an optional file path (default `meta_cap.json` in the Output directory). Missing image folder, no images, images without a caption file, or an unwritable folder are named before anything runs. The script merges into an existing file, so it writes a `.part` file that replaces the real one only on success: stale entries do not survive, a failed or stopped run leaves the old file, and hand-added keys such as `tags` are not kept. Nothing here is saved in the config, like the other aids. v1's second step (`prepare_buckets_latents.py`) is not run, see the table below.
+- **Finetune Dataset Preparation** is a closed accordion after Essentials with its own content (`kohya_gui_v2/finetune_prep.py`). v1 builds the metadata JSON hidden inside Start; v2 has a **Prepare metadata** button (and Stop). It reads the tab's Train data dir, Caption file extension and Output directory, runs `finetune/merge_captions_to_metadata.py` (one `{"caption": ...}` entry per image, keyed by absolute path, which is all the Finetune dataset needs for every architecture) and puts the file in **Metadata JSON file**. The one control of its own is an optional file path (default `meta_cap.json` in the Output directory). Missing image folder, no images, images without a caption file, or an unwritable folder are named before anything runs. The script merges into an existing file, so it writes a `.part` file that replaces the real one only on success: stale entries do not survive, a failed or stopped run leaves the old file, and hand-added keys such as `tags` are not kept. Nothing here is saved in the config, like the other aids. v1's second step (`prepare_buckets_latents.py`) is not run, see the table below.
 - **Presets** (LoRA and Finetune, as in v1) lists `presets/<tab>/*.json` and `user_presets/`. Picking one loads it through the same legacy import as Open on a `.json` file, so unknown keys warn the same way, and the Architecture follows the preset.
 - **Tensorboard** Start/Stop (LoRA, DreamBooth, Finetune, Textual Inversion) reads the Logging directory field.
 - **Architecture suggestion**: a line under the toolbar when the pretrained model's file or repo name names another architecture (`kohya_gui_v2/arch_suggestion.py`, one rule table). It never changes the dropdown.
@@ -27,8 +27,8 @@ generators (`scripts/gen_<tab>_fields.py`, run from the repo root with
 read the sd-scripts parsers plus `kohya_gui_v2/reference/gap-analysis-<tab>.md`
 (which fields each architecture takes, and why some are left out).
 `arch-matrix-<tab>.md` in the same folder documents how each v1 field maps to
-a TOML key. Both are snapshots of sd-scripts v0.11.1; refresh them when the
-submodule moves. `tests/test_v2_*_fields.py` check the generated specs against
+a TOML key. Both follow the pinned sd-scripts (v0.13.1); after a submodule bump run
+`scripts/sync_gap_reference.py` first. `tests/test_v2_*_fields.py` check the generated specs against
 the live parsers and the gap analysis.
 
 ## Launching
@@ -189,9 +189,9 @@ No other gap-candidate arg, across any of the six training types, needed a
 
 ## Scope and status
 
-This is a preview. Not yet built: switchover/deprecation of the existing
-GUI (explicitly out of scope -- a maintainer decision), a musubi-tuner
-backend (the `BackendSpec` seam supports this as a future phase without
-touching `fields.py`/`builder.py`/`config_io.py`, but it is not implemented
-here), and end-to-end real-training validation beyond the equivalence
-harnesses' `print_only=True` command construction checks.
+This is a preview. Not yet built: the switchover from the existing GUI (a
+maintainer decision) and a musubi-tuner backend (the `BackendSpec` seam supports
+this as a future phase without touching `fields.py`/`builder.py`/`config_io.py`).
+Real training through v2's printed command is checked by the opt-in GPU smoke
+(`tests/smoke/`) for SD1.5, SDXL and Flux LoRA; the other tabs and architectures
+are checked by the command and equivalence tests only.

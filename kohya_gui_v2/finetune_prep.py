@@ -97,7 +97,10 @@ def find_problem(image_dir: str, caption_extension: str, out_file: str) -> str:
     missing caption file only after it has read part of the folder).
     """
     if not image_dir:
-        return "Set the Image folder first (the folder with the images and their caption files)."
+        return (
+            "Set Train data dir first (the folder with the images and their "
+            "caption files)."
+        )
     if not os.path.isdir(image_dir):
         return f"The image folder does not exist: {image_dir}"
     images = sorted(
@@ -108,7 +111,7 @@ def find_problem(image_dir: str, caption_extension: str, out_file: str) -> str:
     )
     if not images:
         return (
-            f"No images directly in {image_dir}. Point the Image folder at the folder "
+            f"No images directly in {image_dir}. Point Train data dir at the folder "
             "that holds the images themselves, not at their parent."
         )
     missing = [
@@ -185,7 +188,7 @@ def build_finetune_preparation(components: dict, headless: bool, config) -> None
     gr.Markdown(
         "Builds the metadata JSON that fine-tuning trains from: one caption per "
         "image, read from the caption file next to it (Caption file extension). "
-        "Uses the Image folder, Caption file extension and Output directory above, "
+        "Uses Train data dir, Caption file extension and Output directory above, "
         "then fills the Metadata JSON file field. Running it again replaces the "
         "file."
     )

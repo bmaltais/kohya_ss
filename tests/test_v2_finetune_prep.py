@@ -93,7 +93,7 @@ def test_problems_are_named_before_anything_runs(tmp_path):
     assert find_problem(full, ".txt", out) == ""
     assert os.path.isdir(tmp_path / "out")  # the folder is made
 
-    assert "Set the Image folder" in find_problem("", ".txt", out)
+    assert "Train data dir" in find_problem("", ".txt", out)
     assert "does not exist" in find_problem(str(tmp_path / "nope"), ".txt", out)
     assert "Set the Output directory" in find_problem(full, ".txt", "")
     assert "is a folder" in find_problem(full, ".txt", full)
@@ -167,7 +167,7 @@ def test_a_failed_or_stopped_run_keeps_the_old_file(
 def test_a_problem_does_not_start_the_script(tmp_path):
     runner = FakeRunner(writes_json)
     result = prepare_metadata("", str(tmp_path), ".txt", "", runner)
-    assert result.path == "" and "Image folder" in result.message
+    assert result.path == "" and "Train data dir" in result.message
     assert runner.argvs == []
 
 

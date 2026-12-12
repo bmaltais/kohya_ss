@@ -91,7 +91,7 @@ def caption_images(
     # Add URL for caption model weights
     run_cmd.append("--caption_weights")
     run_cmd.append(
-        rf"https://storage.googleapis.com/sfr-vision-language-research/BLIP/models/model_large_caption.pth"
+        r"https://storage.googleapis.com/sfr-vision-language-research/BLIP/models/model_large_caption.pth"
     )
 
     # Set up the environment
