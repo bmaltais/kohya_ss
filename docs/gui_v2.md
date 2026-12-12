@@ -13,6 +13,7 @@ v2 calls v1's own widgets for these, so they behave as in v1 (`kohya_gui_v2/aids
 
 - **Utilities, LoRA tools and Guides** are top-level tabs (v1 nests the LoRA tools inside Utilities). `utilities_tab` takes the folder fields of the DreamBooth tab, as in v1.
 - **Dataset Preparation** (the folder builder and dataset balancing) is a closed accordion right after Essentials on LoRA, DreamBooth and Textual Inversion. "Copy info to respective fields" fills the tab's train data, regularisation, output and logging directory fields.
+- **Finetune Dataset Preparation** is a closed accordion after Essentials with its own content (`kohya_gui_v2/finetune_prep.py`). v1 builds the metadata JSON hidden inside Start; v2 has a **Prepare metadata** button (and Stop). It reads the tab's Train data dir, Caption file extension and Output directory, runs `finetune/merge_captions_to_metadata.py` (one `{"caption": ...}` entry per image, keyed by absolute path, which is all the Finetune dataset needs for every architecture) and puts the file in **Metadata JSON file**. The one control of its own is an optional file path (default `meta_cap.json` in the Output directory). Missing image folder, no images, images without a caption file, or an unwritable folder are named before anything runs. The script merges into an existing file, so it writes a `.part` file that replaces the real one only on success: stale entries do not survive, a failed or stopped run leaves the old file, and hand-added keys such as `tags` are not kept. Nothing here is saved in the config, like the other aids. v1's second step (`prepare_buckets_latents.py`) is not run, see the table below.
 - **Presets** (LoRA and Finetune, as in v1) lists `presets/<tab>/*.json` and `user_presets/`. Picking one loads it through the same legacy import as Open on a `.json` file, so unknown keys warn the same way, and the Architecture follows the preset.
 - **Tensorboard** Start/Stop (LoRA, DreamBooth, Finetune, Textual Inversion) reads the Logging directory field.
 - **Architecture suggestion**: a line under the toolbar when the pretrained model's file or repo name names another architecture (`kohya_gui_v2/arch_suggestion.py`, one rule table). It never changes the dropdown.
@@ -26,8 +27,8 @@ generators (`scripts/gen_<tab>_fields.py`, run from the repo root with
 read the sd-scripts parsers plus `kohya_gui_v2/reference/gap-analysis-<tab>.md`
 (which fields each architecture takes, and why some are left out).
 `arch-matrix-<tab>.md` in the same folder documents how each v1 field maps to
-a TOML key. Both are snapshots of sd-scripts v0.11.1; refresh them when the
-submodule moves. `tests/test_v2_*_fields.py` check the generated specs against
+a TOML key. Both follow the pinned sd-scripts (v0.13.1); after a submodule bump run
+`scripts/sync_gap_reference.py` first. `tests/test_v2_*_fields.py` check the generated specs against
 the live parsers and the gap analysis.
 
 ## Launching
@@ -150,6 +151,7 @@ harness only for that reason:
 |---|---|---|---|---|
 | Anima LLLite | `attn_mode` | Drops the default `"torch"`. `anima_train_control_net_lllite.py` passes `args.attn_mode` (default `None`) straight to the model loader, so a default run fails with "Unsupported attention mode: None" (the Finetune bug GH #3590, fixed in v1 for Finetune only). | Always emits `attn_mode`; a blank widget means `"torch"`. | `sd-scripts/anima_train_control_net_lllite.py` (`load_anima_model`), `sd-scripts/library/attention.py`; `V2_FIXES_OLD_GUI_BUG` in `tests/test_v2_equivalence_anima_lllite.py`. |
 | LoRA (Flux) | `guidance_scale` | The run-config filter drops a `0.0` (`0.0 in [False]`), except for Chroma, so a Flux run asking for 0 trains at sd-scripts' 3.5. | `keep_if_falsy`: a `0.0` reaches the trainer for every Flux run. | `kohya_gui/lora_gui.py` Chroma comment; `KEEP_IF_FALSY` in `scripts/gen_fields_common.py`. |
+| Finetune | Metadata preparation (`prepare_buckets_latents.py`, v1 "Generate image buckets metadata" and "Use latent files") | Runs it at Start after the caption step, ignoring both exit codes, and trains from `meta_lat.json`. | Not run: the Dataset Preparation button builds the caption JSON only. In the pinned sd-scripts the script loads the VAE and encodes every image, but the call that would write the latents (`save_latents_to_disk` in `library/caching.py`) is commented out, so no `.npz` appears and its only change to the JSON is a `train_resolution` key nothing reads. The trainers cache latents themselves (`cache_latents`, `cache_latents_to_disk`). | `sd-scripts/finetune/prepare_buckets_latents.py`, `sd-scripts/library/caching.py` (`cache_batch_latents`), `sd-scripts/library/finetuning_dataset.py`; `tests/test_v2_finetune_prep.py`. |
 | All | `max_data_loader_n_workers` | Writes `int(...)` always (a blank widget counts as `0` in DreamBooth, Finetune and Textual Inversion). | `keep_if_falsy`: a `0` is written, as in v1; a cleared widget (`""` or `None`) is left out, so sd-scripts' default applies. | `tests/test_v2_v1_parity.py`. |
 | DreamBooth | `prior_loss_weight`, `stop_text_encoder_training`, `no_token_padding`, `learning_rate_te` (SDXL/SD3/FLUX.1 only) | Writes these for every family, but SDXL/SD3/FLUX.1 reuse Finetune's entry scripts (`sdxl_train.py`/`sd3_train.py`/`flux_train.py`), which declare none of them. | The specs are scoped to `sd15`/`sd2` (checked against each `setup_parser()`). | `kohya_gui_v2/reference/gap-analysis-dreambooth.md`; `KNOWN_DEFECT_OLD_GUI_ONLY` in `tests/test_v2_equivalence_dreambooth.py`. |
 
@@ -187,9 +189,9 @@ No other gap-candidate arg, across any of the six training types, needed a
 
 ## Scope and status
 
-This is a preview. Not yet built: switchover/deprecation of the existing
-GUI (explicitly out of scope -- a maintainer decision), a musubi-tuner
-backend (the `BackendSpec` seam supports this as a future phase without
-touching `fields.py`/`builder.py`/`config_io.py`, but it is not implemented
-here), and end-to-end real-training validation beyond the equivalence
-harnesses' `print_only=True` command construction checks.
+This is a preview. Not yet built: the switchover from the existing GUI (a
+maintainer decision) and a musubi-tuner backend (the `BackendSpec` seam supports
+this as a future phase without touching `fields.py`/`builder.py`/`config_io.py`).
+Real training through v2's printed command is checked by the opt-in GPU smoke
+(`tests/smoke/`) for SD1.5, SDXL and Flux LoRA; the other tabs and architectures
+are checked by the command and equivalence tests only.

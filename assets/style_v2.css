@@ -13,6 +13,14 @@
  * its hide/show mechanics, which have no legacy equivalent.
  */
 
+/* ── readable help in light mode ──────────────────────────────────────── */
+/* Gradio's light theme draws help lines and slider limits in neutral-400,
+ * about 1.9:1 on white. v2's help is there to be read: 4.5:1 or more. */
+body:not(.dark) {
+    --body-text-color-subdued: var(--neutral-600);
+    --block-info-text-color: var(--neutral-600);
+}
+
 /* ── section tints (same recipe as legacy *_background classes) ───────── */
 .v2-section-model {
     background: #eef0f2;
