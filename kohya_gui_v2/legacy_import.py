@@ -255,6 +255,35 @@ def _composite_source_keys_for(training_type: str) -> set:
     return keys
 
 
+_ARCH_KEY_PREFIXES = ("sdxl", "sd3", "flux", "flux1", "anima", "lumina")
+
+# Derived fields computed from a differently named key.
+_OTHER_SOURCES = {
+    "cache_latents": {"train_inpainting"},
+    "cache_latents_to_disk": {"train_inpainting"},
+    "in_json": {"train_dir"},
+    "lr_scheduler_num_cycles": {"epoch"},
+    "lr_warmup_steps": {"lr_warmup"},
+    "max_train_epochs": {"epoch", "max_train_steps"},
+    "network_args": {"LoRA_type"},
+    "network_module": {"LoRA_type"},
+    "network_train_text_encoder_only": {"text_encoder_lr", "unet_lr"},
+    "network_train_unet_only": {"text_encoder_lr", "unet_lr"},
+    "train_text_encoder": {"learning_rate_te1", "learning_rate_te2"},
+    "wandb_run_name": {"output_name"},
+}
+
+
+def derived_sources(name: str) -> set:
+    """The JSON keys that give the derived field `name` its value: its own name,
+    the per-architecture copies of it, and the few named differently."""
+    return (
+        {name}
+        | {f"{prefix}_{name}" for prefix in _ARCH_KEY_PREFIXES}
+        | _OTHER_SOURCES.get(name, set())
+    )
+
+
 def detect_training_type(cfg: dict) -> str:
     """Detect which of the six training types a legacy JSON preset belongs
     to, using keys unique to that type's `train_model()` signature
@@ -366,10 +395,10 @@ def import_json(path: str, training_type: str | None = None) -> ImportResult:
     )
     unrecognized = sorted(k for k in cfg if k not in recognized)
 
-    # derive() returns every field it owns, so a blank result (no source key in
-    # the file) is not "supplied": Open would blank what the form holds.
+    # derive() returns every field it owns, whatever the file holds, so its
+    # values cannot tell what the file gives: the keys in the file do.
     supplied = {spec.name for spec in registry if spec.name in renamed} | {
-        name for name, value in derived.items() if value not in (None, "")
+        name for name in derived if not derived_sources(name).isdisjoint(renamed)
     }
 
     return ImportResult(

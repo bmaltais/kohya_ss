@@ -4,11 +4,13 @@ presets that omit paths, help wording, the architecture hint, imports.
 One file for the batch (the findings span `controls`, `fields`, `tab_builder`,
 `wording`, `essentials`, `arch_suggestion` and `legacy_import`)."""
 
+import json
 from pathlib import Path
 
 import gradio as gr
 import pytest
 
+from kohya_gui_v2 import legacy_import
 from kohya_gui_v2.legacy_import import import_json
 from kohya_gui_v2.tab_builder import load_form_file
 from kohya_gui_v2.tabs.lora_fields import LORA_REGISTRY
@@ -305,3 +307,67 @@ def test_a_partial_finetune_json_does_not_supply_empty_derived_paths(tmp_path):
     assert "in_json" not in result.supplied_keys
     assert "vae" not in result.supplied_keys
     assert "learning_rate" in result.supplied_keys
+
+
+def _supplied(tmp_path, training_type, cfg):
+    path = tmp_path / "partial.json"
+    path.write_text(json.dumps(cfg), encoding="utf-8")
+    return import_json(str(path), training_type=training_type).supplied_keys
+
+
+def test_an_explicit_false_in_a_preset_is_supplied(tmp_path):
+    # Greptile on #3676: derive() turns the false into None, but the file does
+    # give the setting, so Open must turn it off in the form.
+    cfg = {"sdxl_checkbox": True, "sdxl_cache_text_encoder_outputs": False}
+    assert "cache_text_encoder_outputs" in _supplied(tmp_path, "finetune", cfg)
+    cfg = {"sdxl": True, "sdxl_no_half_vae": False}
+    supplied = _supplied(tmp_path, "lora", cfg)
+    assert "no_half_vae" in supplied
+    assert "vae" not in supplied
+
+
+def test_a_derived_false_or_zero_the_file_does_not_give_is_not_supplied(tmp_path):
+    supplied = _supplied(tmp_path, "finetune", {"learning_rate": 1e-05})
+    assert "fused_backward_pass" not in supplied
+    assert "lr_warmup_steps" not in supplied
+
+
+# Keys that only switch a derivation on or off; they are not the field's value.
+_GATES = {"dataset_config", "stop_text_encoder_training"}
+
+
+@pytest.mark.parametrize("training_type", sorted(legacy_import.DERIVE_FUNCS))
+def test_every_key_a_derivation_reads_is_a_known_source_of_its_field(training_type):
+    derive = legacy_import.DERIVE_FUNCS[training_type]
+    fields = {spec.name for spec in legacy_import.REGISTRIES[training_type]}
+    archs = ("sd15", "base", "sdxl", "sd3", "flux1", "anima", "lumina")
+    unknown = set()
+    for arch in archs:
+        before = derive({}, arch)
+        for key in legacy_import._composite_source_keys_for(training_type) - _GATES:
+            for probe in (True, "7", 3):
+                try:
+                    after = derive({key: probe}, arch)
+                except (TypeError, ValueError):
+                    continue  # not a value this key can hold
+                for name in fields & set(after):
+                    if after[name] != before.get(name) and (
+                        key not in legacy_import.derived_sources(name)
+                    ):
+                        unknown.add((name, key))
+    assert not unknown
+
+
+def test_every_shipped_preset_supplies_all_the_settings_it_changes():
+    missing = set()
+    for path in sorted((REPO / "presets").rglob("*.json")):
+        result = import_json(str(path))
+        for spec in legacy_import.REGISTRIES[result.training_type]:
+            value = result.values.get(spec.name)
+            changed = value not in (None, "", False) and (
+                value != spec.normalize_widget_value(spec.default)
+            )
+            # load_form_file returns the architecture on its own.
+            if changed and spec.name not in result.supplied_keys | {"architecture"}:
+                missing.add((path.name, spec.name))
+    assert not missing
