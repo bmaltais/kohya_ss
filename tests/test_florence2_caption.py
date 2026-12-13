@@ -4,6 +4,8 @@ The model is a stand-in: no download, no GPU.
 """
 
 import importlib.util
+import os
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -27,7 +29,7 @@ def tool():
 
 @pytest.fixture
 def run(tool):
-    """Run the tool with a fake model; returns (exit code, batch sizes, tasks)."""
+    """Run the tool with a fake model on no accelerator; returns (exit code, batch sizes, tasks)."""
 
     def _run(*argv):
         batches, tasks = [], []
@@ -38,6 +40,9 @@ def run(tool):
             return [f"{image.width} wide" for image in images]
 
         with (
+            patch.object(
+                tool.torch.accelerator, "current_accelerator", return_value=None
+            ),
             patch.object(tool, "load_model", return_value=(None, None)),
             patch.object(tool, "generate_captions", captions),
         ):
@@ -83,10 +88,57 @@ def test_unreadable_image_is_skipped(run, tmp_path):
     assert (tmp_path / "good.txt").exists() and not (tmp_path / "bad.txt").exists()
 
 
+def test_images_that_share_a_caption_file(run, tmp_path):
+    save_image(tmp_path / "a.jpg", width=10)
+    save_image(tmp_path / "a.png", width=20)
+    assert run(tmp_path)[1] == [1]
+    assert (tmp_path / "a.txt").read_text() == "10 wide"
+
+
+def test_caption_written_during_the_run_is_kept(tool, tmp_path):
+    save_image(tmp_path / "a.png")
+
+    def captions(*args):
+        (tmp_path / "a.txt").write_text("mine")
+        return ["generated"]
+
+    with (
+        patch.object(tool.torch.accelerator, "current_accelerator", return_value=None),
+        patch.object(tool, "load_model", return_value=(None, None)),
+        patch.object(tool, "generate_captions", captions),
+    ):
+        tool.main([str(tmp_path)])
+    assert (tmp_path / "a.txt").read_text() == "mine"
+
+
+def test_write_replaces_the_file_whole(tool, tmp_path):
+    target = tmp_path / "a.txt"
+    target.write_text("old")
+    with patch.object(tool.os, "replace", side_effect=KeyboardInterrupt):
+        with pytest.raises(KeyboardInterrupt):
+            tool.write_caption(target, "new")
+    assert target.read_text() == "old"
+    tool.write_caption(target, "new")  # the leftover .part is no obstacle
+    assert [f.name for f in tmp_path.iterdir()] == ["a.txt"]
+    assert target.read_text() == "new"
+
+
+@pytest.mark.skipif(os.name == "nt", reason="symlinks need a privilege on Windows")
+def test_overwrite_does_not_follow_a_symlink(run, tmp_path):
+    outside = tmp_path / "outside"
+    outside.write_text("precious")
+    save_image(tmp_path / "data" / "a.png")
+    for name in ("a.txt", "a.txt.part"):
+        (tmp_path / "data" / name).symlink_to(outside)
+    assert run(tmp_path / "data", "--overwrite")[0] == 0
+    assert outside.read_text() == "precious"
+    assert (tmp_path / "data" / "a.txt").read_text() == "8 wide"
+
+
 def test_caption_extension(tool):
     parse = tool.setup_parser().parse_args
     assert parse(["x", "--caption_extension=caption"]).caption_extension == ".caption"
-    for bad in (".PNG", "", ".", "../x"):
+    for bad in (".PNG", ".png.", "", ".", "../x", ".png:x"):
         with pytest.raises(SystemExit):
             parse(["x", f"--caption_extension={bad}"])
 
@@ -129,7 +181,7 @@ def test_tab_command_is_what_the_tool_parses(tool, tmp_path):
     ):
         tab.caption_images(*values.values())
     argv = run.call_args.args[0]
-    assert argv[1] == str(TOOL)
+    assert Path(argv[1]) == TOOL
     args = tool.setup_parser().parse_args(argv[2:])
     assert (args.image_folder, args.model) == (tmp_path, tool.DEFAULT_MODEL)
     assert (args.detail, args.batch_size) == ("more_detailed", 1)

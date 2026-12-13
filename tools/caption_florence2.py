@@ -8,6 +8,7 @@ eg: python tools/caption_florence2.py /data/10_subject --detail detailed --recur
 
 import argparse
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -16,7 +17,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from kohya_gui.custom_logging import setup_logging  # noqa: E402
-from kohya_gui.image_formats import IMAGE_EXTENSIONS, is_image_file  # noqa: E402
+from kohya_gui.image_formats import is_image_file  # noqa: E402
 
 log = setup_logging()
 
@@ -34,9 +35,10 @@ def caption_extension(value: str) -> str:
     """argparse type: a leading dot is added, an image extension is refused."""
     value = value.strip()
     extension = value if value.startswith(".") else f".{value}"
-    if extension == "." or os.path.basename(extension) != extension:
+    # Windows drops a trailing dot or space: ".png." would open the image itself.
+    if not re.fullmatch(r"(\.[\w-]+)+", extension):
         raise argparse.ArgumentTypeError(f"not a file extension: {value!r}")
-    if extension.lower() in IMAGE_EXTENSIONS:
+    if is_image_file(extension):
         raise argparse.ArgumentTypeError(
             f"{extension} is an image extension: the captions would replace the images"
         )
@@ -46,6 +48,29 @@ def caption_extension(value: str) -> str:
 def find_images(folder: Path, recursive: bool) -> list[Path]:
     files = folder.rglob("*") if recursive else folder.iterdir()
     return sorted(f for f in files if is_image_file(f.name) and f.is_file())
+
+
+def one_per_caption(images: list[Path], extension: str) -> list[Path]:
+    """Drop the images that share their caption file with an earlier one."""
+    first = {}
+    for path in images:
+        key = os.path.normcase(path.with_suffix(extension))
+        if first.setdefault(key, path) is not path:
+            log.warning(f"Skipped {path}, it shares its caption file with {first[key]}")
+    return list(first.values())
+
+
+def write_caption(path: Path, text: str) -> None:
+    """Write a whole caption or none: Stop can kill this process at any time.
+
+    Replacing the file, and creating the partial one with "x", also means that a
+    symlink in a downloaded dataset is never followed.
+    """
+    partial = path.with_name(f"{path.name}.part")
+    partial.unlink(missing_ok=True)
+    with open(partial, "x", encoding="utf-8") as f:
+        f.write(text)
+    os.replace(partial, path)
 
 
 def load_model(model_id: str, device: torch.device):
@@ -128,6 +153,7 @@ def main(argv=None) -> int:
     if not images:
         log.error(f"No images in {args.image_folder}")
         return 1
+    images = one_per_caption(images, args.caption_extension)
     todo = images
     if not args.overwrite:
         todo = [p for p in images if not p.with_suffix(args.caption_extension).exists()]
@@ -150,14 +176,16 @@ def main(argv=None) -> int:
         if paths:
             captions = generate_captions(processor, model, pictures, TASKS[args.detail])
             for path, caption in zip(paths, captions):
+                target = path.with_suffix(args.caption_extension)
+                if target.exists() and not args.overwrite:
+                    log.info(f"Kept {target}, written by someone else meanwhile")
+                    continue
                 text = " ".join(filter(None, (args.prefix, caption, args.postfix)))
-                path.with_suffix(args.caption_extension).write_text(
-                    text, encoding="utf-8"
-                )
-            written += len(paths)
+                write_caption(target, text)
+                written += 1
         log.info(f"{start + len(batch)}/{len(todo)} images")
 
-    log.info(f"Wrote {written} captions, {len(todo) - written} images unreadable")
+    log.info(f"Wrote {written} captions for {len(todo)} images")
     return 0 if written else 1
 
 

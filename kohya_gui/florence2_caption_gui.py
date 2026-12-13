@@ -12,6 +12,7 @@ from .common_gui import (
     setup_environment,
 )
 from .custom_logging import setup_logging
+from .redaction import redact_command
 
 # Set up logging
 log = setup_logging()
@@ -73,7 +74,7 @@ def caption_images(
     if overwrite:
         run_cmd.append("--overwrite")
 
-    log.info(f"Executing command: {' '.join(run_cmd)}")
+    log.info(f"Executing command: {redact_command(run_cmd)}")
     returncode = runner.run(run_cmd, env=setup_environment())
     runner.report(log, returncode, "captioning")
     if returncode == 0:
