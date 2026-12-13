@@ -4,8 +4,9 @@ The queue knows nothing of tabs, fields or TOML: it takes a `PreparedRun`, start
 its command through a `CommandRunner` and records how it ended. It never imports
 Gradio and never opens a dialog; the Queue tab (`queue_tab.py`) is its page.
 
-It lives in memory only. A command can hold a token, so nothing about the queue
-is written to disk, and the views it hands out (`QueueEntry`) carry no command.
+It lives in memory only. A run's settings can hold a token, so its files are
+written (`PreparedRun.write`) when it starts, not while it waits, and the views
+the queue hands out (`QueueEntry`) carry no command.
 
 One lock (a Condition) guards all state. The worker starts a run only while
 nothing else trains: not a queued run, and not a tab's own Start training (any
@@ -59,7 +60,7 @@ class QueueEntry:
     name: str
     training_type: str
     output_dir: str
-    toml_path: str
+    toml_path: str  # "" until the run starts: its files are written then
     status: RunStatus
     exit_code: Optional[int]
 
@@ -87,6 +88,7 @@ class _Record:
     run: PreparedRun
     status: RunStatus = RunStatus.WAITING
     exit_code: Optional[int] = None
+    toml_path: str = ""
     runner: Optional[CommandRunner] = field(default=None, repr=False)
 
     def view(self) -> QueueEntry:
@@ -95,7 +97,7 @@ class _Record:
             self.run.name,
             self.run.training_type,
             self.run.output_dir,
-            self.run.toml_path,
+            self.toml_path,
             self.status,
             self.exit_code,
         )
@@ -275,10 +277,12 @@ class TrainingQueue:
         try:
             runner = self._runner_factory()
             kwargs = {"env": self._environment()} if self._environment else {}
+            command = record.run.write()
+            record.toml_path = command.toml_path
             record.runner = runner
             record.status = RunStatus.RUNNING
             self._changed()
-            runner.start(list(record.run.run_cmd), **kwargs)
+            runner.start(command.argv, **kwargs)
             return True
         except Exception as exc:
             record.runner = None

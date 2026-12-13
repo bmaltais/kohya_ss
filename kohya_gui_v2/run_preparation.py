@@ -1,17 +1,21 @@
 """Turn the form's values into one run that is ready to launch.
 
 Both Print, Start training and Add to queue go through `prepare_run`: it checks
-the form, writes the run's TOML and builds the command. It never touches the
-page: a form that cannot run raises `RunNotReady`, and the tab shows the
+the form and fixes the run's settings. Nothing is written until
+`PreparedRun.write`, called when the run starts or is printed: the run TOML can
+hold a token, so a run that never starts leaves none behind. It never touches
+the page: a form that cannot run raises `RunNotReady`, and the tab shows the
 message.
 """
 
 from __future__ import annotations
 
+import argparse
 import itertools
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
+from typing import NamedTuple
 
 import toml
 
@@ -28,15 +32,36 @@ from .fields import FieldRegistry
 from .registry import SD_SCRIPTS_BACKEND
 
 
+class LaunchCommand(NamedTuple):
+    argv: list[str]
+    toml_path: str
+
+
 @dataclass(frozen=True)
 class PreparedRun:
-    """Everything a launch needs, fixed when the run was prepared."""
+    """Everything a launch needs, fixed when the run was prepared. The settings
+    and the arguments can hold a token, so they stay out of the repr."""
 
-    name: str  # the output name: the model files are saved under it
+    name: str  # the model files are saved under this name...
     training_type: str
-    output_dir: str
-    run_cmd: tuple[str, ...]
-    toml_path: str
+    output_dir: str  # ...in this folder
+    config_dir: str  # where the run TOML goes
+    run_config: dict = field(repr=False)
+    launcher_args: tuple[str, ...] = field(repr=False)  # up to the script's own
+    extra_args: tuple[str, ...] = field(repr=False)
+
+    def write(self) -> LaunchCommand:
+        """Write the run's own TOML and prompt file; return its command."""
+        toml_path = write_run_toml(self.run_config, self.config_dir, self.training_type)
+        return LaunchCommand(
+            [
+                *self.launcher_args,
+                SD_SCRIPTS_BACKEND.config_file_flag,
+                toml_path,
+                *self.extra_args,  # last, so they win over the TOML, as in v1
+            ],
+            toml_path,
+        )
 
 
 class RunNotReady(Exception):
@@ -203,6 +228,22 @@ def image_folder_layout_ok(values: dict, training_type: str) -> bool:
     )
 
 
+def _saved_as(values: dict, extra_args: list[str]) -> tuple[str, str]:
+    """(output name, output folder) the trainer will save to: Additional
+    parameters win over the form."""
+    parser = argparse.ArgumentParser(
+        add_help=False, allow_abbrev=False, exit_on_error=False
+    )
+    parser.add_argument("--output_name", default=values.get("output_name"))
+    parser.add_argument("--output_dir", default=values.get("output_dir"))
+    try:
+        saved, _ = parser.parse_known_args(extra_args)
+    except argparse.ArgumentError as problem:  # the flag without its value
+        raise RunNotReady(f"Additional parameters: {problem}") from None
+    # sd-scripts calls the model "last" when it has no name.
+    return str(saved.output_name or "").strip() or "last", saved.output_dir
+
+
 def prepare_run(
     registry: FieldRegistry,
     values: dict,
@@ -213,8 +254,8 @@ def prepare_run(
     required_cli_fields: frozenset | None,
     headless: bool,
 ) -> PreparedRun:
-    """Check `values`, write the run TOML into its output folder and build the
-    command. Raises `RunNotReady` when the form cannot run."""
+    """Check `values` and fix everything the run needs. Raises `RunNotReady`
+    when the form cannot run."""
     missing = missing_required_fields(registry, values)
     if missing:
         raise RunNotReady(
@@ -248,10 +289,8 @@ def prepare_run(
 
     if not check_run_directories(values, headless):
         raise RunNotReady()
-    toml_path = write_run_toml(run_config, values["output_dir"], training_type)
-
     script = arch_scripts.get(arch_key, next(iter(arch_scripts.values())))
-    run_cmd = (
+    launcher_args = (
         list(SD_SCRIPTS_BACKEND.launcher)
         + _accelerate_launch_flags(values)
         + [os.path.join(SD_SCRIPTS_BACKEND.script_root, script)]
@@ -262,18 +301,16 @@ def prepare_run(
         for field_name in required_cli_fields:
             value = run_config.get(field_name) or values.get(field_name)
             if value:
-                run_cmd += [f"--{field_name}", str(value)]
-    run_cmd += [
-        SD_SCRIPTS_BACKEND.config_file_flag,
-        toml_path,
-    ]
-    # Last, so they win over the TOML, as in v1.
-    run_cmd += split_extra_args(values.get("additional_parameters"))
+                launcher_args += [f"--{field_name}", str(value)]
+    extra_args = split_extra_args(values.get("additional_parameters"))
+    name, output_dir = _saved_as(values, extra_args)
 
     return PreparedRun(
-        name=str(values.get("output_name") or "").strip() or "last",
+        name=name,
         training_type=training_type,
-        output_dir=values["output_dir"],
-        run_cmd=tuple(run_cmd),
-        toml_path=toml_path,
+        output_dir=output_dir,
+        config_dir=values["output_dir"],
+        run_config=run_config,
+        launcher_args=tuple(launcher_args),
+        extra_args=tuple(extra_args),
     )

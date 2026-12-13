@@ -7,11 +7,12 @@ import subprocess
 import sys
 import threading
 import time
+from dataclasses import dataclass
 
 import pytest
 
 from kohya_gui import command_runner
-from kohya_gui_v2.run_preparation import PreparedRun
+from kohya_gui_v2.run_preparation import LaunchCommand
 from kohya_gui_v2.training_queue import (
     DuplicateRun,
     QueueState,
@@ -37,15 +38,25 @@ def eventually(predicate, what="the condition", timeout=WAIT_SECONDS):
         time.sleep(0.02)
 
 
+@dataclass
+class ChildRun:
+    """What the queue needs of a `PreparedRun`, with a command of the test's own."""
+
+    name: str
+    output_dir: str
+    argv: list
+    training_type: str = "lora"
+
+    def write(self):
+        return LaunchCommand(self.argv, f"{self.name}.toml")
+
+
 def run(tmp_path, name="lora", argv=(), code="pass", folder=None):
-    """A prepared run of a real child process: `python -c code *argv`."""
-    out = str(folder or tmp_path / "out")
-    return PreparedRun(
-        name=name,
-        training_type="lora",
-        output_dir=out,
-        run_cmd=(sys.executable, "-c", code, *map(str, argv)),
-        toml_path=str(tmp_path / f"{name}.toml"),
+    """A run of a real child process: `python -c code *argv`."""
+    return ChildRun(
+        name,
+        str(folder or tmp_path / "out"),
+        [sys.executable, "-c", code, *map(str, argv)],
     )
 
 
@@ -95,15 +106,17 @@ def test_a_failed_run_is_recorded_and_the_next_runs(queue, tmp_path):
 
 def test_a_command_that_cannot_start_fails_and_the_next_runs(queue, tmp_path):
     missing = run(tmp_path, "missing")
-    missing = PreparedRun(
-        **{**missing.__dict__, "run_cmd": (str(tmp_path / "no-such-program"),)}
-    )
+    missing.argv = [str(tmp_path / "no-such-program")]
     queue.add(missing)
+    unwritable = run(tmp_path, "unwritable")
+    unwritable.write = lambda: open(tmp_path / "no-such-folder" / "a.toml", "x")
+    queue.add(unwritable)
     queue.add(run(tmp_path, "good"))
     queue.start()
     wait_state(queue, QueueState.OFF)
-    first, second = queue.snapshot().entries
+    first, folder_gone, second = queue.snapshot().entries
     assert (first.status, first.exit_code) == (RunStatus.FAILED, None)
+    assert folder_gone.status is RunStatus.FAILED
     assert second.status is RunStatus.DONE
 
 

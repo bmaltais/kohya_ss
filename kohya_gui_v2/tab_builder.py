@@ -731,16 +731,18 @@ def build_training_tab(
         prepared = prepare_or_warn(arch_key, component_values)
         if prepared is None:
             return gr.Button(), gr.Button(), gr.Textbox()
-        run_cmd = list(prepared.run_cmd)
 
         if print_only:
             # Console and logs/print_command.txt, secrets redacted, as in v1.
-            print_command_and_toml(run_cmd, prepared.toml_path)
-            gr.Info(html.escape(redact_command(run_cmd), quote=False))
+            command = prepared.write()
+            print_command_and_toml(command.argv, command.toml_path)
+            gr.Info(html.escape(redact_command(command.argv), quote=False))
             return gr.Button(), gr.Button(), gr.Textbox()
 
         if not queue.launch_direct(
-            lambda: executor.execute_command(run_cmd=run_cmd, env=setup_environment())
+            lambda: executor.execute_command(
+                run_cmd=prepared.write().argv, env=setup_environment()
+            )
         ):
             gr.Warning(
                 "A queued run is running. Wait for it to end, or stop it from "

@@ -135,6 +135,42 @@ def test_runs_with_one_folder_have_their_own_toml_and_prompt_file(tab):
     ]
 
 
+def test_a_waiting_run_writes_no_file_until_it_starts(tab):
+    """The run TOML holds the keys typed in the form: a run that is removed, or
+    refused, must not leave one behind."""
+    queue, add, train, out = tab
+    add(output_name="one", huggingface_token=TOKEN, sample_prompts="a cat")
+    add(output_name="one", huggingface_token=TOKEN)  # refused: the same output
+    assert [e.toml_path for e in queue.snapshot().entries] == [""]
+    queue.remove(1)
+    assert [p for p in out.rglob("*") if p.is_file()] == []
+
+    add(output_name="two", huggingface_token=TOKEN)
+    queue.start()
+    eventually(lambda: FakeRunner.started, "the run to start")
+    train(False, output_name="direct")  # refused: a queued run is running
+    (written,) = [p for p in out.rglob("*") if p.is_file()]
+    assert queue.snapshot().entries[0].toml_path == str(written)
+    assert toml.load(written)["huggingface_token"] == TOKEN  # the trainer reads it
+
+
+def test_an_output_name_in_additional_parameters_counts(tab):
+    """They win over the form, so they say where the model is saved."""
+    queue, add, _train, out = tab
+    add(output_name="one", additional_parameters="--output_name shared")
+    add(output_name="two", additional_parameters="--output_name=shared")  # refused
+    add(output_name="shared")  # refused
+    add(output_name="shared", additional_parameters=f'--output_dir "{out}-2"')
+    assert [(e.name, e.output_dir) for e in queue.snapshot().entries] == [
+        ("shared", str(out)),
+        ("shared", f"{out}-2"),
+    ]
+    with patch.object(gr, "Warning") as warning:
+        add(additional_parameters="--output_name")
+    assert "Additional parameters" in warning.call_args.args[0]
+    assert len(queue.snapshot().entries) == 2
+
+
 def test_a_form_missing_a_required_field_adds_nothing(tab):
     queue, add, _train, _out = tab
     with patch.object(gr, "Warning") as warning:
