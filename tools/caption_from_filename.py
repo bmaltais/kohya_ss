@@ -1,5 +1,4 @@
 # Proposed by https://github.com/kainatquaderee
-import os
 import argparse
 import logging
 from pathlib import Path
@@ -56,7 +55,6 @@ def main(image_directory, output_directory, image_extension, text_extension):
 def create_gui(image_directory, output_directory, image_extension, text_extension):
     try:
         import gradio
-        import gradio.blocks as blocks
     except ImportError:
         print("gradio module is not installed. Please install it to use the GUI.")
         exit(1)

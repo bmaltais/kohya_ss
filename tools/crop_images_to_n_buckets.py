@@ -189,22 +189,10 @@ def save_resized_cropped_images(group, folder_name, group_number, avg_aspect_rat
     if not os.path.exists(folder_name):
         os.makedirs(folder_name)
 
-    # get the smallest size of the images
-    smallest_res = float("inf")
-    for img_path, _ in group:
-        image = cv2.imread(img_path)
-        cropped_image = center_crop_image(image, avg_aspect_ratio)
-        height, width = cropped_image.shape[:2]
-        image_res = height * width
-        if image_res < smallest_res:
-            smallest_res = image_res
-            small_height, small_width = height, width
-
-    # resize all images to the smallest resolution of the images in the group
+    # crop all images to the group's average aspect ratio
     for i, (img_path, aspect_ratio) in enumerate(group):
         image = cv2.imread(img_path)
         cropped_image = center_crop_image(image, avg_aspect_ratio)
-        # resized_image = cv2.resize(cropped_image, (small_width, small_height))
         if use_original_name:
             save_name = os.path.basename(img_path)
         else:
