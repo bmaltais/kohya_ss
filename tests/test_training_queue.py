@@ -5,10 +5,12 @@ sleep, and nothing here uses a POSIX-only signal or path (CI also runs Windows).
 
 import subprocess
 import sys
+import threading
 import time
 
 import pytest
 
+from kohya_gui import command_runner
 from kohya_gui_v2.run_preparation import PreparedRun
 from kohya_gui_v2.training_queue import (
     DuplicateRun,
@@ -116,6 +118,30 @@ def test_stop_marks_the_run_stopped_and_pauses_the_queue(queue, tmp_path):
     wait_state(queue, QueueState.OFF)
     assert status_of(queue, 2) is RunStatus.WAITING
     assert queue.stop_current() is False  # nothing is running now
+
+
+def test_a_stopped_run_is_not_reported_failed_however_fast_its_end_is_seen(
+    monkeypatch,
+):
+    """The waiting thread may see the process exit before `kill` returns."""
+    runner = command_runner.CommandRunner()
+    runner.start([sys.executable, "-c", "import time; time.sleep(60)"])
+    ends = []
+    waiter = threading.Thread(target=lambda: ends.append(runner.wait_for_end()))
+    waiter.start()
+    real_kill = command_runner.kill_process_tree
+
+    def kill_and_let_the_waiter_finish(pid):
+        killed = real_kill(pid)
+        waiter.join(timeout=WAIT_SECONDS)
+        return killed
+
+    monkeypatch.setattr(
+        command_runner, "kill_process_tree", kill_and_let_the_waiter_finish
+    )
+    assert runner.kill() is True
+    assert ends[0].stopped_by_user is True
+    assert ends[0].level == "info"
 
 
 def test_pause_lets_the_current_run_finish_and_holds_the_next(queue, tmp_path):

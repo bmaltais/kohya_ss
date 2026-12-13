@@ -225,9 +225,12 @@ class CommandRunner:
         """Kill the running command and its child processes. True if one was
         killed (the run then counts as stopped by the user)."""
         if self.is_running():
+            # Set before the kill: the waiting thread can see the process exit
+            # before this one goes on, and would report the run as failed.
+            self._stopped_by_user = True
             if kill_process_tree(self.process.pid):
-                self._stopped_by_user = True
                 return True
+            self._stopped_by_user = False
         else:
             self.process = None
             log.info("There is no running process to kill.")
