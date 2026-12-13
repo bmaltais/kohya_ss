@@ -151,7 +151,7 @@ def test_executor_logs_the_command_redacted(caplog, monkeypatch):
         def poll(self):
             return 0
 
-    monkeypatch.setattr("kohya_gui.class_command_executor.subprocess.Popen", FakePopen)
+    monkeypatch.setattr("kohya_gui.command_runner.subprocess.Popen", FakePopen)
     with caplog.at_level(logging.INFO):
         CommandExecutor().execute_command(
             run_cmd=["trainer", "--huggingface_token", HF_TOKEN]

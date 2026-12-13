@@ -26,7 +26,7 @@ from kohya_gui import (
     resize_lora_gui,
     svd_merge_lora_gui,
 )
-from kohya_gui.class_command_executor import kill_process_tree
+from kohya_gui.command_runner import kill_process_tree
 from kohya_gui.class_tool_runner import ToolRunner
 
 SLEEP_CMD = [sys.executable, "-c", "import time; time.sleep(30)"]
