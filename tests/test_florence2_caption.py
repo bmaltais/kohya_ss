@@ -107,7 +107,7 @@ def test_caption_written_during_the_run_is_kept(tool, tmp_path):
         patch.object(tool, "load_model", return_value=(None, None)),
         patch.object(tool, "generate_captions", captions),
     ):
-        tool.main([str(tmp_path)])
+        assert tool.main([str(tmp_path)]) == 0
     assert (tmp_path / "a.txt").read_text() == "mine"
 
 

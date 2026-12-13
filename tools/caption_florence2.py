@@ -169,10 +169,11 @@ def main(argv=None) -> int:
     log.info(f"Loading {args.model} on {device.type}")
     processor, model = load_model(args.model, device)
 
-    written = 0
+    written = readable = 0
     for start in range(0, len(todo), args.batch_size):
         batch = todo[start : start + args.batch_size]
         paths, pictures = read_images(batch)
+        readable += len(paths)
         if paths:
             captions = generate_captions(processor, model, pictures, TASKS[args.detail])
             for path, caption in zip(paths, captions):
@@ -186,7 +187,7 @@ def main(argv=None) -> int:
         log.info(f"{start + len(batch)}/{len(todo)} images")
 
     log.info(f"Wrote {written} captions for {len(todo)} images")
-    return 0 if written else 1
+    return 0 if readable else 1
 
 
 if __name__ == "__main__":
