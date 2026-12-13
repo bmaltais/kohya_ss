@@ -15,7 +15,7 @@ import gradio as gr
 import test_preset_commands as layer1
 import toml
 
-from kohya_gui_v2 import tab_builder
+from kohya_gui_v2 import run_preparation, tab_builder
 from kohya_gui_v2.ready_defaults import ARCH_DEFAULTS
 
 # smoke tab -> (kohya_gui_v2.tabs module, its tab function, the architecture the
@@ -101,9 +101,11 @@ def v2_argv(tab: str, merged: dict, accelerate: str) -> tuple[list[str], dict]:
         **v2_values(tab, merged),
     }
     captured = []
-    backend = replace(tab_builder.SD_SCRIPTS_BACKEND, launcher=[accelerate, "launch"])
+    backend = replace(
+        run_preparation.SD_SCRIPTS_BACKEND, launcher=[accelerate, "launch"]
+    )
     with (
-        patch.object(tab_builder, "SD_SCRIPTS_BACKEND", backend),
+        patch.object(run_preparation, "SD_SCRIPTS_BACKEND", backend),
         patch.object(
             tab_builder,
             "print_command_and_toml",

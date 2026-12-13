@@ -20,7 +20,7 @@ from conftest import (
 
 from kohya_gui import textual_inversion_gui
 from kohya_gui_v2.config_io import build_run_config
-from kohya_gui_v2.tab_builder import with_prompt_file
+from kohya_gui_v2.run_preparation import with_prompt_file
 from kohya_gui_v2.tabs.textual_inversion_fields import (
     TEXTUAL_INVERSION_REGISTRY,
     derive,

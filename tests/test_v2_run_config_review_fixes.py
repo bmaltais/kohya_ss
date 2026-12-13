@@ -16,12 +16,12 @@ from smoke import commands
 from test_v2_v1_parity import TABS, run_toml
 
 from kohya_gui.common_gui import resolve_lr_warmup_steps
-from kohya_gui_v2.tab_builder import (
+from kohya_gui_v2.run_preparation import (
     missing_required_fields,
-    strip_path_values,
     with_prompt_file,
     write_run_toml,
 )
+from kohya_gui_v2.tab_builder import strip_path_values
 
 DATA = layer1.REPO_ROOT / "tests" / "smoke" / "fixtures" / "img with spaces"
 
