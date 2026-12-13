@@ -3,7 +3,7 @@ import threading
 
 import gradio as gr
 
-from .class_command_executor import kill_process_tree
+from .command_runner import kill_process_tree
 
 
 class ToolRunner:

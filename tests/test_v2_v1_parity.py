@@ -12,11 +12,11 @@ import pytest
 
 from kohya_gui_v2.accelerate_launch_fields import LAUNCHER_ONLY_DYNAMO_BACKEND
 from kohya_gui_v2.config_io import build_run_config
-from kohya_gui_v2.tab_builder import (
+from kohya_gui_v2.run_preparation import (
     _accelerate_launch_flags,
     image_folder_layout_ok,
-    input_set_updates,
 )
+from kohya_gui_v2.tab_builder import input_set_updates
 from kohya_gui_v2.tabs.anima_lllite_derivations import derive as derive_lllite
 from kohya_gui_v2.tabs.anima_lllite_fields import ANIMA_LLLITE_REGISTRY
 from kohya_gui_v2.tabs.dreambooth_derivations import derive as derive_dreambooth
