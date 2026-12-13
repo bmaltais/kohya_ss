@@ -18,6 +18,19 @@ files this one saves.
 4. **Open** in the Configuration File section loads a saved `.toml`, or a `.json` from the classic GUI. After opening a `.json`, **Save** writes a `.toml` next to it.
 5. **Print training command** shows what would run. **Start training** runs it.
 
+## Train several configurations one after another
+
+To leave several trainings to run overnight, queue them from the tabs and start the queue once:
+
+1. Fill in a training tab and press **Add to queue** (next to Start training). The run is frozen as it is now: editing the form afterwards does not change it, and the run keeps its own settings file (`config_<type>_v2-<time>.toml`) and sample prompts file in the output folder. The dataset files are read when the run starts, not when it is added.
+2. Repeat on this or any other tab. A run is refused when a queued run already saves the same **Output name** in the same folder, because the second would overwrite the first's models: change the output name.
+3. Open the **Queue** tab and press **Start queue**. The runs go in the order they were added, including runs added while it works, and no browser has to stay open. When nothing is left the queue turns itself off: a run added the next day waits for **Start queue**.
+4. **Pause after this run** lets the current run finish and holds the next. **Stop current run** kills it (marked Stopped) and pauses the queue. **Remove** drops a waiting run, **Clear finished** empties the finished ones from the list.
+
+A run that fails (a non-zero exit code, or a command that cannot start) is marked Failed with its exit code, the last lines of its log go to the console and `setup.log`, and the queue goes on with the next run. While a queued run is running, **Start training** on a tab warns and starts nothing; the queue waits for a training started with Start training to end.
+
+The queue lives in memory only (a command can hold a token, so nothing about it is saved): closing the GUI loses the runs that are waiting. The run files in the output folders stay, and **Open** on one reloads its settings.
+
 The rest of this page is for people who work on the code.
 
 ## Aids and tools from v1
