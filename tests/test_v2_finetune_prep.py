@@ -10,6 +10,7 @@ import sys
 
 import gradio as gr
 import pytest
+from PIL import Image
 from test_preset_commands import SD_SCRIPTS, Parsers, cli_problems
 
 from kohya_gui.class_tool_runner import ToolRunner
@@ -210,6 +211,20 @@ def test_the_real_script_drops_stale_entries(tmp_path):
         os.path.join(folder, "b.png"),
     ]  # absolute keys, the folder name has a space
     assert keys[os.path.join(folder, "a.png")] == {"caption": "caption of a"}
+
+
+def test_the_real_script_lists_a_jxl_image(tmp_path):
+    """sd-scripts reads .jxl only through the pillow_jxl plug-in (#3233)."""
+    folder = make_folder(tmp_path, names=("a",))
+    Image.new("RGB", (8, 8)).save(os.path.join(folder, "b.jxl"))
+    with open(os.path.join(folder, "b.txt"), "w", encoding="utf-8") as f:
+        f.write("caption of b")
+
+    result = prepare_metadata(folder, str(tmp_path), ".txt", "", ToolRunner())
+
+    assert result.path, result.message
+    keys = json.loads((tmp_path / "meta_cap.json").read_text(encoding="utf-8"))
+    assert os.path.join(folder, "b.jxl") in keys
 
 
 # --- the accordion on the tab -------------------------------------------------
