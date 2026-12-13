@@ -1,11 +1,24 @@
-# kohya_gui_v2 (preview)
+# The GUI (`kohya_gui_v2`)
 
-`kohya_gui_v2` is a parallel, in-development GUI that re-implements the six
-training tabs (LoRA, DreamBooth, Finetune, Textual Inversion, LeCo, Anima
-LLLite) on a declarative field-registry pattern instead of six independently
-hand-written, copy-pasted modules. It ships alongside the existing
-`kohya_gui.py` / `kohya_gui/` GUI, which remains untouched and fully
-supported -- v2 is currently a preview, not a replacement.
+`kohya_gui.py` opens this GUI. Its six training tabs (LoRA, DreamBooth,
+Finetune, Textual Inversion, LeCo, Anima LLLite) live in `kohya_gui_v2/` and
+are built from a registry of fields instead of six hand-written modules.
+
+The classic GUI (v1, the tabs in `kohya_gui/`) opens with `--classic`, for
+example `gui-uv.bat --classic` or `./gui-uv.sh --classic`. It stays for at least
+one release after the switch. Both read `config.toml`, and this GUI opens the
+`.json` files the classic one saved. The classic GUI cannot open the `.toml`
+files this one saves.
+
+## Using it
+
+1. Pick the tab for what you train, then the **Architecture** (SD 1.5, SDXL, Flux and so on). Only the settings that architecture uses are shown.
+2. Fill in **Essentials**, the open section: model, images, output folder and the few settings you usually change. The other sections are closed and hold working defaults.
+3. Looking for a setting? Type part of its name in **Filter parameters**. Esc brings the page back.
+4. **Open** in the Configuration File section loads a saved `.toml`, or a `.json` from the classic GUI. After opening a `.json`, **Save** writes a `.toml` next to it.
+5. **Print training command** shows what would run. **Start training** runs it.
+
+The rest of this page is for people who work on the code.
 
 ## Aids and tools from v1
 
@@ -18,6 +31,54 @@ v2 calls v1's own widgets for these, so they behave as in v1 (`kohya_gui_v2/aids
 - **Tensorboard** Start/Stop (LoRA, DreamBooth, Finetune, Textual Inversion) reads the Logging directory field.
 - **Architecture suggestion**: a line under the toolbar when the pretrained model's file or repo name names another architecture (`kohya_gui_v2/arch_suggestion.py`, one rule table). It never changes the dropdown.
 - **LR warmup**: `lr_warmup_steps` takes a whole number of steps or a fraction of the training steps (sd-scripts reads a float as a ratio), so v1's separate warmup percent has no field in v2. A v1 `.json` that sets it still imports as before.
+
+## config.toml
+
+v2 reads the same `config.toml` as v1 (copy `config example.toml`, see the
+README), with the same `[section]` keys: `[folders] output_dir`, `[basic]
+learning_rate`, `[model] train_data_dir`, `[accelerate_launch]`, `[samples]`,
+`[huggingface]`, `[metadata]`, `[advanced]` and the per-architecture sections
+(`[sdxl]`, `[sd3]`, `[flux1]`, `[anima]`, `[lumina]`, `[hunyuan_image]`; Anima
+LLLite and LeCo have their own). A key the file leaves out keeps the form's
+ready-to-train value. The code is `kohya_gui_v2/config_defaults.py`, which
+reuses the importer of v1's JSON presets (`legacy_import.py`).
+
+- Values are v2's: `lr_warmup` (a percent) becomes `lr_warmup_steps` (a fraction
+  of the steps), `epoch` becomes `max_train_epochs`, `xformers = "sdpa"` ticks
+  SDPA and unticks xformers.
+- A per-architecture section fills the form when that architecture is picked
+  (the default one at start). A value you changed is kept on a switch.
+- A key that does not fit its field (a wrong type, a choice the dropdown lacks)
+  is logged once by name, and the field keeps its default.
+- Each tab reads only the keys its v1 tab reads: `[basic] max_train_steps` does
+  not change LeCo, whose steps are in `[training]`.
+- Save and Open compare with the field's own default, never with config.toml,
+  so a saved file reopens the same whatever config.toml says.
+- Not carried over: keys v1 only uses to list folders (`output_dir`,
+  `logging_dir`, `reg_data_dir`, `train_data_dir`, `config_dir`,
+  `advanced.log_tracker_config_dir`), `advanced.noise_offset_type`,
+  `huggingface.resume_from_huggingface`, `model.sdxl`, Finetune's
+  `folders.reg_data_dir`, and the keys of a v1 setting v2's tab has no field for.
+  The full table, with each reason, is `NOT_CARRIED` in `config_defaults.py`; a test
+  fails when v1 reads a key that is neither carried nor in it.
+
+## Additional parameters
+
+LoRA, DreamBooth, Finetune and Textual Inversion have v1's **Additional
+parameters** box (Advanced section), for sd-scripts options the form has no
+field for. LeCo and Anima LLLite do not, as in v1.
+
+- The arguments go at the end of the trainer command, after `--config_file`, so
+  they win over the TOML as in v1. They are never in the run TOML.
+- Save and Open keep the text; so do v1 `.json` files, presets and
+  `advanced.additional_parameters` in config.toml.
+- Text is split on spaces; a quote (`"` or `'`) keeps what it holds as one
+  argument (`--x "a b"`), and a backslash stays as typed (`C:\my dir`). The same
+  parser (`kohya_gui/extra_args.py`) splits Extra accelerate launch arguments, in
+  v1 and v2. An unclosed quote shows a message and starts no run.
+- A secret flag typed there (`--wandb_api_key`, `--huggingface_token`, ...) is
+  hidden in the printed command, the logs and `logs/print_command.txt`, and Save
+  leaves it out (v1's Save too).
 
 ## Regenerating the field specs
 
@@ -34,16 +95,14 @@ the live parsers and the gap analysis.
 ## Launching
 
 ```
-uv run python kohya_gui_v2.py --headless
+uv run python kohya_gui.py --headless
 ```
 
-The launcher shares its code with `kohya_gui.py` (`kohya_gui/launcher_common.py`):
-the same flags with the same meaning (`--config`, `--listen`, `--username`,
-`--password`, `--server_port`, `--inbrowser`, `--share`, `--do_not_share`,
-`--root_path`, `--headless`, `--language`, `--do_not_use_shell`, `--debug`), the
-same startup (offline asset patches, headless recommendation, proxy bypass for
-the local startup check) and the same warning when `--listen` binds a
-non-local address or `--share` is used without `--username` and `--password`.
+The classic GUI (`kohya_gui/classic_ui.py`) starts through the same code
+(`kohya_gui/launcher_common.py`): the same flags with the same meaning, the same
+startup (offline asset patches, headless recommendation, proxy bypass for the
+local startup check) and the same warning when `--listen` binds a non-local
+address or `--share` is used without `--username` and `--password`.
 All six training tabs render, plus v1's own
 Settings and About tabs.
 
@@ -123,8 +182,9 @@ files directly, alongside `.toml`:
   registry) is **not** silently dropped -- it's surfaced as a GUI warning
   ("Ignored legacy keys not recognized by v2: ...") so the user knows their
   preset wasn't imported byte-perfect.
-- Saving after opening a `.json` always writes a `.toml` -- v2 never writes
-  JSON. The original `.json` preset is untouched.
+- Saving after opening a `.json` always writes the `.toml` next to it -- v2 never writes
+  JSON. The original `.json` preset is untouched, and an existing `.toml` of that
+  name is not replaced unless its path is typed.
 
 `tools/convert_presets_to_toml.py` batch-converts every file under
 `presets/**/*.json` to a sibling `.toml`, using the exact same
@@ -136,7 +196,7 @@ to preview what would be converted, or without `--dry-run` to write the
 
 ## Where v2 differs from v1 on purpose
 
-v1 (`kohya_gui/`) has since fixed most of the defects the first equivalence
+The classic GUI (v1, `kohya_gui/`) has since fixed most of the defects the first equivalence
 runs found (LeCo `prompts_file` on the command line, the LoRA `lr_warmup_steps`
 formula, dead keys such as DreamBooth `split_mode` and Textual Inversion
 `epoch`), and v2 carries v1's later trainer fixes (`max_token_length` 75 and

@@ -15,7 +15,6 @@ import contextlib
 import html
 import json
 import os
-import shlex
 import time
 from collections import OrderedDict
 from collections.abc import Callable
@@ -37,6 +36,7 @@ from kohya_gui.common_gui import (
     validate_folder_path,
     verify_image_folder_pattern,
 )
+from kohya_gui.extra_args import extra_args_problem, split_extra_args
 from kohya_gui.redaction import is_secret_key, redact_command
 
 from .aids import (
@@ -51,6 +51,7 @@ from .aids import (
 )
 from .arch_suggestion import suggestion_notice
 from .builder import build_components, initial_value
+from .config_defaults import config_defaults
 from .config_io import build_run_config, load_config, save_config
 from .controls import BIG_RANK_FIELDS, slider_maximum
 from .essentials import ESSENTIALS, ESSENTIALS_SECTION
@@ -96,14 +97,11 @@ def _accelerate_launch_flags(values: dict) -> list:
     if values.get("dynamo_use_dynamic"):
         flags.append("--dynamo_use_dynamic")
 
-    extra_args = values.get("extra_accelerate_launch_args") or ""
-    if extra_args:
-        for arg in extra_args.replace('"', "").split():
-            flags.append(shlex.quote(arg))
+    flags += split_extra_args(values.get("extra_accelerate_launch_args"))
 
     gpu_ids = values.get("gpu_ids") or ""
     if gpu_ids:
-        flags += ["--gpu_ids", shlex.quote(gpu_ids)]
+        flags += ["--gpu_ids", gpu_ids]
 
     main_process_port = int(values.get("main_process_port") or 0)
     if main_process_port > 0:
@@ -111,7 +109,7 @@ def _accelerate_launch_flags(values: dict) -> list:
 
     mixed_precision = values.get("mixed_precision")
     if mixed_precision:
-        flags += ["--mixed_precision", shlex.quote(mixed_precision)]
+        flags += ["--mixed_precision", mixed_precision]
 
     if values.get("multi_gpu"):
         flags.append("--multi_gpu")
@@ -259,13 +257,33 @@ def pick_save_path(path: str, save_as: bool, headless: bool) -> str:
     is at the machine: headless never opens one (v1 hides the buttons), it
     needs a typed path."""
     if path and not save_as:
-        return path
+        return _toml_beside_json(path)
     if headless:
         gr.Warning("Headless: type the config file path to save to.")
         return ""
-    return get_saveasfile_path(
-        path, defaultextension=".toml", extension_name="TOML files (*.toml)"
+    return _toml_beside_json(
+        get_saveasfile_path(
+            path, defaultextension=".toml", extension_name="TOML files (*.toml)"
+        )
     )
+
+
+def _toml_beside_json(path: str) -> str:
+    """`path`, or for a classic `.json` config the `.toml` next to it: Save writes
+    TOML, and neither GUI could read a `.json` holding it. An existing `.toml` is
+    not replaced unasked: "" and a warning."""
+    stem, ext = os.path.splitext(path or "")
+    if ext.lower() != ".json":
+        return path
+    target = f"{stem}.toml"
+    if os.path.exists(target):
+        gr.Warning(
+            f"Not saved: {target} already exists. To replace it, put that path in "
+            "the config file box and save again."
+        )
+        return ""
+    gr.Info(f"Saving to {target}. The .json file is not changed.")
+    return target
 
 
 def pick_open_path(path: str, headless: bool) -> str:
@@ -450,11 +468,13 @@ def build_training_tab(
         # the right `visible` and the first page load already shows only what
         # the default architecture uses.
         arch_default = architecture.value
+        # What config.toml sets: the form starts with it (a v1 file carries over).
+        from_config = config_defaults(config, training_type, arch_choices, arch_default)
         initial_specs = [s for s in registry if s.name != "architecture"]
         initial_raw = resolve_values(
             initial_specs,
             arch_default,
-            {s.name: initial_value(s, config) for s in initial_specs},
+            {s.name: initial_value(s, from_config.initial) for s in initial_specs},
         )
         initial_visible = field_visibility(initial_specs, arch_default, initial_raw)
 
@@ -534,7 +554,7 @@ def build_training_tab(
                             with field_ctx:
                                 built = build_components(
                                     single,
-                                    config=config,
+                                    overrides=from_config.initial,
                                     elem_id_prefix=f"v2_{training_type}",
                                     elem_classes=["v2-field"]
                                     + (
@@ -747,7 +767,7 @@ def build_training_tab(
     # They go only to fields still at the previous architecture's value, so the
     # tab remembers the architecture it is on: the pick sets it, and Open (which
     # fires no `.input`) sets it to the loaded file's.
-    arch_sets = registry["architecture"].on_input_set
+    arch_sets = from_config.arch_sets
     arch_targets = (
         sorted({n for sets in arch_sets.values() for n in sets}) if arch_sets else []
     )
@@ -844,6 +864,17 @@ def build_training_tab(
                 "docs/image_folder_structure.md; the log lists what was found."
             )
             return gr.Button(), gr.Button(), gr.Textbox()
+        problem = extra_args_problem(
+            {
+                "Additional parameters": values.get("additional_parameters"),
+                "Extra accelerate launch arguments": values.get(
+                    "extra_accelerate_launch_args"
+                ),
+            }
+        )
+        if problem:
+            gr.Warning(problem)
+            return gr.Button(), gr.Button(), gr.Textbox()
         run_config = build_run_config(
             registry,
             values,
@@ -873,11 +904,13 @@ def build_training_tab(
             SD_SCRIPTS_BACKEND.config_file_flag,
             toml_path,
         ]
+        # Last, so they win over the TOML, as in v1.
+        run_cmd += split_extra_args(values.get("additional_parameters"))
 
         if print_only:
             # Console and logs/print_command.txt, secrets redacted, as in v1.
             print_command_and_toml(run_cmd, toml_path)
-            gr.Info(redact_command(run_cmd))
+            gr.Info(html.escape(redact_command(run_cmd), quote=False))
             return gr.Button(), gr.Button(), gr.Textbox()
 
         executor.execute_command(run_cmd=run_cmd, env=setup_environment())

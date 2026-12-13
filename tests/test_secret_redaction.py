@@ -76,9 +76,9 @@ def test_secret_key_matching_spares_unrelated_token_settings():
 
 def _argv_like_additional_parameters(text):
     """What run_cmd_advanced_training builds from the additional-parameters box."""
-    import shlex
+    from kohya_gui.extra_args import split_extra_args
 
-    return ["python", "train.py"] + [shlex.quote(arg) for arg in text.split()]
+    return ["python", "train.py"] + split_extra_args(text)
 
 
 def test_redact_command_hides_secrets_whatever_the_shell_quoting(capsys, tmp_path):
@@ -129,9 +129,8 @@ def test_print_command_and_toml_redacts_quoted_secret_argument(tmp_path, capsys)
 
 
 def test_redact_command_hides_a_quoted_secret_that_starts_with_dashes():
-    # Greptile on #3673: additional parameters are shlex.quoted word by word, so a
-    # password like `--MySecret!` arrives as `'--MySecret!'`. Unquoted it looks like
-    # a flag, but shlex.quote never quotes a plain `--flag`: it is the value.
+    # Greptile on #3673: a password like `--MySecret!` looks like a flag, but it is
+    # not an option name (letters, digits, `_` and `-`): it is the value.
     from kohya_gui.redaction import REDACTED, redact_command
 
     shown = redact_command(_argv_like_additional_parameters("--password --MySecret!"))

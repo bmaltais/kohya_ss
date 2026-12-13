@@ -1,7 +1,7 @@
 /*
  * kohya_gui_v2 additions ONLY. Shared chrome (tooltip reveal, folder-button
  * style, .styler/.ver-class fixes) lives once in assets/style.css and is
- * loaded ahead of this file by kohya_gui_v2.py -- do not re-derive it here.
+ * loaded ahead of this file by kohya_gui.py -- do not re-derive it here.
  *
  * v2 introduces no new typography, accent color, or theme: it reuses
  * gr.themes.Default() untouched, same as the legacy GUI. The only new

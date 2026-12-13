@@ -6,6 +6,7 @@ param missing from the fixture (newer fields) with a type-appropriate
 default so the call succeeds without a live Gradio session.
 """
 
+import importlib.util
 import json
 import inspect
 import os
@@ -208,3 +209,14 @@ def run_train_model_and_load_saved_json(gui_module, kwargs: dict) -> dict:
         assert len(json_files) == 1, f"expected exactly one .json, got {json_files}"
         with open(os.path.join(tmpdir, json_files[0]), encoding="utf-8") as f:
             return json.load(f)
+
+
+def load_launcher():
+    """The root `kohya_gui.py`, loaded by path: `import kohya_gui` is the package."""
+    spec = importlib.util.spec_from_file_location(
+        "kohya_gui_launcher",
+        os.path.join(os.path.dirname(__file__), "..", "kohya_gui.py"),
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module

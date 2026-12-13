@@ -43,7 +43,7 @@ PRs target `dev`. `master` moves only at a release (see the `release` skill). `F
 
 - Python 3.11 (`pyproject.toml`). Dependencies live in `pyproject.toml` and `uv.lock` only. After changing a pin, run `uv lock` and commit both files.
 - Torch builds are `uv` dependency groups: `cuda` and `macos` (default), `rocm` and `xpu` (opt-in).
-- `kohya_gui.py` is the launcher. It shares a name with the `kohya_gui/` package, so code that loads it dynamically (see `tests/test_allowed_paths.py`) imports it by file path.
+- `kohya_gui.py` is the launcher. It opens the GUI in `kohya_gui_v2/`, or the classic one (`kohya_gui/classic_ui.py`) with `--classic`. It shares a name with the `kohya_gui/` package, so code that loads it dynamically (see `load_launcher` in `tests/conftest.py`) imports it by file path.
 - `config.toml` is the user's file (gitignored, may hold a token). `config example.toml` is the tracked template. Copy it, do not edit it in place.
 
 ## Verification

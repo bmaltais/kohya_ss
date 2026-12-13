@@ -10,6 +10,7 @@ these: a key v2 emits at its default (`max_token_length=75`) passes there.
 
 import pytest
 
+from kohya_gui_v2.accelerate_launch_fields import LAUNCHER_ONLY_DYNAMO_BACKEND
 from kohya_gui_v2.config_io import build_run_config
 from kohya_gui_v2.tab_builder import (
     _accelerate_launch_flags,
@@ -90,7 +91,9 @@ def test_max_token_length_legacy_string_value():
 
 # 3. dynamo_backend (v1 f993149e): "no" is not a parser choice; omit it from the
 # TOML, accelerate launch still gets it.
-@pytest.mark.parametrize("tab", tabs_with("dynamo_backend"))
+@pytest.mark.parametrize(
+    "tab", sorted(set(tabs_with("dynamo_backend")) - LAUNCHER_ONLY_DYNAMO_BACKEND)
+)
 def test_dynamo_backend_no_is_omitted_from_the_toml(tab):
     assert "dynamo_backend" not in run_toml(tab, dynamo_backend="no")
     assert run_toml(tab, dynamo_backend="inductor")["dynamo_backend"] == "inductor"
@@ -105,6 +108,10 @@ def test_dynamo_backend_tabs_are_covered():
     assert {"lora", "dreambooth", "finetune", "textual_inversion"} <= set(
         tabs_with("dynamo_backend")
     )
+    # LeCo and Anima LLLite do not declare it: a launcher flag only (never in the TOML)
+    assert LAUNCHER_ONLY_DYNAMO_BACKEND <= set(tabs_with("dynamo_backend"))
+    for tab in LAUNCHER_ONLY_DYNAMO_BACKEND:
+        assert "dynamo_backend" not in run_toml(tab, dynamo_backend="inductor")
 
 
 # 2. Anima attn_mode (v1 84a63809, GH #3590): anima_train.py and

@@ -151,6 +151,10 @@ PLACEHOLDERS = {
     "mid_lr_weight": "(Optional) eg: 0.5",
     "block_lr_zero_threshold": "(Optional) eg: 0.1",
     "in_dims": "(Optional) eg: [4,0,0,0,4]",
+    "additional_parameters": (
+        "(Optional) Use to provide additional parameters not handled by the GUI. "
+        'Eg: --some_parameters "value"'
+    ),
     "extra_accelerate_launch_args": "eg: --same_network --machine_rank 4",
     "gpu_ids": "eg: 0,1",
     "t5xxl_device": "eg: cuda:0",

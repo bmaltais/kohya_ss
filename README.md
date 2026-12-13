@@ -52,6 +52,7 @@ Windows and Linux (NVIDIA CUDA, AMD ROCm, Intel Arc) are supported, as is Linux 
 - [License](#license)
 - [Change History](#change-history)
   - [Upcoming release (dev)](#upcoming-release-dev)
+  - [v28.0.0](#v2800)
   - [v27.1.0](#v2710)
   - [v27.0.0](#v2700)
   - [v26.0.0](#v2600)
@@ -159,68 +160,29 @@ The public GitHub `README.md` may still use marketing badges; the **in-app About
 
 ## Custom Path Defaults with `config.toml`
 
-The GUI supports a configuration file named `config.toml` that allows you to set default paths for many of the input fields. This is useful for avoiding repetitive manual selection of directories every time you start the GUI.
+`config.toml` holds your own default values. The GUI reads it at start and fills in the fields, so you do not have to pick the same folders each time.
 
-**Purpose of `config.toml`:**
+1. Copy `config example.toml` in the `kohya_ss` folder and name the copy `config.toml`.
+2. Open it in a text editor and change the values you want. Delete the lines you do not need: those fields keep the GUI's own default.
+3. Restart the GUI.
 
-*   Pre-fill default directory paths for pretrained models, datasets, output folders, LoRA models, etc.
-*   Streamline your workflow by having the GUI remember your preferred locations.
-
-**How to Use and Customize:**
-
-1.  **Create your configuration file:**
-    *   In the root directory of the `kohya_ss` repository, you'll find a file named `config example.toml`.
-    *   Copy this file and rename the copy to `config.toml`. This `config.toml` file will be automatically loaded when the GUI starts.
-2.  **Edit `config.toml`:**
-    *   Open `config.toml` with a text editor.
-    *   The file uses TOML (Tom's Obvious, Minimal Language) format, which consists of `key = "value"` pairs.
-    *   Modify the paths for the keys according to your local directory structure.
-    *   **Important:**
-        *   Use absolute paths (e.g., `C:/Users/YourName/StableDiffusion/Models` or `/home/yourname/sd-models`).
-        *   Alternatively, you can use paths relative to the `kohya_ss` root directory.
-        *   Ensure you use forward slashes (`/`) for paths, even on Windows, as this is generally more compatible with TOML and Python.
-        *   Make sure the specified directories exist on your system.
-
-**Structure of `config.toml`:**
-
-The `config.toml` file can have several sections, typically corresponding to different training modes or general settings. Common keys you might want to set include:
-
-*   `model_dir`: Default directory for loading base Stable Diffusion models.
-*   `lora_model_dir`: Default directory for saving and loading LoRA models.
-*   `output_dir`: Default base directory for training outputs (images, logs, model checkpoints).
-*   `dataset_dir`: A general default if you store all your datasets in one place.
-*   Specific input paths for different training tabs like Dreambooth, Finetune, LoRA, etc. (e.g., `db_model_dir`, `ft_source_model_name_or_path`).
-
-**Example Configurations:**
-
-Here's an example snippet of what your `config.toml` might look like:
+Values belong to a section, such as `[folders]`. `config example.toml` lists the sections and keys. For example:
 
 ```toml
-# General settings
-model_dir = "C:/ai_stuff/stable-diffusion-webui/models/Stable-diffusion"
-lora_model_dir = "C:/ai_stuff/stable-diffusion-webui/models/Lora"
-vae_dir = "C:/ai_stuff/stable-diffusion-webui/models/VAE"
-output_dir = "C:/ai_stuff/kohya_ss_outputs"
-logging_dir = "C:/ai_stuff/kohya_ss_outputs/logs"
+[model]
+models_dir = "C:/ai/models"
+train_data_dir = "C:/ai/datasets/my_lora/img"
 
-# Dreambooth specific paths
-db_model_dir = "C:/ai_stuff/stable-diffusion-webui/models/Stable-diffusion"
-db_reg_image_dir = "C:/ai_stuff/datasets/dreambooth_regularization_images"
-# Add other db_... paths as needed
+[folders]
+output_dir = "C:/ai/outputs"
+reg_data_dir = "C:/ai/datasets/regularization"
+logging_dir = "C:/ai/outputs/logs"
 
-# Finetune specific paths
-ft_model_dir = "C:/ai_stuff/stable-diffusion-webui/models/Stable-diffusion"
-# Add other ft_... paths as needed
-
-# LoRA / LoCon specific paths
-lc_model_dir = "C:/ai_stuff/stable-diffusion-webui/models/Stable-diffusion" # Base model for LoRA training
-lc_output_dir = "C:/ai_stuff/kohya_ss_outputs/lora"
-lc_dataset_dir = "C:/ai_stuff/datasets/my_lora_project"
-# Add other lc_... paths as needed
-
-# You can find a comprehensive list of all available keys in the `config example.toml` file.
-# Refer to it to customize paths for all supported options in the GUI.
+[basic]
+learning_rate = 0.0001
 ```
+
+Use forward slashes (`/`) in paths, on Windows too. A path is either absolute or relative to the `kohya_ss` folder.
 
 **Using a Custom Config File Path:**
 
@@ -228,8 +190,6 @@ If you prefer to name your configuration file differently or store it in another
 
 *   On Windows: `gui-uv.bat --config D:/my_configs/kohya_settings.toml`
 *   On Linux/macOS: `./gui-uv.sh --config /home/user/my_configs/kohya_settings.toml`
-
-By effectively using `config.toml`, you can significantly speed up your training setup process. Always refer to the `config example.toml` for the most up-to-date list of configurable paths.
 
 ## Server Options
 
@@ -394,33 +354,28 @@ This entry collects what is on the `dev` branch. The version number is set when 
 
 Nothing yet.
 
-### v27.1.0
+### v28.0.0
 
 **Read before you update**
-- **TensorBoard is no longer open to the network.** It listens only on `127.0.0.1`, or on the `--listen` address when you give one. `TENSORBOARD_HOST` overrides both. TensorBoard has no login: `--username` and `--password` protect only the GUI. When the GUI listens on a network address, set `TENSORBOARD_HOST=127.0.0.1` and reach TensorBoard through an SSH tunnel, unless everyone on that network may see your logs (#3682).
+- **The new GUI is now the default.** `gui-uv.sh`, `gui-uv.bat` and the Docker image open it. Each tab opens on the settings you need first, you can filter settings by name, and only the settings of the chosen architecture show. See [docs/gui_v2.md](docs/gui_v2.md).
+- **The classic GUI is still there.** Add `--classic`: `gui-uv.bat --classic` or `./gui-uv.sh --classic`. If something is missing or worse in the new GUI, please open an issue.
+- **Your saved `.json` configs open in the new GUI.** It saves `.toml` files, which the classic GUI cannot open. Your `.json` files are not changed.
+- `kohya_gui_v2.py`, the start command of the preview, is gone. Use the normal start command.
+- With `--language`, fewer labels are translated than in the classic GUI, because many labels changed.
 
-**New**
-- **Preview of a new GUI.** Start it with `uv run python kohya_gui_v2.py`. Each tab opens on the settings you need first, you can filter settings by name, only the settings of the chosen architecture show, and it opens your saved `.json` configs. `kohya_gui.py` stays the default GUI. See [docs/gui_v2.md](docs/gui_v2.md).
-- The LoRA merge and resize tabs have a Stop button (#2842).
-- The LoRA merge tabs accept negative ratios, to subtract a LoRA (#3043). They also warn when a selected LoRA has a ratio of 0, which has no effect.
-
-**Security**
-- fsspec 2026.9.0 fixes a high-severity advisory (#3653).
-- A Hugging Face token or Weights & Biases key is also hidden in the log when it was typed with quotes (#3673).
+**Fixed in the new GUI since the v27.1.0 preview**
+- **Save no longer overwrites a `.json` config you opened.** It writes a `.toml` next to it. In the preview, the `.json` file ended up holding TOML, which neither GUI could open (#3686). To repair such a file, change its extension to `.toml`.
+- It reads your `config.toml` defaults (#3687).
+- It has the Additional parameters box. Opening a `.json` config or preset that uses it dropped those settings (#3688).
 
 **Fixed**
-- Start tensorboard works again. In v27.0.0 it failed with `No module named 'pkg_resources'` (#3679).
-- Start tensorboard says why it could not start (an empty or missing logging folder, a port already in use) instead of reporting that it did. All tabs share one TensorBoard (#3682).
-- The GUI waits up to 20 seconds for its own first page. Gradio gave up after 3 seconds, which on some PCs stopped the start with "When localhost is not accessible, a shareable link must be created" (#3655). A proxy set only in the Windows settings no longer gets in the way either.
-- Anima LLLite training no longer fails with "Unsupported attention mode: None" (#3661).
-- A fraction in LR warmup steps, such as 0.1, is used as a share of the training steps. It used to become 0, so there was no warmup (#3674).
-- Resize LoRA asks for an output file when it is empty, and the merge and resize tabs no longer report success when the script failed (#2804, #3654).
-- Merge LoRA (SVD) ignores empty slots when it balances the ratios (#3673).
-- Convert to LCM works when the output path is the model's own path (#3666).
-- Five shipped presets no longer replace your folders and model paths with someone else's (#3680).
+- Additional parameters and Extra accelerate launch arguments keep a quoted value together (`--name "my run"`) and keep Windows paths as typed (#3688).
+- A Weights & Biases key or Hugging Face token typed in Additional parameters is no longer saved in the config file (#3688). If you shared a config that has one, replace the key.
+- `--debug` shows debug messages again. It had no effect (#3686).
 
-**Dependencies**
-- tensorboard 2.19 to 2.22, protobuf 5.29 to 6.33 and wandb 0.18 to 0.28 (#3682).
+### v27.1.0
+
+See the [v27.1.0 release notes](https://github.com/bmaltais/kohya_ss/releases/tag/v27.1.0).
 
 ### v27.0.0
 
