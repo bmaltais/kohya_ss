@@ -4,11 +4,9 @@ Real small .jxl files written with Pillow; no model, no GPU, no browser.
 """
 
 import json
-import os
 import subprocess
 import sys
 import tempfile
-from types import SimpleNamespace
 
 import pytest
 from gradio.context import LocalContext
@@ -17,7 +15,7 @@ from gradio.processing_utils import _check_allowed
 from PIL import Image
 
 from conftest import _REPO_ROOT
-from kohya_gui import image_formats, kontext_manual_caption_gui, manual_caption_gui
+from kohya_gui import kontext_manual_caption_gui, manual_caption_gui
 from kohya_gui.common_gui import add_pre_postfix, setup_environment
 from kohya_gui.image_formats import IMAGE_EXTENSIONS, browser_preview, is_image_file
 from kohya_gui_v2.tabs.dreambooth_derivations import _count_dataset_steps
