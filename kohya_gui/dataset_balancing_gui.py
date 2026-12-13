@@ -5,6 +5,7 @@ from easygui import msgbox, boolbox
 from .common_gui import get_folder_path, scriptdir, list_dirs, create_refresh_button
 
 from .custom_logging import setup_logging
+from .image_formats import IMAGE_EXTENSIONS, is_image_file
 
 # Set up logging
 log = setup_logging()
@@ -34,18 +35,14 @@ def dataset_balancing(concept_repeats, folder, insecure):
             files = os.listdir(os.path.join(folder, subdir))
 
             # Filter the list to include only image files
-            image_files = [
-                f
-                for f in files
-                if f.endswith((".jpg", ".jpeg", ".png", ".gif", ".webp"))
-            ]
+            image_files = [f for f in files if is_image_file(f)]
 
             # Count the number of image files
             images = len(image_files)
 
             if images == 0:
                 log.info(
-                    f"No images of type .jpg, .jpeg, .png, .gif, .webp were found in {os.listdir(os.path.join(folder, subdir))}"
+                    f"No images of type {', '.join(IMAGE_EXTENSIONS)} were found in {os.listdir(os.path.join(folder, subdir))}"
                 )
 
             # Check if the subdirectory name starts with a number inside braces,

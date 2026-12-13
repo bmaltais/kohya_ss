@@ -5,6 +5,7 @@ import os
 
 from .common_gui import get_folder_path, scriptdir, list_dirs
 from .custom_logging import setup_logging
+from .image_formats import IMAGE_EXTENSIONS
 
 # Set up logging
 log = setup_logging()
@@ -93,8 +94,8 @@ def get_images_in_directory(directory_path):
     """
     import os
 
-    # List of common image file extensions to look for
-    image_extensions = [".jpg", ".jpeg", ".png", ".bmp", ".gif", ".webp"]
+    # The image files the trainer reads, plus .gif
+    image_extensions = (*IMAGE_EXTENSIONS, ".gif")
 
     # Generate a list of image file paths in the directory
     image_files = [

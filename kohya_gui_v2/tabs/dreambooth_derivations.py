@@ -16,6 +16,7 @@ import math
 import os
 
 from kohya_gui.common_gui import resolve_lr_warmup_steps, resolve_max_train_epochs
+from kohya_gui.image_formats import is_image_file
 
 BASE_ARCHS = {"sd15", "sd2"}
 NO_HALF_VAE_ARCHS = {"sdxl"}
@@ -80,13 +81,7 @@ def _count_dataset_steps(train_data_dir: str) -> int:
             repeats = int(folder.split("_")[0])
         except ValueError:
             continue
-        num_images = len(
-            [
-                f
-                for f in os.listdir(folder_path)
-                if f.lower().endswith((".jpg", ".jpeg", ".png", ".webp"))
-            ]
-        )
+        num_images = len([f for f in os.listdir(folder_path) if is_image_file(f)])
         total += repeats * num_images
     return total
 

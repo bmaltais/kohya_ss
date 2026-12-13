@@ -31,6 +31,7 @@ import gradio as gr
 from kohya_gui.class_tool_runner import ToolRunner
 from kohya_gui.common_gui import scriptdir, setup_environment
 from kohya_gui.custom_logging import setup_logging
+from kohya_gui.image_formats import IMAGE_EXTENSIONS as _IMAGE_EXTENSIONS
 
 log = setup_logging()
 
@@ -39,10 +40,11 @@ CAPTION_SCRIPT = os.path.join(
 )
 DEFAULT_CAPTION_EXTENSION = ".caption"  # v1's default, and the script's
 DEFAULT_METADATA_NAME = "meta_cap.json"
-# What sd-scripts' `glob_images_pathlib` looks for (its optional AVIF and JPEG-XL
-# plug-ins aside), compared as its globs are: ignoring case on Windows only.
+# What sd-scripts' `glob_images_pathlib` looks for (its optional AVIF plug-in
+# aside), compared as its globs are: with a lower and an upper case variant of
+# each extension, matched ignoring case on Windows only.
 IMAGE_EXTENSIONS = frozenset(
-    (".png", ".jpg", ".jpeg", ".webp", ".bmp", ".PNG", ".JPG", ".JPEG", ".WEBP", ".BMP")
+    variant for ext in _IMAGE_EXTENSIONS for variant in (ext, ext.upper())
 )
 
 runner = ToolRunner()
