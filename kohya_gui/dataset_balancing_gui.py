@@ -29,10 +29,13 @@ def dataset_balancing(concept_repeats, folder, insecure):
 
     # Iterate over the subdirectories in the selected folder
     for subdir in os.listdir(folder):
+        old_name = os.path.join(folder, subdir)
+        if not os.path.isdir(old_name):
+            continue
         if pattern.match(subdir) or insecure:
             # Calculate the number of repeats for the current subdirectory
             # Get a list of all the files in the folder
-            files = os.listdir(os.path.join(folder, subdir))
+            files = os.listdir(old_name)
 
             # Filter the list to include only image files
             image_files = [f for f in files if is_image_file(f)]
@@ -42,7 +45,7 @@ def dataset_balancing(concept_repeats, folder, insecure):
 
             if images == 0:
                 log.info(
-                    f"No images of type {', '.join(IMAGE_EXTENSIONS)} were found in {os.listdir(os.path.join(folder, subdir))}"
+                    f"No images of type {', '.join(IMAGE_EXTENSIONS)} were found in {files}"
                 )
 
             # Check if the subdirectory name starts with a number inside braces,
@@ -68,11 +71,9 @@ def dataset_balancing(concept_repeats, folder, insecure):
             match = re.match(r"^\d+_", subdir)
             if match:
                 # Replace the existing number with the new number
-                old_name = os.path.join(folder, subdir)
                 new_name = os.path.join(folder, f"{repeats}_{subdir[match.end():]}")
             else:
                 # Add the new number at the beginning of the name
-                old_name = os.path.join(folder, subdir)
                 new_name = os.path.join(folder, f"{repeats}_{subdir}")
 
             # Check if the new folder name already exists
