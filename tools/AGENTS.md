@@ -6,7 +6,7 @@ Standalone CLI scripts for dataset prep, model/LoRA conversion, and one-off main
 
 ## Ownership
 
-Utility layer. Only a few scripts back a GUI tab: `caption.py`, `group_images.py`, `lcm_convert.py`, `lycoris_locon_extract.py` and `merge_lycoris.py`. A change to their command line must change the matching `kohya_gui/*_gui.py` in the same PR.
+Utility layer. Only a few scripts back a GUI tab: `caption.py`, `caption_florence2.py`, `group_images.py`, `lcm_convert.py`, `lycoris_locon_extract.py` and `merge_lycoris.py`. A change to their command line must change the matching `kohya_gui/*_gui.py` in the same PR.
 
 ## Local Contracts
 
@@ -23,7 +23,7 @@ Utility layer. Only a few scripts back a GUI tab: `caption.py`, `group_images.py
 
 ## Verification
 
-`tests/test_resize_lora_model.py` covers `resize_lora.py`. Nothing else here has a test, so verify any other script by hand against a sample model or dataset, and add a test when you fix a bug in one.
+`tests/test_resize_lora_model.py` covers `resize_lora.py` and `tests/test_florence2_caption.py` covers `caption_florence2.py`. Nothing else here has a test, so verify any other script by hand against a sample model or dataset, and add a test when you fix a bug in one.
 
 ## Child DOX Index
 
