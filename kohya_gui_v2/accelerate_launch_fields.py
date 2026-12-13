@@ -32,7 +32,6 @@ DYNAMO_BACKENDS = [
     "fx2trt",
     "onnxrt",
     "tensorrt",
-    "ipex",
     "tvm",
 ]
 # Trainers whose parser does not declare `--dynamo_backend`: there it is a

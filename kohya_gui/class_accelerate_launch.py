@@ -65,7 +65,6 @@ class AccelerateLaunch:
                         "fx2trt",
                         "onnxrt",
                         "tensorrt",
-                        "ipex",
                         "tvm",
                     ],
                     value=self.config.get("accelerate_launch.dynamo_backend", "no"),

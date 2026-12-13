@@ -129,7 +129,6 @@ CURATED_CHOICES: dict[str, list] = {
         "fx2trt",
         "onnxrt",
         "tensorrt",
-        "ipex",
         "tvm",
     ],
     # Align with kohya_gui/class_advanced_training.py. Argparse only allows
