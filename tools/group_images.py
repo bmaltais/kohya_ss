@@ -1,6 +1,7 @@
 import argparse
 import shutil
 from PIL import Image, ImageOps
+import pillow_jxl  # noqa: F401  registers JPEG XL with Pillow
 import os
 import numpy as np
 
@@ -22,17 +23,17 @@ class ImageProcessor:
         self.pad = pad
         self.caption = caption
         self.caption_ext = caption_ext
-        self.image_extensions = ('.png', '.jpg', '.jpeg', '.gif', '.webp', '.tiff')
+        self.image_extensions = ('.png', '.jpg', '.jpeg', '.gif', '.webp', '.tiff', '.jxl')
 
     def get_image_paths(self):
         images = []
         if self.include_subfolders:
             for dirpath, dirnames, filenames in os.walk(self.input_folder):
                 for filename in filenames:
-                    if filename.endswith(self.image_extensions):
+                    if filename.lower().endswith(self.image_extensions):
                         images.append(os.path.join(dirpath, filename))
         else:
-            images = [os.path.join(self.input_folder, f) for f in os.listdir(self.input_folder) if f.endswith(self.image_extensions)]
+            images = [os.path.join(self.input_folder, f) for f in os.listdir(self.input_folder) if f.lower().endswith(self.image_extensions)]
         return images
 
     def group_images(self, images):

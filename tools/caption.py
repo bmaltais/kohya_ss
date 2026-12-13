@@ -41,7 +41,7 @@ def main():
     # Define command-line arguments
     parser = argparse.ArgumentParser()
     parser.add_argument("image_folder", type=writable_dir, help="The folder where the image files are located")
-    parser.add_argument("--file_pattern", type=str, default="*.png, *.jpg, *.jpeg, *.webp", help="the pattern to match the image file names")
+    parser.add_argument("--file_pattern", type=str, default="*.png, *.jpg, *.jpeg, *.webp, *.bmp, *.jxl", help="the pattern to match the image file names")
     parser.add_argument("--caption_file_ext", type=str, default=".caption", help="the caption file extension.")
     parser.add_argument("--overwrite", action="store_true", default=False, help="whether to overwrite existing caption files")
 

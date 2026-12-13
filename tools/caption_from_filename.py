@@ -86,7 +86,7 @@ if __name__ == "__main__":
     # Add arguments for the image directory, output directory, and file extension
     parser.add_argument('image_directory', help='Directory containing the image files.')
     parser.add_argument('--output_directory', help='Optional: Output directory where text files will be saved. If not provided, the files will be saved in the same directory as the images.')
-    parser.add_argument('--image_extension', nargs='+', default=['.jpg', '.jpeg', '.png', '.webp', '.bmp'], help='Extension(s) for the image files. Defaults to common image extensions .jpg, .jpeg, .png, .webp, .bmp.')
+    parser.add_argument('--image_extension', nargs='+', default=['.jpg', '.jpeg', '.png', '.webp', '.bmp', '.jxl'], help='Extension(s) for the image files. Defaults to common image extensions .jpg, .jpeg, .png, .webp, .bmp, .jxl.')
     parser.add_argument('--text_extension', default='.txt', help='Extension for the output text files. Defaults to .txt.')
     parser.add_argument('--gui', action='store_true', help='Launch a Gradio interface for the caption creation process.')
 
