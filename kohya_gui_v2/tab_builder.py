@@ -57,8 +57,10 @@ from .layout_map import (
     path_kind_for,
 )
 from .legacy_import import import_json
-from .run_preparation import RunNotReady, prepare_run
+from .queue_tab import add_to_queue, training_queue
+from .run_preparation import PreparedRun, RunNotReady, prepare_run
 from .row_packing import pack_rows, sort_specs_for_rows
+from .training_queue import TrainingQueue
 from .visibility import (
     field_visibility,
     group_visibility,
@@ -238,6 +240,7 @@ def build_training_tab(
     default_arch: str = "sd15",
     required_cli_fields: frozenset | None = None,
     description: str = "",
+    queue: TrainingQueue = training_queue,
 ):
     """Build one full training tab. Returns (architecture, ordered_names, ordered_components).
 
@@ -245,6 +248,8 @@ def build_training_tab(
     argv (not only in --config_file TOML) — used by LeCo for prompts_file.
 
     ``description``: the one line shown at the top of the tab (v1's wording).
+
+    ``queue``: where Add to queue puts a run; Start training waits for it.
     """
 
     with gr.Column(elem_classes=["v2-training-tab"]):
@@ -501,6 +506,7 @@ def build_training_tab(
         # reach however far down the page the person is.
         with gr.Row(elem_classes=["v2-action-bar"]):
             executor = CommandExecutor(headless=headless)
+            button_add_to_queue = gr.Button("Add to queue")
             button_print = gr.Button("Print training command")
             button_save_config = gr.Button("Save config")
         if training_type in TENSORBOARD_TYPES:
@@ -698,10 +704,11 @@ def build_training_tab(
             [gr.Textbox(value=path)] + updates + [gr.Dropdown(value=arch_key), arch_key]
         )
 
-    def do_train(arch_key, print_only, *component_values):
+    def prepare_or_warn(arch_key, component_values) -> PreparedRun | None:
+        """The run the form describes, or None after telling the person why not."""
         values = _build_values(arch_key, *component_values)
         try:
-            prepared = prepare_run(
+            return prepare_run(
                 registry,
                 values,
                 arch_key=arch_key,
@@ -713,6 +720,16 @@ def build_training_tab(
         except RunNotReady as problem:
             if problem.message:
                 gr.Warning(problem.message)
+            return None
+
+    def do_add_to_queue(arch_key, *component_values):
+        prepared = prepare_or_warn(arch_key, component_values)
+        if prepared is not None:
+            add_to_queue(queue, prepared)
+
+    def do_train(arch_key, print_only, *component_values):
+        prepared = prepare_or_warn(arch_key, component_values)
+        if prepared is None:
             return gr.Button(), gr.Button(), gr.Textbox()
         run_cmd = list(prepared.run_cmd)
 
@@ -722,7 +739,14 @@ def build_training_tab(
             gr.Info(html.escape(redact_command(run_cmd), quote=False))
             return gr.Button(), gr.Button(), gr.Textbox()
 
-        executor.execute_command(run_cmd=run_cmd, env=setup_environment())
+        if not queue.launch_direct(
+            lambda: executor.execute_command(run_cmd=run_cmd, env=setup_environment())
+        ):
+            gr.Warning(
+                "A queued run is running. Wait for it to end, or stop it from "
+                "the Queue tab."
+            )
+            return gr.Button(), gr.Button(), gr.Textbox()
         return (
             gr.Button(visible=False or headless),
             gr.Button(visible=True),
@@ -778,6 +802,11 @@ def build_training_tab(
             outputs=arch_outputs,
         )
 
+    button_add_to_queue.click(
+        do_add_to_queue,
+        inputs=[architecture] + ordered_components,
+        show_progress="hidden",
+    )
     button_print.click(
         do_train,
         inputs=[architecture, gr.Checkbox(value=True, visible=False)]
@@ -806,5 +835,7 @@ def build_training_tab(
         executor.kill_command,
         outputs=[executor.button_run, executor.button_stop_training],
     )
+
+    queue.watch(executor)
 
     return architecture, ordered_names, ordered_components
