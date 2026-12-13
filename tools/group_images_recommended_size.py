@@ -1,5 +1,6 @@
 import argparse
 from PIL import Image
+import pillow_jxl  # noqa: F401  registers JPEG XL with Pillow
 import os
 import numpy as np
 import itertools
@@ -12,7 +13,7 @@ class ImageProcessor:
         self.max_group = max_group
         self.include_subfolders = include_subfolders
         self.pad = pad
-        self.image_extensions = ('.png', '.jpg', '.jpeg', '.gif', '.webp')
+        self.image_extensions = ('.png', '.jpg', '.jpeg', '.gif', '.webp', '.jxl')
         self.losses = []  # List to store loss values for each image
 
     def get_image_paths(self):
@@ -20,10 +21,10 @@ class ImageProcessor:
         if self.include_subfolders:
             for dirpath, dirnames, filenames in os.walk(self.input_folder):
                 for filename in filenames:
-                    if filename.endswith(self.image_extensions):
+                    if filename.lower().endswith(self.image_extensions):
                         images.append(os.path.join(dirpath, filename))
         else:
-            images = [os.path.join(self.input_folder, f) for f in os.listdir(self.input_folder) if f.endswith(self.image_extensions)]
+            images = [os.path.join(self.input_folder, f) for f in os.listdir(self.input_folder) if f.lower().endswith(self.image_extensions)]
         return images
 
     def group_images(self, images, group_size):

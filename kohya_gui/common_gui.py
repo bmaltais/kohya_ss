@@ -15,6 +15,7 @@ from easygui import msgbox, ynbox
 
 from .custom_logging import setup_logging
 from .extra_args import extra_args_problem, split_extra_args
+from .image_formats import is_image_file
 from .redaction import (
     is_secret_key,
     redact_command,
@@ -968,21 +969,16 @@ def add_pre_postfix(
     if prefix == "" and postfix == "":
         return
 
-    # Define the image file extensions to filter
-    image_extensions = (".jpg", ".jpeg", ".png", ".webp")
-
     # If recursive is true, list all image files in the folder and its subfolders
     if recursive:
         image_files = []
         for root, dirs, files in os.walk(folder):
             for file in files:
-                if file.lower().endswith(image_extensions):
+                if is_image_file(file):
                     image_files.append(os.path.join(root, file))
     else:
         # List all image files in the folder
-        image_files = [
-            f for f in os.listdir(folder) if f.lower().endswith(image_extensions)
-        ]
+        image_files = [f for f in os.listdir(folder) if is_image_file(f)]
 
     # Iterate over the list of image files
     for image_file in image_files:
@@ -1684,10 +1680,7 @@ def save_to_file(content):
         print(f"Error: Could not create 'logs' directory - {e}")
 
 
-def check_duplicate_filenames(
-    folder_path: str,
-    image_extension: list = [".gif", ".png", ".jpg", ".jpeg", ".webp"],
-) -> None:
+def check_duplicate_filenames(folder_path: str) -> None:
     """
     Checks for duplicate image filenames in a given folder path.
 
@@ -1697,8 +1690,6 @@ def check_duplicate_filenames(
 
     Args:
         folder_path (str): The path to the folder containing image files.
-        image_extension (list, optional): List of image file extensions to consider.
-            Defaults to [".gif", ".png", ".jpg", ".jpeg", ".webp"].
     """
     # Initialize a flag to track if duplicates are found
     duplicate = False
@@ -1715,11 +1706,9 @@ def check_duplicate_filenames(
 
         # Process each file in the current directory
         for file in files:
-            # Split the filename and extension
-            filename, extension = os.path.splitext(file)
-
-            # Check if the extension is in the list of image extensions
-            if extension.lower() in image_extension:
+            # Only images the trainer reads can clash
+            if is_image_file(file):
+                filename = os.path.splitext(file)[0]
                 # Construct the full path to the file
                 full_path = os.path.join(root, file)
 

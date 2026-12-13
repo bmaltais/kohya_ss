@@ -1,6 +1,7 @@
 import argparse
 import shutil
 from PIL import Image, ImageOps
+import pillow_jxl  # noqa: F401  registers JPEG XL with Pillow
 import os
 import numpy as np
 
@@ -22,17 +23,17 @@ class ImageProcessor:
         self.pad = pad
         self.caption = caption
         self.caption_ext = caption_ext
-        self.image_extensions = ('.png', '.jpg', '.jpeg', '.gif', '.webp', '.tiff')
+        self.image_extensions = ('.png', '.jpg', '.jpeg', '.gif', '.webp', '.tiff', '.jxl')
 
     def get_image_paths(self):
         images = []
         if self.include_subfolders:
             for dirpath, dirnames, filenames in os.walk(self.input_folder):
                 for filename in filenames:
-                    if filename.endswith(self.image_extensions):
+                    if filename.lower().endswith(self.image_extensions):
                         images.append(os.path.join(dirpath, filename))
         else:
-            images = [os.path.join(self.input_folder, f) for f in os.listdir(self.input_folder) if f.endswith(self.image_extensions)]
+            images = [os.path.join(self.input_folder, f) for f in os.listdir(self.input_folder) if f.lower().endswith(self.image_extensions)]
         return images
 
     def group_images(self, images):
@@ -128,19 +129,6 @@ class ImageProcessor:
         for i, group in enumerate(groups):
             log.info(f"Processing group {i+1} with {len(group)} images...")
             self.process_group(group, i)
-            
-    def process_group(self, group, group_index):
-        if len(group) > 0:
-            aspect_ratios = self.get_aspect_ratios(group)
-            avg_aspect_ratio = np.mean(aspect_ratios)
-            if self.pad:
-                padded_images = self.pad_images(group, avg_aspect_ratio)
-                self.resize_and_save_images(padded_images, group_index, group)
-            else:
-                cropped_images = self.crop_images(group, avg_aspect_ratio)
-                self.resize_and_save_images(cropped_images, group_index, group)
-            if not self.do_not_copy_other_files:
-                self.copy_other_files(group, group_index)
 
     def pad_images(self, group, avg_aspect_ratio):
         padded_images = []

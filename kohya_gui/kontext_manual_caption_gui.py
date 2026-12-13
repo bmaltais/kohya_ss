@@ -6,12 +6,12 @@ from math import ceil
 import os
 
 from .custom_logging import setup_logging
+from .image_formats import browser_preview, is_image_file
 
 # Set up logging
 log = setup_logging()
 
 IMAGES_TO_SHOW = 5
-IMAGE_EXTENSIONS = (".png", ".jpg", ".jpeg", ".webp", ".bmp")
 
 
 def _get_caption_path(image_file, images_dir, caption_ext):
@@ -189,7 +189,7 @@ def import_tags_from_captions(
     tags = []
     tags_set = set()
     for entry in os.scandir(images_dir):
-        if entry.is_file() and entry.name.lower().endswith(IMAGE_EXTENSIONS):
+        if entry.is_file() and is_image_file(entry.name):
             caption_file_path = _get_caption_path(entry.name, images_dir, caption_ext)
             if os.path.exists(caption_file_path):
                 with open(caption_file_path, "r", encoding="utf-8") as f:
@@ -238,13 +238,9 @@ def load_images(
     if not caption_ext:
         return error_message("Please provide an extension for the caption files.")
 
-    target_image_files = {
-        f for f in os.listdir(target_images_dir) if f.lower().endswith(IMAGE_EXTENSIONS)
-    }
+    target_image_files = {f for f in os.listdir(target_images_dir) if is_image_file(f)}
     control_image_files = {
-        f
-        for f in os.listdir(control_images_dir)
-        if f.lower().endswith(IMAGE_EXTENSIONS)
+        f for f in os.listdir(control_images_dir) if is_image_file(f)
     }
     # REFACTOR: Sort files here once and store them
     shared_files = sorted(list(target_image_files.intersection(control_image_files)))
@@ -500,8 +496,8 @@ def update_images(
                     caption = f.read()
 
         files_update.append(image_file)
-        target_paths.append(target_path)
-        control_paths.append(control_path)
+        target_paths.append(browser_preview(target_path))
+        control_paths.append(browser_preview(control_path))
         captions.append(caption)
         tags_checks.append(
             _get_tag_checkbox_updates(caption, quick_tags, quick_tags_set)

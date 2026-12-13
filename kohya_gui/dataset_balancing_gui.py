@@ -5,6 +5,7 @@ from easygui import msgbox, boolbox
 from .common_gui import get_folder_path, scriptdir, list_dirs, create_refresh_button
 
 from .custom_logging import setup_logging
+from .image_formats import IMAGE_EXTENSIONS, is_image_file
 
 # Set up logging
 log = setup_logging()
@@ -28,24 +29,23 @@ def dataset_balancing(concept_repeats, folder, insecure):
 
     # Iterate over the subdirectories in the selected folder
     for subdir in os.listdir(folder):
+        old_name = os.path.join(folder, subdir)
+        if not os.path.isdir(old_name):
+            continue
         if pattern.match(subdir) or insecure:
             # Calculate the number of repeats for the current subdirectory
             # Get a list of all the files in the folder
-            files = os.listdir(os.path.join(folder, subdir))
+            files = os.listdir(old_name)
 
             # Filter the list to include only image files
-            image_files = [
-                f
-                for f in files
-                if f.endswith((".jpg", ".jpeg", ".png", ".gif", ".webp"))
-            ]
+            image_files = [f for f in files if is_image_file(f)]
 
             # Count the number of image files
             images = len(image_files)
 
             if images == 0:
                 log.info(
-                    f"No images of type .jpg, .jpeg, .png, .gif, .webp were found in {os.listdir(os.path.join(folder, subdir))}"
+                    f"No images of type {', '.join(IMAGE_EXTENSIONS)} were found in {files}"
                 )
 
             # Check if the subdirectory name starts with a number inside braces,
@@ -71,11 +71,9 @@ def dataset_balancing(concept_repeats, folder, insecure):
             match = re.match(r"^\d+_", subdir)
             if match:
                 # Replace the existing number with the new number
-                old_name = os.path.join(folder, subdir)
                 new_name = os.path.join(folder, f"{repeats}_{subdir[match.end():]}")
             else:
                 # Add the new number at the beginning of the name
-                old_name = os.path.join(folder, subdir)
                 new_name = os.path.join(folder, f"{repeats}_{subdir}")
 
             # Check if the new folder name already exists

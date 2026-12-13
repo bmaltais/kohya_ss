@@ -5,12 +5,12 @@ from math import ceil
 import os
 
 from .custom_logging import setup_logging
+from .image_formats import browser_preview, is_image_file
 
 # Set up logging
 log = setup_logging()
 
 IMAGES_TO_SHOW = 5
-IMAGE_EXTENSIONS = (".png", ".jpg", ".jpeg", ".webp", ".bmp")
 auto_save = True
 
 
@@ -135,7 +135,7 @@ def import_tags_from_captions(
     tags = []
     tags_set = set()
     for entry in os.scandir(images_dir):
-        if entry.is_file() and entry.name.lower().endswith(IMAGE_EXTENSIONS):
+        if entry.is_file() and is_image_file(entry.name):
             caption_file_path = _get_caption_path(entry.name, images_dir, caption_ext)
             if os.path.exists(caption_file_path):
                 with open(caption_file_path, "r", encoding="utf-8") as f:
@@ -164,9 +164,7 @@ def load_images(images_dir, caption_ext):
     if not caption_ext:
         return error_message("Please provide an extension for the caption files.")
 
-    image_files = sorted(
-        [f for f in os.listdir(images_dir) if f.lower().endswith(IMAGE_EXTENSIONS)]
-    )
+    image_files = sorted([f for f in os.listdir(images_dir) if is_image_file(f)])
 
     if not image_files:
         return error_message("No images found in the folder.")
@@ -218,7 +216,7 @@ def update_images(
                     caption = f.read()
 
         files_update.append(image_file)
-        paths_update.append(image_path)
+        paths_update.append(browser_preview(image_path))
         captions.append(caption)
         tags_checks.append(
             _get_tag_checkbox_updates(caption, quick_tags, quick_tags_set)

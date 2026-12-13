@@ -9,8 +9,8 @@ def main(folder_path):
     
     # Loop through all files in the directory
     for filename in os.listdir(folder_path):
-        # Check if the file is an image file (webp, jpg, png)
-        if filename.lower().endswith(('.webp', '.jpg', '.png')):
+        # Check if the file is an image file (webp, jpg, png, jxl)
+        if filename.lower().endswith(('.webp', '.jpg', '.png', '.jxl')):
             # Remove the file extension from the filename
             name_without_extension = os.path.splitext(filename)[0]
             
