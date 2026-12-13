@@ -26,3 +26,28 @@ def test_leco_sends_it_to_accelerate_as_v1_does(tmp_path):
     assert split_argv(v2_cmd)[0] == split_argv(v1_cmd)[0]
     assert split_argv(v2_cmd)[0]["--dynamo_backend"] == "inductor"
     assert "dynamo_backend" not in v2_toml
+
+
+def _accelerate_backends() -> set:
+    from accelerate.commands.launch import launch_command_parser
+
+    action = next(
+        a for a in launch_command_parser()._actions if a.dest == "dynamo_backend"
+    )
+    return set(action.choices)
+
+
+@pytest.mark.parametrize("tab", sorted(REGISTRIES))
+def test_v2_offers_only_backends_accelerate_takes(tab):
+    """`accelerate launch` exits on an unknown backend ("ipex" was dropped from it)."""
+    assert set(REGISTRIES[tab]["dynamo_backend"].choices) <= _accelerate_backends()
+
+
+def test_v1_offers_only_backends_accelerate_takes():
+    import gradio as gr
+
+    from kohya_gui.class_accelerate_launch import AccelerateLaunch
+
+    with gr.Blocks():
+        dropdown = AccelerateLaunch(config={}).dynamo_backend
+    assert {value for _, value in dropdown.choices} <= _accelerate_backends()

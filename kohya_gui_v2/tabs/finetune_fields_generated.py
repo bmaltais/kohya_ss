@@ -602,7 +602,6 @@ FINETUNE_FIELDS = [
             "fx2trt",
             "onnxrt",
             "tensorrt",
-            "ipex",
             "tvm",
         ],
     ),
