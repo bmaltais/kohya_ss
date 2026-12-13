@@ -232,8 +232,9 @@ def test_textual_inversion_equivalence(fixture_path, tmp_path):
         training_type="textual_inversion",
     )
     # v1 writes the prompt file while it builds its TOML; v2 does at the run
-    # boundary (write_run_toml), so mirror that step here.
-    v2_toml = with_prompt_file(v2_toml, str(tmp_path))
+    # boundary (write_run_toml, into a file named after the run), so mirror
+    # that step here.
+    v2_toml = with_prompt_file(v2_toml, str(tmp_path), "prompt.txt")
 
     diff_keys = set(old_toml.keys()) ^ set(v2_toml.keys())
     shared_keys = set(old_toml.keys()) & set(v2_toml.keys())

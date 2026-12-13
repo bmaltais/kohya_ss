@@ -71,7 +71,7 @@ def test_sample_prompts_stay_text_until_the_run_toml_is_written(tab, tmp_path):
     assert config["sample_prompts"] == PROMPTS  # still the text: nothing written yet
     out.mkdir()
     path = write_run_toml(config, str(out), tt)
-    prompt_file = out / "sample" / "prompt.txt"
+    prompt_file = out / "sample" / f"{Path(path).stem}.txt"
     assert prompt_file.read_text(encoding="utf-8") == PROMPTS
     assert toml.load(path)["sample_prompts"] == str(prompt_file)
 
@@ -90,9 +90,12 @@ def test_print_writes_the_prompt_file_and_points_the_toml_at_it(tab, tmp_path):
         "sample_every_n_steps": 10,
     }
     for _ in range(2):
-        _argv, run_toml_ = commands.v2_argv(tab, fields, "accelerate")
-        assert run_toml_["sample_prompts"] == str(out / "sample" / "prompt.txt")
-        assert (out / "sample" / "prompt.txt").read_text(encoding="utf-8") == PROMPTS
+        argv, run_toml_ = commands.v2_argv(tab, fields, "accelerate")
+        # The prompt file is named after the run's TOML, so each run has its own.
+        toml_path = Path(argv[argv.index("--config_file") + 1])
+        prompt_file = out / "sample" / f"{toml_path.stem}.txt"
+        assert run_toml_["sample_prompts"] == str(prompt_file)
+        assert prompt_file.read_text(encoding="utf-8") == PROMPTS
 
 
 # --- #3658 dreambooth_derivations.py:146, #3670 wording.py:136: warmup ratio ----
@@ -191,7 +194,9 @@ def test_an_existing_prompt_file_path_is_kept(tmp_path):
     prompts = tmp_path / "sample" / "prompt.txt"
     prompts.parent.mkdir()
     prompts.write_text("a photo of a cat --w 512\n")
-    config = with_prompt_file({"sample_prompts": str(prompts)}, str(tmp_path))
+    config = with_prompt_file(
+        {"sample_prompts": str(prompts)}, str(tmp_path), "other.txt"
+    )
     assert config["sample_prompts"] == str(prompts)
     assert prompts.read_text() == "a photo of a cat --w 512\n"
 

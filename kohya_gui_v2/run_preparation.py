@@ -8,6 +8,7 @@ message.
 
 from __future__ import annotations
 
+import itertools
 import os
 from dataclasses import dataclass
 from datetime import datetime
@@ -112,9 +113,9 @@ def check_run_directories(values: dict, headless: bool) -> bool:
     return require_writable_directory(values.get("output_dir"), headless=headless)
 
 
-def with_prompt_file(run_config: dict, output_dir: str) -> dict:
+def with_prompt_file(run_config: dict, output_dir: str, file_name: str) -> dict:
     """`run_config` with its `sample_prompts` text written to
-    `<output_dir>/sample/prompt.txt` and replaced by that path: the widget holds
+    `<output_dir>/sample/<file_name>` and replaced by that path: the widget holds
     the prompts themselves, the trainer wants a file. This is the one place the
     file is written, as v1 does when it builds its TOML; Save and re-deriving
     leave the widget's text alone."""
@@ -123,18 +124,31 @@ def with_prompt_file(run_config: dict, output_dir: str) -> dict:
     # writing the path as prompt text would overwrite the prompts in that file.
     if not prompts or os.path.isfile(str(prompts).strip()):
         return run_config
-    path = create_prompt_file(run_config["sample_prompts"], output_dir)
+    path = create_prompt_file(run_config["sample_prompts"], output_dir, file_name)
     return {**run_config, "sample_prompts": path}
 
 
 def write_run_toml(run_config: dict, output_dir: str, training_type: str) -> str:
     """Write the run config (real values, secrets included: the trainer reads
     it) into the output dir and return its path. Never print this file as is;
-    use `print_command_and_toml`, which redacts secrets."""
-    run_config = with_prompt_file(run_config, output_dir)
-    ts = datetime.now().strftime("%Y%m%d-%H%M%S")
-    toml_path = os.path.join(output_dir, f"config_{training_type}_v2-{ts}.toml")
-    with open(toml_path, "w", encoding="utf-8") as f:
+    use `print_command_and_toml`, which redacts secrets.
+
+    Each run has files of its own, so runs queued one after another into one
+    folder cannot overwrite each other's: the TOML takes a free name (the stamp
+    only has one-second resolution) and the prompt file is named after it.
+    """
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    stem = f"config_{training_type}_v2-{stamp}"
+    for attempt in itertools.count(1):
+        stem_try = stem if attempt == 1 else f"{stem}-{attempt}"
+        toml_path = os.path.join(output_dir, f"{stem_try}.toml")
+        try:
+            f = open(toml_path, "x", encoding="utf-8")
+        except FileExistsError:
+            continue
+        break
+    with f:
+        run_config = with_prompt_file(run_config, output_dir, f"{stem_try}.txt")
         toml.dump(run_config, f)
     return toml_path
 
