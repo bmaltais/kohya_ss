@@ -150,6 +150,28 @@ def test_install_replaces_gradios_check_for_local_urls(serve, real_gradio_check)
     assert networking.url_ok(serve())
 
 
+def test_the_console_says_where_to_open_the_gui_once_it_answers(
+    serve, real_gradio_check, caplog
+):
+    url = serve()
+    install_local_startup_check("127.0.0.1")
+    with caplog.at_level(logging.INFO):
+        assert networking.url_ok(url)
+    text = " ".join(r.getMessage() for r in caplog.records)
+    assert f"open {url} in your browser" in text
+    assert "--inbrowser" in text
+
+
+def test_the_console_does_not_say_ready_when_the_gui_does_not_answer(
+    real_gradio_check, monkeypatch, caplog
+):
+    monkeypatch.setattr(launcher_common, "wait_for_local_server", lambda url: False)
+    install_local_startup_check("127.0.0.1")
+    with caplog.at_level(logging.INFO):
+        assert not networking.url_ok("http://127.0.0.1:7860/")
+    assert "ready" not in caplog.text
+
+
 def test_install_leaves_other_urls_to_gradio(real_gradio_check, monkeypatch):
     asked = []
     monkeypatch.setattr(launcher_common, "_GRADIO_URL_OK", asked.append)

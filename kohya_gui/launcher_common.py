@@ -38,6 +38,13 @@ EXPOSURE_WARNING = (
     "anyone who can reach it can run training and read or write files as this user."
 )
 
+# The console stays busy while the GUI runs, which looks like a hang when no
+# browser opens (#3655).
+READY_MESSAGE = (
+    "The GUI is ready: open {url} in your browser. Keep this window open while you "
+    "use it. (Start with --inbrowser to have the page open by itself.)"
+)
+
 
 def initialize_arg_parser() -> argparse.ArgumentParser:
     """The command-line flags every launcher accepts, with the same meaning."""
@@ -216,7 +223,8 @@ def install_local_startup_check(
     attribute is enough. Other URLs (the share link) still go to Gradio's check,
     which may need the proxy. `after_check` runs once the local check is done:
     launch() has made its other request to its own address (`startup-events`)
-    just before, so nothing else needs the proxy bypass.
+    just before, so nothing else needs the proxy bypass. When the GUI answers, the
+    console says where to open it.
     """
     local_hosts = {"127.0.0.1", "localhost", "::1", "0.0.0.0"}
     local_hosts.add(server_name or "127.0.0.1")
@@ -224,10 +232,13 @@ def install_local_startup_check(
     def url_ok(url: str) -> bool:
         if urlsplit(url).hostname in local_hosts:
             try:
-                return wait_for_local_server(url)
+                ready = wait_for_local_server(url)
             finally:
                 if after_check:
                     after_check()
+            if ready:
+                log.info(READY_MESSAGE.format(url=url))
+            return ready
         return _GRADIO_URL_OK(url)
 
     networking.url_ok = url_ok
