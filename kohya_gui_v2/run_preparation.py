@@ -25,12 +25,12 @@ from kohya_gui.common_gui import (
 )
 from kohya_gui.custom_logging import setup_logging
 from kohya_gui.extra_args import extra_args_problem, split_extra_args
+from kohya_gui.toml_dump import dump_toml
 
 from .config_io import build_run_config
 from .fields import FieldRegistry
 from .multi_resolution import MultiResolutionError, Size, dataset_config, training_sizes
 from .registry import SD_SCRIPTS_BACKEND
-from .toml_dump import dump_toml
 
 log = setup_logging()
 
