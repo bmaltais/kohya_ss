@@ -43,6 +43,17 @@ To train the same images at 1024, 768 and 512, set **Resolution** to the biggest
 - The biggest size decides the VRAM the run needs. **Max bucket resolution** must be at least the biggest size.
 - **Extra resolutions** and **Dataset config file** (or Dataset class) exclude each other: the run is refused until you clear one. So is a dataset argument such as `--train_data_dir` or `--resolution` in Additional parameters: set it in the form. A hand-written dataset config is still the way for anything else, for example a different batch size for each resolution.
 
+## Make sample images from a trained LoRA
+
+To see what a LoRA draws after the training, without training again, open **Make sample images** on the LoRA tab (right after Samples). It makes the same images "Sample image generation during training" makes, for every architecture, with the model, precision, block swap and the other settings of the form.
+
+1. Fill in the form as you did for the training: at least the model and the **Output directory**. The image folder and the resolution are not needed.
+2. Write the **Sample prompts** and pick the **Sample sampler** in the Samples section. They are the ones this uses.
+3. Leave **LoRA file** blank to use the LoRA this form saves (**Output directory**, **Output name**, **Save model as**), or pick another file. The file's own network type is used, so a LoRA trained with other network settings than the form's still loads.
+4. Press **Make sample images**. The new images appear in the gallery and are saved in the `sample` folder of the Output directory. **Stop** ends the run and keeps the images made so far.
+
+It runs on the GPU, so it is refused while a training or a queued run is going, and the queue waits until it ends. A LoRA that does not belong to the model (another architecture, or another base model) is refused with a message in the console: it would only draw what the model draws without it. If the LoRA has text encoder weights and the form caches text encoder outputs, that cache is turned off for the run, which needs more memory. Nothing in this section is saved in the config.
+
 The rest of this page is for people who work on the code.
 
 ## Aids and tools from v1

@@ -23,7 +23,7 @@ import weakref
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
 from kohya_gui.command_runner import CommandRunner, RunEnd
 from kohya_gui.custom_logging import setup_logging
@@ -62,7 +62,7 @@ class QueueEntry:
     output_dir: str
     toml_path: str  # "" until the run starts: its files are written then
     status: RunStatus
-    exit_code: Optional[int]
+    exit_code: int | None
 
 
 @dataclass(frozen=True)
@@ -87,9 +87,9 @@ class _Record:
     number: int
     run: PreparedRun
     status: RunStatus = RunStatus.WAITING
-    exit_code: Optional[int] = None
+    exit_code: int | None = None
     toml_path: str = ""
-    runner: Optional[CommandRunner] = field(default=None, repr=False)
+    runner: CommandRunner | None = field(default=None, repr=False)
 
     def view(self) -> QueueEntry:
         return QueueEntry(
@@ -114,7 +114,7 @@ class TrainingQueue:
     def __init__(
         self,
         runner_factory: Callable[[], CommandRunner] = CommandRunner,
-        environment: Optional[Callable[[], dict]] = None,
+        environment: Callable[[], dict] | None = None,
     ):
         self._runner_factory = runner_factory
         self._environment = environment
@@ -125,7 +125,7 @@ class TrainingQueue:
         self._blocked = False  # a watched Start training run is going
         self._version = 0
         self._watched: weakref.WeakSet = weakref.WeakSet()
-        self._thread: Optional[threading.Thread] = None
+        self._thread: threading.Thread | None = None
 
     # --- what the pages call -------------------------------------------------
 
@@ -140,9 +140,9 @@ class TrainingQueue:
         key = _output_key(prepared)
         with self._cond:
             for record in self._records:
-                if record.status in (RunStatus.WAITING, RunStatus.RUNNING):
-                    if _output_key(record.run) == key:
-                        raise DuplicateRun(record.view())
+                active = record.status in (RunStatus.WAITING, RunStatus.RUNNING)
+                if active and _output_key(record.run) == key:
+                    raise DuplicateRun(record.view())
             record = _Record(self._next_number, prepared)
             self._next_number += 1
             self._records.append(record)
@@ -214,11 +214,15 @@ class TrainingQueue:
             entries = tuple(r.view() for r in self._records)
             return QueueSnapshot(self._version, state, entries)
 
-    def launch_direct(self, launch: Callable[[], None]) -> bool:
+    def launch_direct(self, launch: Callable[[], None], alone: bool = False) -> bool:
         """Run a tab's own start (`launch`) under the queue's lock. False, and
-        `launch` not called, while a queued run is RUNNING."""
+        `launch` not called, while a queued run is RUNNING. With `alone`, also
+        while any watched executor runs: for work that must have the GPU to
+        itself (making sample images)."""
         with self._cond:
             if self._running_locked() is not None:
+                return False
+            if alone and any(w.is_running() for w in self._watched):
                 return False
             launch()
             return True
@@ -229,7 +233,7 @@ class TrainingQueue:
         self._version += 1
         self._cond.notify_all()
 
-    def _running_locked(self) -> Optional[_Record]:
+    def _running_locked(self) -> _Record | None:
         return next((r for r in self._records if r.status is RunStatus.RUNNING), None)
 
     def _work(self) -> None:
@@ -238,7 +242,8 @@ class TrainingQueue:
                 record = self._claim_next()
                 try:
                     end = record.runner.wait_for_end()
-                except Exception as exc:  # the worker must not die on one run
+                # One run must not kill the worker.
+                except Exception as exc:  # noqa: BLE001
                     end = RunEnd(None, False, "error", f"{type(exc).__name__}: {exc}")
                 self._finish(record, end)
             except Exception:
@@ -284,7 +289,7 @@ class TrainingQueue:
             self._changed()
             runner.start(command.argv, **kwargs)
             return True
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             record.runner = None
             record.status = RunStatus.FAILED
             log.error(

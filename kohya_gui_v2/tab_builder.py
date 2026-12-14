@@ -58,8 +58,9 @@ from .layout_map import (
 )
 from .legacy_import import import_json
 from .queue_tab import add_to_queue, training_queue
-from .run_preparation import PreparedRun, RunNotReady, prepare_run
 from .row_packing import pack_rows, sort_specs_for_rows
+from .run_preparation import PreparedRun, RunNotReady, prepare_run
+from .sample_images import build_make_sample_images, prepare_sample_run
 from .training_queue import TrainingQueue
 from .visibility import (
     field_visibility,
@@ -68,6 +69,9 @@ from .visibility import (
     section_of,
     section_visibility,
 )
+
+# Tabs that can make sample images from a trained LoRA (tools/sample_images.py).
+MAKE_SAMPLES_TYPES = ("lora",)
 
 
 def strip_path_values(values: dict) -> dict:
@@ -485,6 +489,17 @@ def build_training_tab(
                 ) as dataset_prep:
                     pass
 
+            if section == "samples" and training_type in MAKE_SAMPLES_TYPES:
+                # Right after Samples, closed. Its buttons take the whole form,
+                # which is not built yet: the accordion is made here, filled below.
+                with gr.Accordion(
+                    "Make sample images",
+                    open=False,
+                    elem_classes=["v2-section", "v2-section-make-samples"],
+                    elem_id=f"v2_{training_type}_make_samples",
+                ) as make_samples:
+                    pass
+
         if training_type in DATASET_PREPARATION_TYPES:
             with dataset_prep:
                 build_dataset_preparation(training_type, components, headless, config)
@@ -839,5 +854,22 @@ def build_training_tab(
     )
 
     queue.watch(executor)
+
+    if training_type in MAKE_SAMPLES_TYPES:
+
+        def prepare_samples(lora_file, arch_key, *component_values):
+            return prepare_sample_run(
+                registry,
+                _build_values(arch_key, *component_values),
+                arch_key=arch_key,
+                arch_scripts=arch_scripts,
+                headless=headless,
+                lora_file=lora_file,
+            )
+
+        with make_samples:
+            build_make_sample_images(
+                [architecture] + ordered_components, prepare_samples, headless, queue
+            )
 
     return architecture, ordered_names, ordered_components

@@ -375,7 +375,9 @@ def test_cosine_with_restarts_shows_num_cycles_in_essentials(page):
 V1_DEFAULT_LORA_HEIGHT = 1370
 
 
-MAX_DEFAULT_LORA_HEIGHT = int(V1_DEFAULT_LORA_HEIGHT * 1.3)
+# v1 has no Make sample images section: its closed accordion is one more row (50 px).
+MAKE_SAMPLES_HEIGHT = 50
+MAX_DEFAULT_LORA_HEIGHT = int(V1_DEFAULT_LORA_HEIGHT * 1.3) + MAKE_SAMPLES_HEIGHT
 
 
 def page_height(page):

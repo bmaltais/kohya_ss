@@ -317,3 +317,21 @@ def test_finetune_has_a_dataset_preparation_accordion_that_builds_the_metadata(p
     finally:
         label.click()  # the shared page goes back as it was
     assert not page.browser_errors
+
+
+def test_only_the_lora_tab_has_make_sample_images(page):
+    # Make is not clicked: that would start a sampling run on the machine's GPU.
+    section = page.locator("#v2_lora_make_samples")
+    section.wait_for(state="visible")
+    label = section.locator(".label-wrap").first
+    label.click()
+    try:
+        section.get_by_label("LoRA file").wait_for(state="visible")
+        section.locator("#v2_lora_make_samples_button").wait_for(state="visible")
+        section.get_by_role("button", name="Stop", exact=True).wait_for(state="visible")
+        assert section.get_by_role("button", name="Browse").count() == 0  # headless
+    finally:
+        label.click()
+    select_tab(page, "DreamBooth", "dreambooth")
+    assert page.locator("[id$=_make_samples]").count() == 1  # the LoRA tab's only
+    assert not page.browser_errors
