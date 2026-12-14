@@ -457,7 +457,7 @@ def test_it_is_refused_beside_any_tabs_training(tab):
     assert tab.sampler.starts == 0
 
 
-def test_the_queue_waits_for_the_sampling(tab):
+def test_the_queue_and_start_training_wait_for_the_sampling(tab):
     warning_patch, info_patch = toasts()
     with warning_patch, info_patch:
         thread, _ = run_in_thread(tab.make)
@@ -469,6 +469,8 @@ def test_the_queue_waits_for_the_sampling(tab):
             "the queue to wait",
         )
         assert FakeQueueRunner.started == []
+        # Start training of any tab goes through launch_direct: refused too.
+        assert tab.queue.launch_direct(lambda: None) is False
         tab.sampler.release.set()
         thread.join(WAIT_SECONDS)
     eventually(lambda: FakeQueueRunner.started, "the queued run to start")

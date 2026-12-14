@@ -241,6 +241,16 @@ def test_launch_direct_alone_is_refused_while_a_watched_executor_runs(queue):
     assert launched == ["tab", "alone"]
 
 
+def test_launch_direct_is_refused_while_an_exclusive_executor_runs(queue):
+    executor = FakeExecutor()
+    queue.watch(executor, exclusive=True)
+    launched = []
+    assert queue.launch_direct(lambda: launched.append("tab")) is False
+    executor.running = False
+    assert queue.launch_direct(lambda: launched.append("tab")) is True
+    assert launched == ["tab"]
+
+
 def test_the_same_output_is_refused_while_waiting_or_running(queue, tmp_path):
     first = queue.add(run(tmp_path, "lora"))
     for folder in (

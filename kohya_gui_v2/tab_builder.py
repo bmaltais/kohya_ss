@@ -760,8 +760,8 @@ def build_training_tab(
             )
         ):
             gr.Warning(
-                "A queued run is running. Wait for it to end, or stop it from "
-                "the Queue tab."
+                "A queued run is running (see the Queue tab), or sample images "
+                "are being made (LoRA tab). Wait for it to end, or stop it."
             )
             return gr.Button(), gr.Button(), gr.Textbox()
         return (

@@ -318,4 +318,4 @@ def build_make_sample_images(
         concurrency_limit=None,
     )
     button_stop.click(do_stop, show_progress="hidden")
-    queue.watch(runner)
+    queue.watch(runner, exclusive=True)

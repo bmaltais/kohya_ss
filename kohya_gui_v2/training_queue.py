@@ -125,14 +125,18 @@ class TrainingQueue:
         self._blocked = False  # a watched Start training run is going
         self._version = 0
         self._watched: weakref.WeakSet = weakref.WeakSet()
+        self._exclusive: weakref.WeakSet = weakref.WeakSet()
         self._thread: threading.Thread | None = None
 
     # --- what the pages call -------------------------------------------------
 
-    def watch(self, executor) -> None:
-        """Do not start a queued run while `executor.is_running()`."""
+    def watch(self, executor, exclusive: bool = False) -> None:
+        """Do not start a queued run while `executor.is_running()`. An
+        `exclusive` one also keeps `launch_direct` from starting anything."""
         with self._cond:
             self._watched.add(executor)
+            if exclusive:
+                self._exclusive.add(executor)
 
     def add(self, prepared: PreparedRun) -> QueueEntry:
         """Queue a run as WAITING. Never starts the queue. Raises DuplicateRun
@@ -216,13 +220,14 @@ class TrainingQueue:
 
     def launch_direct(self, launch: Callable[[], None], alone: bool = False) -> bool:
         """Run a tab's own start (`launch`) under the queue's lock. False, and
-        `launch` not called, while a queued run is RUNNING. With `alone`, also
-        while any watched executor runs: for work that must have the GPU to
-        itself (making sample images)."""
+        `launch` not called, while a queued run is RUNNING or an exclusive
+        executor runs. With `alone`, also while any watched executor runs: for
+        work that must have the GPU to itself (making sample images)."""
         with self._cond:
             if self._running_locked() is not None:
                 return False
-            if alone and any(w.is_running() for w in self._watched):
+            others = self._watched if alone else self._exclusive
+            if any(other.is_running() for other in others):
                 return False
             launch()
             return True
