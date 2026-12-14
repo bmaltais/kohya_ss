@@ -52,6 +52,7 @@ Windows and Linux (NVIDIA CUDA, AMD ROCm, Intel Arc) are supported, as is Linux 
 - [License](#license)
 - [Change History](#change-history)
   - [Upcoming release (dev)](#upcoming-release-dev)
+  - [v28.1.0](#v2810)
   - [v28.0.0](#v2800)
   - [v27.1.0](#v2710)
   - [v27.0.0](#v2700)
@@ -354,24 +355,29 @@ This entry collects what is on the `dev` branch. The version number is set when 
 
 Nothing yet.
 
-### v28.0.0
+### v28.1.0
 
-**Read before you update**
-- **The new GUI is now the default.** `gui-uv.sh`, `gui-uv.bat` and the Docker image open it. Each tab opens on the settings you need first, you can filter settings by name, and only the settings of the chosen architecture show. See [docs/gui_v2.md](docs/gui_v2.md).
-- **The classic GUI is still there.** Add `--classic`: `gui-uv.bat --classic` or `./gui-uv.sh --classic`. If something is missing or worse in the new GUI, please open an issue.
-- **Your saved `.json` configs open in the new GUI.** It saves `.toml` files, which the classic GUI cannot open. Your `.json` files are not changed.
-- `kohya_gui_v2.py`, the start command of the preview, is gone. Use the normal start command.
-- With `--language`, fewer labels are translated than in the classic GUI, because many labels changed.
-
-**Fixed in the new GUI since the v27.1.0 preview**
-- **Save no longer overwrites a `.json` config you opened.** It writes a `.toml` next to it. In the preview, the `.json` file ended up holding TOML, which neither GUI could open (#3686). To repair such a file, change its extension to `.toml`.
-- It reads your `config.toml` defaults (#3687).
-- It has the Additional parameters box. Opening a `.json` config or preset that uses it dropped those settings (#3688).
+**New**
+- **Queue several trainings.** Every training tab of the new GUI has an **Add to queue** button, and the new Queue tab runs them one after the other. A failed run does not stop the rest. The queue lives in memory, so closing the GUI clears it (#3694).
+- **Extra resolutions.** Train the same images at several sizes: type `768, 512` in the Basic section and the new GUI writes the dataset config for you. Small images skip the sizes above them (#3696).
+- **Make sample images.** The LoRA tab of the new GUI makes the sample images of a LoRA you already trained, without training again (#3698).
+- **Florence-2 captioning.** Utilities > Captioning has a Florence-2 tab for natural-language captions, in both GUIs. The model downloads on first use (#3695).
+- **JPEG XL.** Training, captioning and the image tools read `.jxl` images (#3693).
 
 **Fixed**
-- Additional parameters and Extra accelerate launch arguments keep a quoted value together (`--name "my run"`) and keep Windows paths as typed (#3688).
-- A Weights & Biases key or Hugging Face token typed in Additional parameters is no longer saved in the config file (#3688). If you shared a config that has one, replace the key.
-- `--debug` shows debug messages again. It had no effect (#3686).
+- **Merge FLUX LoRA no longer leaves a LoRA out.** A LoRA in the ai-toolkit/PEFT format merged into a model changed nothing unless **Diffusers LoRA** was ticked, and the tab still said "Done". It now reads the format from the file, so that checkbox is gone, and it refuses a merge that cannot work (#3701).
+- The console says when the GUI is ready and which address to open. Add `--inbrowser` to open the page by itself (#3699).
+- A Windows path with `\x` in it, such as `C:\xampp\images`, no longer breaks a saved config or a training run (#3696, #3697).
+- `ipex` is gone from the Dynamo backend list: accelerate rejects it, so every training stopped at launch (#3691). Intel Arc users are not affected.
+- Docker Compose gives the container 1 GB of shared memory, which multi-GPU training and data loader workers need (#3692).
+- In the new GUI, two runs in the same folder no longer overwrite each other's sample prompts (#3694).
+- The DreamBooth step count includes `.bmp` images, and Group Images and dataset balancing no longer skip upper-case extensions such as `.JPG` (#3693).
+
+**If you start `kohya_gui.py` from your own environment**, run `uv sync` after updating: JPEG XL support adds a package. The `gui-uv` launchers and Docker install it for you.
+
+### v28.0.0
+
+See the [v28.0.0 release notes](https://github.com/bmaltais/kohya_ss/releases/tag/v28.0.0).
 
 ### v27.1.0
 
