@@ -15,10 +15,12 @@ flux1 -- see dreambooth_fields.py's ARCHITECTURE_CHOICES.
 import math
 import os
 
+from PIL import Image
+
 from kohya_gui.common_gui import resolve_lr_warmup_steps, resolve_max_train_epochs
 from kohya_gui.image_formats import is_image_file
 
-from ..multi_resolution import MultiResolutionError, training_sizes
+from ..multi_resolution import MultiResolutionError, skip_areas
 
 BASE_ARCHS = {"sd15", "sd2"}
 NO_HALF_VAE_ARCHS = {"sdxl"}
@@ -67,10 +69,23 @@ def _zero_to_none(value):
     return value
 
 
-def _count_dataset_steps(train_data_dir: str) -> int:
+def _times_trained(path: str, areas: list[int]) -> int:
+    """How many training sizes use the image at `path`: each skips the images
+    up to its area in `areas`. An unreadable image counts for every size."""
+    try:
+        with Image.open(path) as image:
+            width, height = image.size
+    except (OSError, Image.DecompressionBombError):
+        return len(areas)
+    return sum(width * height > skipped for skipped in areas)
+
+
+def _count_dataset_steps(train_data_dir: str, areas: list[int]) -> int:
     """Sum `repeats * image_count` across `<repeats>_<name>` subfolders,
     matching the old GUI's folder-naming convention
-    (dreambooth_gui.py:746-832).
+    (dreambooth_gui.py:746-832). With Extra resolutions, `areas`
+    (`multi_resolution.skip_areas`) makes an image count once per size that
+    trains it.
     """
     if not train_data_dir or not os.path.isdir(train_data_dir):
         return 0
@@ -83,7 +98,12 @@ def _count_dataset_steps(train_data_dir: str) -> int:
             repeats = int(folder.split("_")[0])
         except ValueError:
             continue
-        num_images = len([f for f in os.listdir(folder_path) if is_image_file(f)])
+        images = [f for f in os.listdir(folder_path) if is_image_file(f)]
+        num_images = (
+            sum(_times_trained(os.path.join(folder_path, f), areas) for f in images)
+            if areas
+            else len(images)
+        )
         total += repeats * num_images
     return total
 
@@ -98,27 +118,24 @@ def derive(values: dict, arch_key: str) -> dict:
     # a step count is Stop TE > 0: train_db.py counts it in absolute steps, so
     # max_train_steps is estimated from the folders (reg_data_dir doubles it;
     # the estimate ignores bucketing). Each extra size (Extra resolutions) goes
-    # through the images again, so an epoch is that many times longer.
+    # again through the images it does not skip.
     max_train_steps = int(values.get("max_train_steps") or 0)
     stop_te = int(values.get("stop_text_encoder_training") or 0)
     if not values.get("dataset_config"):
         if max_train_steps == 0 and stop_te > 0:
-            total_steps = _count_dataset_steps(values.get("train_data_dir") or "")
+            try:
+                areas = skip_areas(values)
+            except MultiResolutionError:  # Save runs this too; Print refuses it
+                areas = []
+            total_steps = _count_dataset_steps(
+                values.get("train_data_dir") or "", areas
+            )
             train_batch_size = int(values.get("train_batch_size") or 1)
             grad_accum = int(values.get("gradient_accumulation_steps") or 1)
             epoch = int(values.get("epoch") or 0)
             reg_factor = 2 if values.get("reg_data_dir") else 1
-            try:
-                size_count = max(1, len(training_sizes(values)))
-            except MultiResolutionError:  # Save runs this too; Print refuses it
-                size_count = 1
             max_train_steps = math.ceil(
-                float(total_steps)
-                / train_batch_size
-                / grad_accum
-                * epoch
-                * reg_factor
-                * size_count
+                float(total_steps) / train_batch_size / grad_accum * epoch * reg_factor
             )
             out["max_train_steps"] = max_train_steps
         else:

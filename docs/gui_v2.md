@@ -41,7 +41,7 @@ To train the same images at 1024, 768 and 512, set **Resolution** to the biggest
 - One epoch goes through the images once per size, so it has that many times more steps (three sizes, three times the steps). With a fixed number of steps, the steps are shared between the sizes.
 - A small image is not blown up for a big size: each size skips the images that are no bigger than the next smaller size (an image of 768x768 or less only trains at 768 and below). The same goes for regularisation images. If **Skip image resolution** (Advanced) is bigger than that, it applies instead.
 - The biggest size decides the VRAM the run needs. **Max bucket resolution** must be at least the biggest size.
-- **Extra resolutions** and **Dataset config file** (or Dataset class) exclude each other: the run is refused until you clear one. A hand-written dataset config is still the way for anything else, for example a different batch size for each resolution.
+- **Extra resolutions** and **Dataset config file** (or Dataset class) exclude each other: the run is refused until you clear one. So is a dataset argument such as `--train_data_dir` or `--resolution` in Additional parameters: set it in the form. A hand-written dataset config is still the way for anything else, for example a different batch size for each resolution.
 
 The rest of this page is for people who work on the code.
 

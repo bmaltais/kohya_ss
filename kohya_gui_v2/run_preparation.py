@@ -272,11 +272,30 @@ def _saved_as(values: dict, extra_args: list[str]) -> tuple[str, str]:
     return str(saved.output_name or "").strip() or "last", saved.output_dir
 
 
-def extra_resolution_sizes(values: dict, run_config: dict, training_type: str):
+# Arguments that say what to train on. The dataset config is built from the form
+# and wins over them (or they over it), so typed in Additional parameters they
+# cannot go with Extra resolutions.
+_DATASET_ARGUMENTS = frozenset(
+    {
+        "--conditioning_data_dir",
+        "--dataset_class",
+        "--dataset_config",
+        "--in_json",
+        "--reg_data_dir",
+        "--resolution",
+        "--skip_image_resolution",
+        "--train_data_dir",
+    }
+)
+
+
+def extra_resolution_sizes(
+    values: dict, run_config: dict, training_type: str, extra_args: list[str]
+) -> tuple[Size, ...]:
     """The sizes of Extra resolutions (none when it is blank). Raises
     `RunNotReady` when they cannot make a dataset config: an entry that does not
-    parse, a Dataset config file or Dataset class that already says what to
-    train on, or no image folder found."""
+    parse, a Dataset config file, Dataset class or argument in Additional
+    parameters that also says what to train on, or no image folder found."""
     try:
         sizes = training_sizes(values)
         if sizes:
@@ -288,6 +307,14 @@ def extra_resolution_sizes(values: dict, run_config: dict, training_type: str):
                     raise MultiResolutionError(
                         f"Extra resolutions and {label} exclude each other: "
                         "clear one of them."
+                    )
+            for argument in extra_args:
+                flag = argument.split("=", 1)[0]
+                if flag in _DATASET_ARGUMENTS:
+                    raise MultiResolutionError(
+                        f"Extra resolutions ignores {flag} in Additional "
+                        "parameters: set it in the form, or clear Extra "
+                        "resolutions."
                     )
             dataset_config(run_config, sizes, training_type)  # the folders are there
     except MultiResolutionError as problem:
@@ -338,7 +365,8 @@ def prepare_run(
         zero_survives_false=training_type in ("dreambooth", "finetune"),
     )
 
-    sizes = extra_resolution_sizes(values, run_config, training_type)
+    extra_args = split_extra_args(values.get("additional_parameters"))
+    sizes = extra_resolution_sizes(values, run_config, training_type, extra_args)
 
     if not check_run_directories(values, headless):
         raise RunNotReady()
@@ -355,7 +383,6 @@ def prepare_run(
             value = run_config.get(field_name) or values.get(field_name)
             if value:
                 launcher_args += [f"--{field_name}", str(value)]
-    extra_args = split_extra_args(values.get("additional_parameters"))
     name, output_dir = _saved_as(values, extra_args)
 
     return PreparedRun(

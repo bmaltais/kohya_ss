@@ -80,6 +80,28 @@ def training_sizes(values: dict) -> list[Size]:
     return sorted(sizes, key=lambda size: (area(size), size))
 
 
+def _next_smaller(size: Size, sizes: Sequence[Size]) -> Size | None:
+    """The largest of `sizes` (smallest area first) with a smaller area."""
+    smaller = [other for other in sizes if area(other) < area(size)]
+    return smaller[-1] if smaller else None
+
+
+def _form_skip_area(values: dict) -> int:
+    """The area of the form's own `skip_image_resolution`, 0 when blank."""
+    skip = values.get("skip_image_resolution")
+    return area(parse_size(skip, "Skip image resolution")) if skip else 0
+
+
+def skip_areas(values: dict) -> list[int]:
+    """For each training size, the area up to which it skips images. Empty when
+    the extras are blank."""
+    sizes = training_sizes(values)
+    if not sizes:
+        return []
+    form_area = _form_skip_area(values)
+    return [max(form_area, area(_next_smaller(s, sizes) or (0, 0))) for s in sizes]
+
+
 def _dreambooth_subsets(train_data_dir, reg_data_dir) -> list[dict]:
     """What sd-scripts' `generate_dreambooth_subsets_config_by_subdirs` builds
     (a test compares the two), with the subfolders sorted so the file is stable."""
@@ -138,14 +160,13 @@ def dataset_config(run_config: dict, sizes: Sequence[Size], training_type: str) 
             "Extra resolutions: no image folder found. Use the folder that holds "
             "the <repeats>_<name> folders (e.g. 10_my_concept)."
         )
-    own_skip = run_config.get("skip_image_resolution")
-    own_area = area(parse_size(own_skip, "Skip image resolution")) if own_skip else 0
+    form_area = _form_skip_area(run_config)
     datasets = []
     for size in sizes:
         block: dict = {"resolution": list(size)}
-        smaller = [other for other in sizes if area(other) < area(size)]
-        if smaller and area(smaller[-1]) >= own_area:
-            block["skip_image_resolution"] = list(smaller[-1])
+        smaller = _next_smaller(size, sizes)
+        if smaller and area(smaller) >= form_area:
+            block["skip_image_resolution"] = list(smaller)
         block["subsets"] = [dict(subset) for subset in subsets]
         datasets.append(block)
     return {"datasets": datasets}

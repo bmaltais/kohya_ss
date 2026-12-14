@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 import toml
+from PIL import Image
 
 from kohya_gui_v2.config_io import load_config, save_config
 from kohya_gui_v2.multi_resolution import (
@@ -300,6 +301,8 @@ def test_a_path_with_non_ascii_spaces_and_backslash_sequences_survives(tmp_path)
         ({"extra_resolutions": "768, big"}, "'big'"),
         ({"dataset_config": "mine.toml"}, "Dataset config file exclude each other"),
         ({"dataset_class": "my.Dataset"}, "Dataset class exclude each other"),
+        ({"additional_parameters": "--train_data_dir /b"}, "ignores --train_data_dir"),
+        ({"additional_parameters": "--resolution=512"}, "ignores --resolution"),
     ],
 )
 def test_a_form_that_cannot_make_a_dataset_file_is_refused(form, message, tmp_path):
@@ -349,6 +352,27 @@ def test_stop_text_encoder_steps_count_each_size(extras, steps, tmp_path):
         "epoch": 2,
         "resolution": "1024",
         "extra_resolutions": extras,
+    }
+    assert derive_dreambooth(values, "sd15")["max_train_steps"] == steps
+
+
+@pytest.mark.parametrize("form_skip,steps", [("", 4), ("400", 3)])
+def test_stop_text_encoder_steps_leave_out_the_images_a_size_skips(
+    form_skip, steps, tmp_path
+):
+    """A 600 px image trains at 256, 512 and 1024, a 100 px one at 256 only; the
+    form's own skip drops the small one everywhere."""
+    folder = tmp_path / "1_cat"
+    folder.mkdir(parents=True)
+    Image.new("RGB", (600, 600)).save(folder / "big.png")
+    Image.new("RGB", (100, 100)).save(folder / "small.png")
+    values = {
+        "train_data_dir": str(tmp_path),
+        "stop_text_encoder_training": 50,
+        "epoch": 1,
+        "resolution": "1024",
+        "extra_resolutions": "512, 256",
+        "skip_image_resolution": form_skip,
     }
     assert derive_dreambooth(values, "sd15")["max_train_steps"] == steps
 
