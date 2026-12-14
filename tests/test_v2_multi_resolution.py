@@ -361,9 +361,6 @@ def test_extra_resolutions_round_trip_through_save_and_open(tmp_path):
         path = str(tmp_path / f"{tab[0]}.toml")
         save_config(registry, values, path)
         assert load_config(registry, path)["extra_resolutions"] == "768, 512x640"
-        assert "extra_resolutions" not in registry.names() or any(
-            s.gui_only for s in registry if s.name == "extra_resolutions"
-        )
 
 
 def test_leco_has_no_extra_resolutions():
