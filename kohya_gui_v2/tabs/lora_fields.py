@@ -13,6 +13,7 @@ from kohya_gui.lora_gui import LORA_TYPES_MODULE_DROPOUT, LORA_TYPES_RANK_DROPOU
 from ..accelerate_launch_fields import accelerate_launch_fields
 from ..additional_parameters_field import additional_parameters_fields
 from ..arch_scope import scope_archs, scope_choices, vae_scope
+from ..extra_resolutions_field import extra_resolutions_fields
 from ..fields import FieldRegistry, FieldSpec, VisibleWhen, Widget
 from ..essentials import arrange_first_view
 from ..ready_defaults import ready_to_train
@@ -797,6 +798,7 @@ LORA_REGISTRY = FieldRegistry(
             GUI_ONLY_FIELDS
             + accelerate_launch_fields("lora")
             + additional_parameters_fields("lora")
+            + extra_resolutions_fields("lora")
             + _with_spec_changes(
                 scope_choices(
                     scope_archs(with_v1_run_coercers(LORA_FIELDS), _ARCH_SCOPES)

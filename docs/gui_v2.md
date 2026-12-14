@@ -33,6 +33,16 @@ Each run writes its own settings file (`config_<type>_v2-<time>.toml`) in the ou
 
 The queue itself is never saved: closing the GUI loses the runs that are waiting. Use **Save config** for settings you want to keep.
 
+## Train the same images at several sizes
+
+To train the same images at 1024, 768 and 512, set **Resolution** to the biggest and type the others in **Extra resolutions** (Basic section, next to the bucket settings): `768, 512`. Separate sizes with commas; write `768x1024` (width x height) for a size that is not square. Leave it empty to train at one size, as before. LoRA, DreamBooth, Finetune, Textual Inversion and Anima LLLite have it.
+
+- When the run starts, the GUI writes a dataset config next to the run's settings file (`config_<type>_v2-<time>_dataset.toml`, one block per size, over the same image folders) and the run reads it. The folders are read when the run starts, so a queued run sees the images as they are then. Batch size, buckets, captions, flip and the other settings are the form's, the same for every size.
+- One epoch goes through the images once per size, so it has that many times more steps (three sizes, three times the steps). With a fixed number of steps, the steps are shared between the sizes.
+- A small image is not blown up for a big size: each size skips the images that are no bigger than the next smaller size (an image of 768x768 or less only trains at 768 and below). The same goes for regularisation images. If **Skip image resolution** (Advanced) is bigger than that, it applies instead.
+- The biggest size decides the VRAM the run needs. **Max bucket resolution** must be at least the biggest size.
+- **Extra resolutions** and **Dataset config file** (or Dataset class) exclude each other: the run is refused until you clear one. So is a dataset argument such as `--train_data_dir` or `--resolution` in Additional parameters: set it in the form. A hand-written dataset config is still the way for anything else, for example a different batch size for each resolution.
+
 The rest of this page is for people who work on the code.
 
 ## Aids and tools from v1
