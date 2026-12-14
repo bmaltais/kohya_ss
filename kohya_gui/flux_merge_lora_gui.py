@@ -65,23 +65,25 @@ def needs_diffusers_flag(flux_model, lora_models):
                 )
         return False
 
-    diffusers = set()
+    formats = set()
     for path, names in keys.items():
-        if any(name.startswith(KOHYA_KEYS) for name in names):
-            diffusers.add(False)
-        elif any(name.startswith(DIFFUSERS_KEYS) for name in names):
-            diffusers.add(True)
-        else:
+        found = {
+            diffusers
+            for diffusers, prefixes in ((False, KOHYA_KEYS), (True, DIFFUSERS_KEYS))
+            if any(name.startswith(prefixes) for name in names)
+        }
+        if not found:
             raise ValueError(
                 f"{path} is not a FLUX LoRA this tool can merge (its keys look like "
                 f"{names[:1]})"
             )
-    if len(diffusers) > 1:
+        formats |= found
+    if len(formats) > 1:
         raise ValueError(
-            "the LoRAs mix the kohya and Diffusers formats: merge those of one format "
-            "first, then merge the others into the saved model"
+            "the LoRA keys mix the kohya and Diffusers formats: merge LoRAs of one "
+            "format first, then merge the others into the saved model"
         )
-    return True in diffusers
+    return True in formats
 
 
 def check_model(model):

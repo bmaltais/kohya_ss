@@ -95,3 +95,11 @@ def test_an_unreadable_lora_is_refused(tmp_path):
     broken.write_bytes(b"")
     with pytest.raises(ValueError, match="cannot read"):
         tab_module.needs_diffusers_flag("flux", [str(broken)])
+
+
+def test_a_single_file_with_both_formats_is_refused(tmp_path):
+    path = tmp_path / "both.safetensors"
+    layers = [f"{NAMES[n][0]}.{NAMES[n][1]}.weight" for n in ("kohya", "bfl")]
+    save_file({name: torch.ones(1, 4) for name in layers}, path)
+    with pytest.raises(ValueError, match="mix the kohya and Diffusers formats"):
+        tab_module.needs_diffusers_flag("flux", [str(path)])
