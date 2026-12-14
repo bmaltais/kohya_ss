@@ -8,6 +8,8 @@ import unittest
 from unittest.mock import patch
 
 import gradio as gr
+import torch
+from safetensors.torch import save_file
 
 from kohya_gui import (
     common_gui,
@@ -196,6 +198,9 @@ class TestZeroRatioWarning(MergeTestCase):
             flux_merge_lora_gui.GradioFluxMergeLoRaTab
         )
 
+        for path in self.files:
+            save_file({"lora_unet_x.alpha": torch.tensor(1.0)}, path)
+
         def call():
             tab.merge_flux_lora(
                 "",
@@ -212,7 +217,6 @@ class TestZeroRatioWarning(MergeTestCase):
                 "fp16",
                 "cpu",
                 "cpu",
-                False,
                 False,
                 False,
                 False,
