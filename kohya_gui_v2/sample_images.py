@@ -314,7 +314,7 @@ def build_make_sample_images(
         do_make,
         inputs=[lora_file, *inputs],
         outputs=[gallery],
-        show_progress="hidden",
+        show_progress="full",  # loading a model can take minutes
         concurrency_limit=None,
     )
     button_stop.click(do_stop, show_progress="hidden")
