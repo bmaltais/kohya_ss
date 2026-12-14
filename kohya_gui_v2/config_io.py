@@ -13,9 +13,9 @@ import os
 import toml
 
 from kohya_gui.redaction import is_secret_key, saved_value
+from kohya_gui.toml_dump import dump_toml
 
 from .fields import FieldRegistry
-from .toml_dump import dump_toml
 
 
 def _flatten_toml_dict(data: dict) -> dict:

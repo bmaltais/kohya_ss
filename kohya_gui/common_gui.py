@@ -23,6 +23,7 @@ from .redaction import (
     saved_value,
 )
 from .sd_modeltype import SDModelType
+from .toml_dump import dump_toml
 
 # Set up logging
 log = setup_logging()
@@ -1831,7 +1832,7 @@ def write_toml_config(path: str, data: dict, headless: bool = False) -> bool:
     """Write ``data`` as TOML to ``path``. On OSError, log + user message; return False."""
     try:
         with open(path, "w", encoding="utf-8") as toml_file:
-            toml.dump(data, toml_file)
+            dump_toml(data, toml_file)
         return True
     except OSError as exc:
         msg = f"Failed to write config file {path}: {exc}"

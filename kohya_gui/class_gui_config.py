@@ -1,6 +1,7 @@
 import toml
 from .custom_logging import setup_logging
 from .redaction import redact_value
+from .toml_dump import dump_toml
 
 # Set up logging
 log = setup_logging()
@@ -47,7 +48,7 @@ class KohyaSSGUIConfig:
         """
         # Write the configuration data to the TOML file
         with open(f"{config_file_path}", "w", encoding="utf-8") as f:
-            toml.dump(config, f)
+            dump_toml(config, f)
 
     def get(self, key: str, default=None):
         """
