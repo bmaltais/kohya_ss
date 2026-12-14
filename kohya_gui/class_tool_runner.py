@@ -3,11 +3,11 @@ import threading
 
 import gradio as gr
 
-from .class_command_executor import kill_process_tree
+from .command_runner import kill_process_tree
 
 
 class ToolRunner:
-    """Run one tool command (merge, resize) so that it can be stopped.
+    """Run one tool command (merge, resize, caption) so that it can be stopped.
 
     Each tool tab module owns one runner. ``run`` starts the command with ``Popen``,
     keeps the handle and waits, so the Gradio handler still blocks until the

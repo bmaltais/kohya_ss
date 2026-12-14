@@ -9,7 +9,7 @@ import pytest
 from kohya_gui import common_gui
 from kohya_gui.class_command_executor import CommandExecutor
 from kohya_gui.redaction import REDACTED, redact_command
-from kohya_gui_v2 import tab_builder
+from kohya_gui_v2 import run_preparation
 from kohya_gui_v2.config_io import save_config
 from kohya_gui_v2.tabs.lora_fields import LORA_REGISTRY
 from kohya_gui_v2.tabs.lora_tab import lora_tab
@@ -151,7 +151,7 @@ def test_executor_logs_the_command_redacted(caplog, monkeypatch):
         def poll(self):
             return 0
 
-    monkeypatch.setattr("kohya_gui.class_command_executor.subprocess.Popen", FakePopen)
+    monkeypatch.setattr("kohya_gui.command_runner.subprocess.Popen", FakePopen)
     with caplog.at_level(logging.INFO):
         CommandExecutor().execute_command(
             run_cmd=["trainer", "--huggingface_token", HF_TOKEN]
@@ -164,12 +164,12 @@ def test_train_checks_output_and_logging_dirs(lora, monkeypatch):
     train, tmp_path = lora
     required, validated = [], []
     monkeypatch.setattr(
-        tab_builder,
+        run_preparation,
         "require_writable_directory",
         lambda path, **kw: required.append((path, kw)) or False,
     )
     monkeypatch.setattr(
-        tab_builder,
+        run_preparation,
         "validate_folder_path",
         lambda path, **kw: validated.append((path, kw)) or True,
     )
@@ -185,7 +185,7 @@ def test_train_checks_output_and_logging_dirs(lora, monkeypatch):
 
 def test_unwritable_logging_dir_stops_the_run(lora, monkeypatch):
     train, tmp_path = lora
-    monkeypatch.setattr(tab_builder, "validate_folder_path", lambda *a, **k: False)
+    monkeypatch.setattr(run_preparation, "validate_folder_path", lambda *a, **k: False)
     train(True)
     assert not (tmp_path / "out").exists()
 

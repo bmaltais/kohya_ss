@@ -16,6 +16,8 @@ services:
     environment:
       SAFETENSORS_FAST_GPU: 1
       TENSORBOARD_PORT: ${TENSORBOARD_PORT:-6006}
+    # Docker's default of 64 MB is too small for multi-GPU training and data loader workers
+    shm_size: 1gb
     tmpfs:
       - /tmp
     volumes:

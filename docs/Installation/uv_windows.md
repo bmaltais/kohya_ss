@@ -49,7 +49,9 @@ If `uv` is not installed, the script will prompt you:
 - Press `Y` to install `uv` automatically
 - Or press `N` to cancel and install `uv` manually from [https://astral.sh/uv](https://astral.sh/uv)
 
-Once installed, you can also start the GUI with additional flags:
+The GUI does not open a browser by itself. When the console says `The GUI is ready`, open the address it shows (normally <http://127.0.0.1:7860>), or start with `--inbrowser` to have the page open for you. The console stays busy while the GUI runs: keep it open, and press Ctrl+C in it to stop the GUI.
+
+You can also start the GUI with additional flags:
 
 ```cmd
 .\gui-uv.bat --listen 127.0.0.1 --server_port 7860 --inbrowser

@@ -16,6 +16,7 @@ need no training-type-specific branch for "no architecture selector".
 
 from ..accelerate_launch_fields import accelerate_launch_fields
 from ..arch_scope import scope_archs
+from ..extra_resolutions_field import extra_resolutions_fields
 from ..fields import FieldRegistry, FieldSpec, Widget
 from ..essentials import arrange_first_view
 from ..ready_defaults import ready_to_train
@@ -56,6 +57,7 @@ ANIMA_LLLITE_REGISTRY = FieldRegistry(
         ready_to_train(
             GUI_ONLY_FIELDS
             + accelerate_launch_fields("anima_lllite")
+            + extra_resolutions_fields("anima_lllite")
             + scope_archs(with_v1_run_coercers(ANIMA_LLLITE_FIELDS), _ARCH_SCOPES),
             "anima_lllite",
         ),

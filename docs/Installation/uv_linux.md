@@ -39,7 +39,11 @@ The `--recursive` flag also fetches the `sd-scripts` submodule.
 ./gui-uv.sh
 ```
 
-On first run `uv` creates `.venv` and installs every dependency from `uv.lock`. Later runs update the environment automatically. Pass the options listed below to configure the GUI:
+On first run `uv` creates `.venv` and installs every dependency from `uv.lock`. Later runs update the environment automatically.
+
+The GUI does not open a browser by itself. When the console says `The GUI is ready`, open the address it shows (normally <http://127.0.0.1:7860>), or start with `--inbrowser` to have the page open for you. The console stays busy while the GUI runs: keep it open, and press Ctrl+C in it to stop the GUI.
+
+Pass the options listed below to configure the GUI:
 
 ```bash
 ./gui-uv.sh --listen 127.0.0.1 --server_port 7860 --inbrowser

@@ -18,6 +18,42 @@ files this one saves.
 4. **Open** in the Configuration File section loads a saved `.toml`, or a `.json` from the classic GUI. After opening a `.json`, **Save** writes a `.toml` next to it.
 5. **Print training command** shows what would run. **Start training** runs it.
 
+## Train several configurations one after another
+
+To leave several trainings to run overnight, queue them from the tabs and start the queue once:
+
+1. Fill in a training tab and press **Add to queue** (next to Start training). The run is frozen as it is now: editing the form afterwards does not change it. The dataset files are read when the run starts, not when it is added.
+2. Repeat on this or any other tab. A run is refused when a waiting or running one already saves the same **Output name** in the same folder, because the second would overwrite the first's models: change the output name.
+3. Open the **Queue** tab and press **Start queue**. The runs go in the order they were added, including runs added while it works, and no browser has to stay open. When nothing is left the queue turns itself off: a run added the next day waits for **Start queue**.
+4. **Pause after this run** lets the current run finish and holds the next. **Stop current run** kills it (marked Stopped) and pauses the queue. **Remove** drops a waiting run, **Clear finished** empties the finished ones from the list.
+
+A run that fails (a non-zero exit code, or a command that cannot start) is marked Failed with its exit code, the last lines of its log go to the console and `setup.log`, and the queue goes on with the next run. While a queued run is running, **Start training** on a tab warns and starts nothing; the queue waits for a training started with Start training to end.
+
+Each run writes its own settings file (`config_<type>_v2-<time>.toml`) in the output folder when it starts, and its sample prompts in a file of the same name ending in `.txt` in the `sample` folder: edit that one to change the prompts while it trains. As with **Start training**, the settings file holds the Hugging Face and Weights & Biases keys typed in the form, so keep it private.
+
+The queue itself is never saved: closing the GUI loses the runs that are waiting. Use **Save config** for settings you want to keep.
+
+## Train the same images at several sizes
+
+To train the same images at 1024, 768 and 512, set **Resolution** to the biggest and type the others in **Extra resolutions** (Basic section, next to the bucket settings): `768, 512`. Separate sizes with commas; write `768x1024` (width x height) for a size that is not square. Leave it empty to train at one size, as before. LoRA, DreamBooth, Finetune, Textual Inversion and Anima LLLite have it.
+
+- When the run starts, the GUI writes a dataset config next to the run's settings file (`config_<type>_v2-<time>_dataset.toml`, one block per size, over the same image folders) and the run reads it. The folders are read when the run starts, so a queued run sees the images as they are then. Batch size, buckets, captions, flip and the other settings are the form's, the same for every size.
+- One epoch goes through the images once per size, so it has that many times more steps (three sizes, three times the steps). With a fixed number of steps, the steps are shared between the sizes.
+- A small image is not blown up for a big size: each size skips the images that are no bigger than the next smaller size (an image of 768x768 or less only trains at 768 and below). The same goes for regularisation images. If **Skip image resolution** (Advanced) is bigger than that, it applies instead.
+- The biggest size decides the VRAM the run needs. **Max bucket resolution** must be at least the biggest size.
+- **Extra resolutions** and **Dataset config file** (or Dataset class) exclude each other: the run is refused until you clear one. So is a dataset argument such as `--train_data_dir` or `--resolution` in Additional parameters: set it in the form. A hand-written dataset config is still the way for anything else, for example a different batch size for each resolution.
+
+## Make sample images from a trained LoRA
+
+To see what a LoRA draws after the training, without training again, open **Make sample images** on the LoRA tab (right after Samples). It makes the same images "Sample image generation during training" makes, for every architecture, with the model, precision, block swap and the other settings of the form.
+
+1. Fill in the form as you did for the training: at least the model and the **Output directory**. The image folder and the resolution are not needed.
+2. Write the **Sample prompts** and pick the **Sample sampler** in the Samples section. They are the ones this uses.
+3. Leave **LoRA file** blank to use the LoRA this form saves (**Output directory**, **Output name**, **Save model as**), or pick another file. The file's own network type is used, so a LoRA trained with other network settings than the form's still loads.
+4. Press **Make sample images**. The new images appear in the gallery and are saved in the `sample` folder of the Output directory. **Stop** ends the run and keeps the images made so far.
+
+It runs on the GPU, so it is refused while a training or a queued run is going. While it runs, Start training is refused and the queue waits. A LoRA trained for another architecture is refused with a message in the console: it would only draw what the model draws without it. If the LoRA has text encoder weights and the form caches text encoder outputs, that cache is turned off for the run, which needs more memory. Nothing in this section is saved in the config.
+
 The rest of this page is for people who work on the code.
 
 ## Aids and tools from v1

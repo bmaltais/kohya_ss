@@ -156,6 +156,7 @@ PLACEHOLDERS = {
         'Eg: --some_parameters "value"'
     ),
     "extra_accelerate_launch_args": "eg: --same_network --machine_rank 4",
+    "extra_resolutions": "eg: 768, 512",
     "gpu_ids": "eg: 0,1",
     "t5xxl_device": "eg: cuda:0",
 }

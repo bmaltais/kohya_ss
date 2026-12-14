@@ -17,18 +17,19 @@ document_symbol = "\U0001f4c4"  # 📄
 ###
 ### Gradio common sampler GUI section
 ###
-def create_prompt_file(sample_prompts, output_dir):
+def create_prompt_file(sample_prompts, output_dir, file_name="prompt.txt"):
     """
     Creates a prompt file for image sampling.
 
     Args:
         sample_prompts (str): The prompts to use for image sampling.
         output_dir (str): The directory where the output images will be saved.
+        file_name (str): The file's name in the ``sample`` folder.
 
     Returns:
         str: The path to the prompt file.
     """
-    sample_prompts_path = os.path.join(output_dir, "sample", "prompt.txt")
+    sample_prompts_path = os.path.join(output_dir, "sample", file_name)
 
     if not os.path.exists(os.path.dirname(sample_prompts_path)):
         os.makedirs(os.path.dirname(sample_prompts_path))

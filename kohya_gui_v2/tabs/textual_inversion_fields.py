@@ -20,6 +20,7 @@ config (arch-matrix-textual_inversion.md section 3).
 from ..accelerate_launch_fields import accelerate_launch_fields
 from ..additional_parameters_field import additional_parameters_fields
 from ..arch_scope import scope_archs
+from ..extra_resolutions_field import extra_resolutions_fields
 from ..fields import FieldRegistry, FieldSpec, Widget
 from ..essentials import arrange_first_view
 from ..ready_defaults import ready_to_train
@@ -69,6 +70,7 @@ TEXTUAL_INVERSION_REGISTRY = FieldRegistry(
             GUI_ONLY_FIELDS
             + accelerate_launch_fields("textual_inversion")
             + additional_parameters_fields("textual_inversion")
+            + extra_resolutions_fields("textual_inversion")
             + scope_archs(with_v1_run_coercers(TEXTUAL_INVERSION_FIELDS), _ARCH_SCOPES),
             "textual_inversion",
         ),

@@ -13,6 +13,7 @@ import os
 import toml
 
 from kohya_gui.redaction import is_secret_key, saved_value
+from kohya_gui.toml_dump import dump_toml
 
 from .fields import FieldRegistry
 
@@ -60,7 +61,7 @@ def save_config(registry: FieldRegistry, values: dict, path: str) -> None:
         os.makedirs(folder)
 
     with open(path, "w", encoding="utf-8") as f:
-        toml.dump(dict(sorted(out.items())), f)
+        dump_toml(dict(sorted(out.items())), f)
 
 
 def load_config(registry: FieldRegistry, path: str) -> dict:

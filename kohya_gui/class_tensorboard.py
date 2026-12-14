@@ -21,7 +21,7 @@ def check_avx_support():
 
 visibility = bool(shutil.which("tensorboard") and check_avx_support())
 
-from .class_command_executor import kill_process_tree
+from .command_runner import kill_process_tree
 from .common_gui import setup_environment
 from .custom_logging import setup_logging
 

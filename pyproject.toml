@@ -1,6 +1,6 @@
 [project]
 name = "kohya-ss"
-version = "28.0.0"
+version = "28.1.0"
 description = "Kohya_ss GUI"
 readme = "README.md"
 requires-python = ">=3.11,<3.12"
@@ -28,6 +28,7 @@ dependencies = [
     "open-clip-torch==2.32.0",
     "opencv-python==4.10.0.84",
     "pillow>=13.0.0",
+    "pillow-jxl-plugin==1.3.8",
     "pip",
     "prodigy-plus-schedule-free==1.9.2",
     "prodigyopt==1.1.2",

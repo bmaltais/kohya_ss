@@ -4,6 +4,7 @@ import sys
 
 # Third-party imports
 import gradio as gr
+from safetensors import SafetensorError, safe_open
 
 # Local module imports
 from .common_gui import (
@@ -29,6 +30,60 @@ document_symbol = "\U0001f4c4"  # 📄
 PYTHON = sys.executable
 
 runner = ToolRunner()
+
+# How a LoRA names its keys. sd-scripts reads each naming with its own merge code
+# (--diffusers or not); with the wrong one it skips every key and still reports success.
+KOHYA_KEYS = ("lora_unet_", "lora_te")
+DIFFUSERS_KEYS = (
+    "transformer.",
+    "diffusion_model.",
+    "double_blocks.",
+    "single_blocks.",
+)
+
+
+def lora_keys(path):
+    if not path.endswith(".safetensors"):
+        raise ValueError(f"{path} is not a .safetensors file")
+    try:
+        with safe_open(path, framework="numpy") as f:
+            return list(f.keys())
+    except (OSError, SafetensorError) as e:
+        raise ValueError(f"cannot read {path}: {e}") from e
+
+
+def needs_diffusers_flag(flux_model, lora_models):
+    """Whether this merge needs sd-scripts' --diffusers. Raises ValueError, with the
+    reason for the user, when the merge would fail or leave a LoRA out."""
+    keys = {path: lora_keys(path) for path in lora_models}
+    if not flux_model:
+        for path, names in keys.items():
+            if any(".lora_A." in name for name in names):
+                raise ValueError(
+                    f"{path} is in Diffusers (PEFT) format, which can only be merged "
+                    "into a FLUX model: select one"
+                )
+        return False
+
+    formats = set()
+    for path, names in keys.items():
+        found = {
+            diffusers
+            for diffusers, prefixes in ((False, KOHYA_KEYS), (True, DIFFUSERS_KEYS))
+            if any(name.startswith(prefixes) for name in names)
+        }
+        if not found:
+            raise ValueError(
+                f"{path} is not a FLUX LoRA this tool can merge (its keys look like "
+                f"{names[:1]})"
+            )
+        formats |= found
+    if len(formats) > 1:
+        raise ValueError(
+            "the LoRA keys mix the kohya and Diffusers formats: merge LoRAs of one "
+            "format first, then merge the others into the saved model"
+        )
+    return True in formats
 
 
 def check_model(model):
@@ -86,7 +141,7 @@ class GradioFluxMergeLoRaTab:
 
             with gr.Group(), gr.Row():
                 flux_model = gr.Dropdown(
-                    label="FLUX Model (Optional. FLUX model path, if you want to merge it with LoRA files via the 'concat' method)",
+                    label="FLUX Model (Optional. Leave empty to merge the LoRAs with each other)",
                     interactive=True,
                     choices=[""] + list_flux_models(current_flux_model_dir),
                     value="",
@@ -351,7 +406,6 @@ class GradioFluxMergeLoRaTab:
                 concat = gr.Checkbox(label="Concat LoRA", value=False)
                 shuffle = gr.Checkbox(label="Shuffle LoRA weights", value=False)
                 no_metadata = gr.Checkbox(label="Don't save metadata", value=False)
-                diffusers = gr.Checkbox(label="Diffusers LoRA", value=False)
 
             with gr.Row():
                 merge_button = gr.Button("Merge model")
@@ -377,7 +431,6 @@ class GradioFluxMergeLoRaTab:
                     concat,
                     shuffle,
                     no_metadata,
-                    diffusers,
                 ],
                 show_progress=False,
             )
@@ -401,7 +454,6 @@ class GradioFluxMergeLoRaTab:
         concat,
         shuffle,
         no_metadata,
-        diffusers,
     ):
         log.info("Merge FLUX LoRA...")
         models = [
@@ -426,6 +478,12 @@ class GradioFluxMergeLoRaTab:
         for model in [flux_model] + lora_models:
             if not check_model(model):
                 return
+
+        try:
+            diffusers = needs_diffusers_flag(flux_model, lora_models)
+        except ValueError as e:
+            log.error(f"Not merging: {e}.")
+            return
 
         warn_zero_ratio_loras(models, [ratio_a, ratio_b, ratio_c, ratio_d])
 

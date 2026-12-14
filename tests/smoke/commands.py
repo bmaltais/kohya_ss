@@ -15,7 +15,7 @@ import gradio as gr
 import test_preset_commands as layer1
 import toml
 
-from kohya_gui_v2 import tab_builder
+from kohya_gui_v2 import run_preparation, sample_images, tab_builder
 from kohya_gui_v2.ready_defaults import ARCH_DEFAULTS
 
 # smoke tab -> (kohya_gui_v2.tabs module, its tab function, the architecture the
@@ -68,16 +68,26 @@ def v2_values(tab: str, merged: dict) -> dict:
 
 
 @functools.cache
-def v2_tab(tab: str):
-    """(do_train, field names, field defaults, architecture dropdown) of a v2 tab."""
+def _v2_blocks(tab: str):
     module, function, _ = V2_TABS[tab]
     build = getattr(importlib.import_module(f"kohya_gui_v2.tabs.{module}"), function)
     with gr.Blocks() as demo:
         architecture, names, components = build(headless=True)
-    do_train = next(
-        f.fn for f in demo.fns.values() if getattr(f.fn, "__name__", "") == "do_train"
+    return demo, architecture, names, components
+
+
+def v2_entry(tab: str, name: str):
+    """The function called `name` among the tab's event handlers."""
+    demo = _v2_blocks(tab)[0]
+    return next(
+        f.fn for f in demo.fns.values() if getattr(f.fn, "__name__", "") == name
     )
-    return do_train, names, [c.value for c in components], architecture
+
+
+def v2_tab(tab: str):
+    """(do_train, field names, field defaults, architecture dropdown) of a v2 tab."""
+    _, architecture, names, components = _v2_blocks(tab)
+    return v2_entry(tab, "do_train"), names, [c.value for c in components], architecture
 
 
 def v1_argv(tab: str, merged: dict, accelerate: str) -> tuple[list[str], dict]:
@@ -88,22 +98,29 @@ def v1_argv(tab: str, merged: dict, accelerate: str) -> tuple[list[str], dict]:
     )
 
 
+def v2_form(tab: str, merged: dict) -> dict:
+    """The v2 form's values for `merged`. Picking the architecture in the form
+    sets its defaults (ARCH_DEFAULTS); the case's own fields then override them."""
+    _, names, defaults, _ = v2_tab(tab)
+    return {
+        **dict(zip(names, defaults)),
+        **ARCH_DEFAULTS.get(v2_architecture(tab, merged), {}),
+        **v2_values(tab, merged),
+    }
+
+
 def v2_argv(tab: str, merged: dict, accelerate: str) -> tuple[list[str], dict]:
     """(argv, run TOML) that v2's Print button builds for `merged`, launched
     with `accelerate` (v2 itself starts `uv run accelerate launch`)."""
-    do_train, names, defaults, _ = v2_tab(tab)
+    do_train, names, *_ = v2_tab(tab)
     architecture = v2_architecture(tab, merged)
-    # Picking the architecture in the form sets its defaults (ARCH_DEFAULTS);
-    # the case's own fields then override them.
-    values = {
-        **dict(zip(names, defaults)),
-        **ARCH_DEFAULTS.get(architecture, {}),
-        **v2_values(tab, merged),
-    }
+    values = v2_form(tab, merged)
     captured = []
-    backend = replace(tab_builder.SD_SCRIPTS_BACKEND, launcher=[accelerate, "launch"])
+    backend = replace(
+        run_preparation.SD_SCRIPTS_BACKEND, launcher=[accelerate, "launch"]
+    )
     with (
-        patch.object(tab_builder, "SD_SCRIPTS_BACKEND", backend),
+        patch.object(run_preparation, "SD_SCRIPTS_BACKEND", backend),
         patch.object(
             tab_builder,
             "print_command_and_toml",
@@ -115,3 +132,19 @@ def v2_argv(tab: str, merged: dict, accelerate: str) -> tuple[list[str], dict]:
     run_cmd, toml_path = captured[0]
     with open(toml_path, encoding="utf-8") as f:
         return [str(a) for a in run_cmd], toml.load(f)
+
+
+def v2_make_samples(tab: str, merged: dict, accelerate: str, env: dict) -> list:
+    """What the tab's Make sample images button shows for `merged`, with the
+    LoRA field blank (the LoRA the form saves), launched with `accelerate` and
+    in the environment `env`: a list of (image, file name)."""
+    _, names, _, _ = v2_tab(tab)
+    values = v2_form(tab, merged)
+    backend = replace(sample_images.SD_SCRIPTS_BACKEND, launcher=[accelerate, "launch"])
+    with (
+        patch.object(sample_images, "SD_SCRIPTS_BACKEND", backend),
+        patch.object(sample_images, "setup_environment", lambda: env),
+    ):
+        return v2_entry(tab, "do_make")(
+            "", v2_architecture(tab, merged), *[values[n] for n in names]
+        )

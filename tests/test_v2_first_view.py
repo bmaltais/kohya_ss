@@ -267,13 +267,14 @@ def test_no_preview_tab(tmp_path):
         if isinstance(b, gr.Tab) and b.parent.parent is ui
     ]
     assert "Preview" not in labels
-    assert labels[:6] == [
+    assert labels[:7] == [
         "LoRA",
         "DreamBooth",
         "Finetune",
         "Textual Inversion",
         "LeCo",
         "Anima LLLite",
+        "Queue",
     ]
     assert not os.path.exists(
         os.path.join(_REPO_ROOT, "kohya_gui_v2", "placeholder_tab.py")

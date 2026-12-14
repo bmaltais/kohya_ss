@@ -18,6 +18,7 @@ from kohya_gui.offline_assets import build_offline_theme, sanitize_readme_for_ab
 from kohya_gui.settings_gui import settings_tab
 from kohya_gui.utilities import utilities_tab
 
+from kohya_gui_v2.queue_tab import build_queue_tab, training_queue
 from kohya_gui_v2.tabs.anima_lllite_tab import anima_lllite_tab
 from kohya_gui_v2.tabs.dreambooth_tab import dreambooth_tab
 from kohya_gui_v2.tabs.finetune_tab import finetune_tab
@@ -113,6 +114,9 @@ document.addEventListener("focusin", labelBrowseButton, true);
 
         with gr.Tab("Anima LLLite"):
             anima_lllite_tab(headless=headless, config=config)
+
+        with gr.Tab("Queue"):
+            build_queue_tab(training_queue, ui_interface)
 
         # v1's own Utilities, LoRA tools and Guides, called as they are. v1's
         # utilities_tab takes the folder fields of its DreamBooth tab, so it
