@@ -54,7 +54,6 @@ _SHORT_TEXT = frozenset(
     {
         "caption_separator",
         "compile_backend",
-        "extra_resolutions",
         "gpu_ids",
         "init_word",
         "keep_tokens_separator",
