@@ -320,9 +320,7 @@ def test_lycoris_is_built_as_trained(dim, alpha, expected):
     meta = {
         "ss_network_module": "lycoris.kohya",
         # sd-scripts records an unset dropout as null in every LoRA
-        "ss_network_args": json.dumps(
-            {"algo": "lokr", "factor": "8", "dropout": None}
-        ),
+        "ss_network_args": json.dumps({"algo": "lokr", "factor": "8", "dropout": None}),
         "ss_network_dim": dim,
         "ss_network_alpha": alpha,
     }
