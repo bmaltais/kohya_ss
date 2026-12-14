@@ -14,6 +14,7 @@ flux1 -- see dreambooth_fields.py's ARCHITECTURE_CHOICES.
 
 import math
 import os
+from collections.abc import Sequence
 
 from PIL import Image
 
@@ -69,7 +70,7 @@ def _zero_to_none(value):
     return value
 
 
-def _times_trained(path: str, areas: list[int]) -> int:
+def _times_trained(path: str, areas: Sequence[int]) -> int:
     """How many training sizes use the image at `path`: each skips the images
     up to its area in `areas`. An unreadable image counts for every size."""
     try:
@@ -80,7 +81,7 @@ def _times_trained(path: str, areas: list[int]) -> int:
     return sum(width * height > skipped for skipped in areas)
 
 
-def _count_dataset_steps(train_data_dir: str, areas: list[int]) -> int:
+def _count_dataset_steps(train_data_dir: str, areas: Sequence[int] = ()) -> int:
     """Sum `repeats * image_count` across `<repeats>_<name>` subfolders,
     matching the old GUI's folder-naming convention
     (dreambooth_gui.py:746-832). With Extra resolutions, `areas`
