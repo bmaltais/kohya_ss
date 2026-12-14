@@ -52,7 +52,7 @@ To see what a LoRA draws after the training, without training again, open **Make
 3. Leave **LoRA file** blank to use the LoRA this form saves (**Output directory**, **Output name**, **Save model as**), or pick another file. The file's own network type is used, so a LoRA trained with other network settings than the form's still loads.
 4. Press **Make sample images**. The new images appear in the gallery and are saved in the `sample` folder of the Output directory. **Stop** ends the run and keeps the images made so far.
 
-It runs on the GPU, so it is refused while a training or a queued run is going, and the queue waits until it ends. A LoRA that does not belong to the model (another architecture, or another base model) is refused with a message in the console: it would only draw what the model draws without it. If the LoRA has text encoder weights and the form caches text encoder outputs, that cache is turned off for the run, which needs more memory. Nothing in this section is saved in the config.
+It runs on the GPU, so it is refused while a training or a queued run is going, and the queue waits until it ends. A LoRA trained for another architecture is refused with a message in the console: it would only draw what the model draws without it. If the LoRA has text encoder weights and the form caches text encoder outputs, that cache is turned off for the run, which needs more memory. Nothing in this section is saved in the config.
 
 The rest of this page is for people who work on the code.
 

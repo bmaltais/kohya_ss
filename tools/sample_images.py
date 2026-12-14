@@ -197,7 +197,10 @@ def network_overrides(metadata: dict) -> dict:
         return {"dim_from_weights": True}
     overrides = {
         "network_module": module,
-        "network_args": [f"{key}={value}" for key, value in recorded.items()],
+        # The trainer records an unset dropout as null: "dropout=None" is no number.
+        "network_args": [
+            f"{key}={value}" for key, value in recorded.items() if value is not None
+        ],
         "dim_from_weights": True,
     }
     if module == "lycoris.kohya":
