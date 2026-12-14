@@ -425,7 +425,7 @@ LAYOUT: dict[str, FieldLayout] = {
         section="model",
         row="model.data",
         label="Dataset config file (Optional. Select the toml configuration file to use for the dataset)",
-        info="Multi-resolution / duplicate-subset datasets are configured entirely in this TOML file, not via GUI fields. See 'Behavior when there are duplicate subsets': https://github.com/kohya-ss/sd-scripts/blob/main/docs/config_README-en.md#behavior-when-there-are-duplicate-subsets",
+        info="Multi-resolution / duplicate-subset datasets: the same images at several sizes are set with Extra resolutions (it writes this file for you, so leave this one empty); anything else is configured in this TOML file. See 'Behavior when there are duplicate subsets': https://github.com/kohya-ss/sd-scripts/blob/main/docs/config_README-en.md#behavior-when-there-are-duplicate-subsets",
     ),
     "dataset_repeats": FieldLayout(section="dataset", row=None, label=None, info=None),
     "debiased_estimation_loss": FieldLayout(
@@ -511,6 +511,12 @@ LAYOUT: dict[str, FieldLayout] = {
         row="accelerate_launch.class_accelerate_launch.row_5",
         label="Extra accelerate launch arguments",
         info="List of extra parameters to pass to accelerate launch",
+    ),
+    "extra_resolutions": FieldLayout(
+        section="basic",
+        row="basic.class_basic_training.row_7",
+        label="Extra resolutions",
+        info=None,
     ),
     "face_crop_aug_range": FieldLayout(
         section="dataset", row=None, label=None, info=None

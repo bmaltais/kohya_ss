@@ -18,6 +18,8 @@ import os
 from kohya_gui.common_gui import resolve_lr_warmup_steps, resolve_max_train_epochs
 from kohya_gui.image_formats import is_image_file
 
+from ..multi_resolution import MultiResolutionError, training_sizes
+
 BASE_ARCHS = {"sd15", "sd2"}
 NO_HALF_VAE_ARCHS = {"sdxl"}
 TRAIN_INPAINTING_SUPPORTED_ARCHS = {"sd15", "sd2", "sdxl"}
@@ -95,7 +97,8 @@ def derive(values: dict, arch_key: str) -> dict:
     # (buckets included); v1's helper does it. The one case that still needs
     # a step count is Stop TE > 0: train_db.py counts it in absolute steps, so
     # max_train_steps is estimated from the folders (reg_data_dir doubles it;
-    # the estimate ignores bucketing).
+    # the estimate ignores bucketing). Each extra size (Extra resolutions) goes
+    # through the images again, so an epoch is that many times longer.
     max_train_steps = int(values.get("max_train_steps") or 0)
     stop_te = int(values.get("stop_text_encoder_training") or 0)
     if not values.get("dataset_config"):
@@ -105,8 +108,17 @@ def derive(values: dict, arch_key: str) -> dict:
             grad_accum = int(values.get("gradient_accumulation_steps") or 1)
             epoch = int(values.get("epoch") or 0)
             reg_factor = 2 if values.get("reg_data_dir") else 1
+            try:
+                size_count = max(1, len(training_sizes(values)))
+            except MultiResolutionError:  # Save runs this too; Print refuses it
+                size_count = 1
             max_train_steps = math.ceil(
-                float(total_steps) / train_batch_size / grad_accum * epoch * reg_factor
+                float(total_steps)
+                / train_batch_size
+                / grad_accum
+                * epoch
+                * reg_factor
+                * size_count
             )
             out["max_train_steps"] = max_train_steps
         else:

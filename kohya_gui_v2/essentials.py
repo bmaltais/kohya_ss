@@ -135,7 +135,10 @@ FIELD_HELP = {
     "train_data_dir": "The folder of image subfolders, each named like 10_my_subject.",
     "output_dir": "The folder where the trained model and its checkpoints are saved.",
     "output_name": "The file name of the trained model, without the extension.",
-    "resolution": "Training image size as width,height (1024,1024 for SDXL).",
+    "resolution": (
+        "Training image size as width,height (1024,1024 for SDXL). To train at "
+        "more sizes, fill Extra resolutions in the Basic section."
+    ),
     "LoRA_type": "The kind of LoRA to train. Standard is the usual choice.",
     "network_dim": "The LoRA's rank. Higher learns more but makes a bigger file.",
     "network_alpha": "Scales the LoRA. Equal to the rank is full strength.",

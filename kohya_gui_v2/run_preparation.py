@@ -17,19 +17,22 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import NamedTuple
 
-import toml
-
 from kohya_gui.class_sample_images import create_prompt_file
 from kohya_gui.common_gui import (
     require_writable_directory,
     validate_folder_path,
     verify_image_folder_pattern,
 )
+from kohya_gui.custom_logging import setup_logging
 from kohya_gui.extra_args import extra_args_problem, split_extra_args
 
 from .config_io import build_run_config
 from .fields import FieldRegistry
+from .multi_resolution import MultiResolutionError, Size, dataset_config, training_sizes
 from .registry import SD_SCRIPTS_BACKEND
+from .toml_dump import dump_toml
+
+log = setup_logging()
 
 
 class LaunchCommand(NamedTuple):
@@ -49,10 +52,21 @@ class PreparedRun:
     run_config: dict = field(repr=False)
     launcher_args: tuple[str, ...] = field(repr=False)  # up to the script's own
     extra_args: tuple[str, ...] = field(repr=False)
+    # Training sizes from Extra resolutions, smallest first; empty for one size.
+    sizes: tuple[Size, ...] = ()
 
     def write(self) -> LaunchCommand:
-        """Write the run's own TOML and prompt file; return its command."""
-        toml_path = write_run_toml(self.run_config, self.config_dir, self.training_type)
+        """Write the run's own TOML and prompt file (and, with several sizes,
+        its dataset config, read from the folders as they are now); return its
+        command."""
+        datasets = (
+            dataset_config(self.run_config, self.sizes, self.training_type)
+            if self.sizes
+            else None
+        )
+        toml_path = write_run_toml(
+            self.run_config, self.config_dir, self.training_type, datasets
+        )
         return LaunchCommand(
             [
                 *self.launcher_args,
@@ -153,10 +167,18 @@ def with_prompt_file(run_config: dict, output_dir: str, file_name: str) -> dict:
     return {**run_config, "sample_prompts": path}
 
 
-def write_run_toml(run_config: dict, output_dir: str, training_type: str) -> str:
+def write_run_toml(
+    run_config: dict,
+    output_dir: str,
+    training_type: str,
+    datasets: dict | None = None,
+) -> str:
     """Write the run config (real values, secrets included: the trainer reads
     it) into the output dir and return its path. Never print this file as is;
     use `print_command_and_toml`, which redacts secrets.
+
+    `datasets` (the dict of `dataset_config`) is written beside it as
+    `<stem>_dataset.toml`, and the run config's `dataset_config` points at it.
 
     Each run has files of its own, so runs queued one after another into one
     folder cannot overwrite each other's: the TOML takes a free name (the stamp
@@ -174,7 +196,13 @@ def write_run_toml(run_config: dict, output_dir: str, training_type: str) -> str
         break
     with f:
         run_config = with_prompt_file(run_config, output_dir, f"{stem_try}.txt")
-        toml.dump(run_config, f)
+        if datasets is not None:
+            dataset_path = os.path.join(output_dir, f"{stem_try}_dataset.toml")
+            with open(dataset_path, "w", encoding="utf-8") as dataset_file:
+                dump_toml(datasets, dataset_file)
+            log.info(f"Dataset config file: {dataset_path}")
+            run_config = {**run_config, "dataset_config": dataset_path}
+        dump_toml(run_config, f)
     return toml_path
 
 
@@ -244,6 +272,29 @@ def _saved_as(values: dict, extra_args: list[str]) -> tuple[str, str]:
     return str(saved.output_name or "").strip() or "last", saved.output_dir
 
 
+def extra_resolution_sizes(values: dict, run_config: dict, training_type: str):
+    """The sizes of Extra resolutions (none when it is blank). Raises
+    `RunNotReady` when they cannot make a dataset config: an entry that does not
+    parse, a Dataset config file or Dataset class that already says what to
+    train on, or no image folder found."""
+    try:
+        sizes = training_sizes(values)
+        if sizes:
+            for name, label in (
+                ("dataset_config", "Dataset config file"),
+                ("dataset_class", "Dataset class"),
+            ):
+                if values.get(name):
+                    raise MultiResolutionError(
+                        f"Extra resolutions and {label} exclude each other: "
+                        "clear one of them."
+                    )
+            dataset_config(run_config, sizes, training_type)  # the folders are there
+    except MultiResolutionError as problem:
+        raise RunNotReady(str(problem)) from None
+    return tuple(sizes)
+
+
 def prepare_run(
     registry: FieldRegistry,
     values: dict,
@@ -287,6 +338,8 @@ def prepare_run(
         zero_survives_false=training_type in ("dreambooth", "finetune"),
     )
 
+    sizes = extra_resolution_sizes(values, run_config, training_type)
+
     if not check_run_directories(values, headless):
         raise RunNotReady()
     script = arch_scripts.get(arch_key, next(iter(arch_scripts.values())))
@@ -313,4 +366,5 @@ def prepare_run(
         run_config=run_config,
         launcher_args=tuple(launcher_args),
         extra_args=tuple(extra_args),
+        sizes=sizes,
     )
