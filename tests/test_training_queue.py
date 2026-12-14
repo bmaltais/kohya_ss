@@ -109,7 +109,7 @@ def test_a_command_that_cannot_start_fails_and_the_next_runs(queue, tmp_path):
     missing.argv = [str(tmp_path / "no-such-program")]
     queue.add(missing)
     unwritable = run(tmp_path, "unwritable")
-    unwritable.write = lambda: open(tmp_path / "no-such-folder" / "a.toml", "x")
+    unwritable.write = lambda: (tmp_path / "no-such-folder" / "a.toml").open("x")
     queue.add(unwritable)
     queue.add(run(tmp_path, "good"))
     queue.start()
@@ -229,6 +229,28 @@ def test_launch_direct_is_refused_while_a_queued_run_runs(queue, tmp_path):
     assert launched == ["idle", "after"]
 
 
+def test_launch_direct_alone_is_refused_while_a_watched_executor_runs(queue):
+    executor = FakeExecutor()
+    queue.watch(executor)
+    launched = []
+    # A tab's own start does not look at other tabs; work that needs the GPU does.
+    assert queue.launch_direct(lambda: launched.append("tab")) is True
+    assert queue.launch_direct(lambda: launched.append("alone"), alone=True) is False
+    executor.running = False
+    assert queue.launch_direct(lambda: launched.append("alone"), alone=True) is True
+    assert launched == ["tab", "alone"]
+
+
+def test_launch_direct_is_refused_while_an_exclusive_executor_runs(queue):
+    executor = FakeExecutor()
+    queue.watch(executor, exclusive=True)
+    launched = []
+    assert queue.launch_direct(lambda: launched.append("tab")) is False
+    executor.running = False
+    assert queue.launch_direct(lambda: launched.append("tab")) is True
+    assert launched == ["tab"]
+
+
 def test_the_same_output_is_refused_while_waiting_or_running(queue, tmp_path):
     first = queue.add(run(tmp_path, "lora"))
     for folder in (
@@ -308,6 +330,10 @@ def test_the_queue_and_the_runner_load_without_gradio():
         "assert 'gradio' not in sys.modules, 'gradio was imported'\n"
     )
     done = subprocess.run(
-        [sys.executable, "-c", code], capture_output=True, text=True, timeout=60
+        [sys.executable, "-c", code],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,  # the exit code is asserted below with stderr
     )
     assert done.returncode == 0, done.stderr

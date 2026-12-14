@@ -56,16 +56,20 @@ def resolve_env(case: Case, request) -> dict:
     return resolved
 
 
-def build_argv(
-    case: Case, fields: dict, out: Path, gui: str = "v1"
-) -> tuple[list[str], dict]:
+def merge_fields(fields: dict, out: Path) -> dict:
     paths = {
         "train_data_dir": str(DATA),
         "output_dir": str(out),
         "output_name": "smoke",
         "logging_dir": str(out / "logs"),
     }
-    merged = {**SMOKE_BASE, **fields, **paths}
+    return {**SMOKE_BASE, **fields, **paths}
+
+
+def build_argv(
+    case: Case, fields: dict, out: Path, gui: str = "v1"
+) -> tuple[list[str], dict]:
+    merged = merge_fields(fields, out)
     accelerate = common_gui.get_executable_path("accelerate")
     build = commands.v2_argv if gui == "v2" else commands.v1_argv
     return build(case.tab, merged, accelerate)
@@ -83,6 +87,23 @@ def last_progress(log: str) -> tuple[int, str]:
     assert matches, "no progress line with avr_loss in the training log"
     steps, _, loss = matches[-1]
     return int(steps), loss
+
+
+def check_samples_with_the_lora(case: Case, fields: dict, out: Path, env: dict):
+    """The tab's Make sample images button, on the LoRA the run just saved (the
+    field is blank: it is the one the form saves), makes one 64 px image."""
+    merged = {
+        **merge_fields(fields, out),
+        "sample_prompts": "a stub --w 64 --h 64 --s 2 --d 1",
+        "sample_sampler": "euler_a",
+    }
+    shown = commands.v2_make_samples(
+        case.tab, merged, common_gui.get_executable_path("accelerate"), env
+    )
+    pictures = list((out / "sample").glob("*.png"))
+    assert len(pictures) == 1, f"expected one sample image in {out / 'sample'}"
+    assert [name for _, name in shown] == [pictures[0].name]
+    assert shown[0][0].size == (64, 64)
 
 
 RUNS = [("v1", c) for c in CASES] + [("v2", c) for c in CASES if c.id in V2_CASES]
@@ -135,6 +156,8 @@ def test_trains_a_few_steps(gui, case: Case, request, tmp_path_factory, smoke_re
             "checked": checked,
         }
     )
+    if gui == "v2" and case.cpu:
+        check_samples_with_the_lora(case, fields, out, env)
     for weights in out.glob("*.safetensors"):
         weights.unlink()  # keep the log, free the (tmpfs) space
     if case.load_xfail:
