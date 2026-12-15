@@ -127,7 +127,11 @@ def parsers():
     return layer1.Parsers()
 
 
-@pytest.mark.parametrize("case", CASES, ids=lambda c: c.id)
+@pytest.mark.parametrize(
+    "case",
+    [c for c in CASES if not c.v2_only],
+    ids=lambda c: c.id,  # v1 has no v2-only type
+)
 def test_v2_print_command_matches_v1(case, tmp_path, parsers):
     fields = merged_fields(case, tmp_path)
     v1_argv, v1_toml = commands.v1_argv(case.tab, fields, "accelerate")
