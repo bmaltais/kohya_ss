@@ -15,9 +15,15 @@ below), mirroring `kohya_gui/lora_gui.py:1626-1860`.
 from kohya_gui.common_gui import resolve_lr_warmup_steps, resolve_max_train_epochs
 from kohya_gui.lora_gui import append_rank_module_dropout_network_args
 
-SHOW_TIMESTEPS_ARCHS = {"flux1", "sd3", "anima", "lumina"}
-NO_CLIP_SKIP_ARCHS = {"hunyuan_image", "anima", "lumina"}
-NO_MAX_TOKEN_LENGTH_ARCHS = {"flux1", "hunyuan_image", "anima", "lumina"}
+SHOW_TIMESTEPS_ARCHS = {"flux1", "sd3", "anima", "lumina", "moss_image"}
+NO_CLIP_SKIP_ARCHS = {"hunyuan_image", "anima", "lumina", "moss_image"}
+NO_MAX_TOKEN_LENGTH_ARCHS = {
+    "flux1",
+    "hunyuan_image",
+    "anima",
+    "lumina",
+    "moss_image",
+}
 TRAIN_INPAINTING_SUPPORTED_ARCHS = {"sd15", "sd2", "sdxl"}
 TEXT_ENCODER_OUTPUTS_ARCHS = {
     "sdxl",
@@ -26,6 +32,7 @@ TEXT_ENCODER_OUTPUTS_ARCHS = {
     "hunyuan_image",
     "anima",
     "lumina",
+    "moss_image",
 }
 
 # Ported from kohya_gui/lora_gui.py:86-93.
@@ -108,6 +115,10 @@ BOFT_TYPE = "BOFT (native)"
 NATIVE_ORTHOGONAL_TYPES = (BOFT_TYPE, OFT_V2_TYPE)
 NATIVE_ORTHOGONAL_ARCHS = {"sd15", "sd2", "sdxl"}
 COFT_EPS_DEFAULT = 6e-5
+
+# MOSS-Image trains with networks.lora_generic (sd-scripts detects the model's
+# layers itself), and its guide lists rank_dropout and module_dropout for it.
+MOSS_IMAGE_TYPE = "MOSS-Image"
 
 
 def _pattern_arg(value) -> str:
@@ -269,6 +280,12 @@ def _derive_network_module_and_args(values: dict, arch_key: str) -> tuple:
 
     if lora_type == "Anima":
         network_module = "networks.lora_anima"
+        network_args = append_rank_module_dropout_network_args(
+            network_args, rank_dropout, module_dropout
+        )
+
+    if lora_type == MOSS_IMAGE_TYPE:
+        network_module = "networks.lora_generic"
         network_args = append_rank_module_dropout_network_args(
             network_args, rank_dropout, module_dropout
         )

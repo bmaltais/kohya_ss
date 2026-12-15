@@ -1221,6 +1221,38 @@ LAYOUT: dict[str, FieldLayout] = {
     "reg_data_dir": FieldLayout(
         section="folders", row="folders.paths", label=None, info=None
     ),
+    # MOSS-Image (moss_image_train_network.py); the classic GUI has no such model,
+    # so these have no v1 widget to port.
+    "convrot_int8": FieldLayout(
+        section="advanced",
+        row=None,
+        label="ConvRot INT8 for the DiT",
+        info="Quantize the base DiT to INT8 to save VRAM: MOSS-Image's replacement for FP8. A pre-quantized file needs no tick.",
+    ),
+    "convrot_int8_text_encoder": FieldLayout(
+        section="advanced",
+        row=None,
+        label="ConvRot INT8 for the text encoder",
+        info="Quantize the Qwen3.5-9B text encoder to INT8 (about 16 GB to 8 GB). A pre-quantized file needs no tick.",
+    ),
+    "moss_max_token_length": FieldLayout(
+        section="advanced",
+        row=None,
+        label="MOSS-Image max token length",
+        info="The longest caption in tokens, chat template included. 4096 is the default and the limit.",
+    ),
+    "sample_uncond_skip_layers": FieldLayout(
+        section="advanced",
+        row=None,
+        label="Skipped blocks in sample negatives",
+        info="DiT block numbers (comma-separated) skipped in the negative prompt's branch when sampling. 22 is the official setting; empty skips none.",
+    ),
+    "text_encoder_blocks_to_swap": FieldLayout(
+        section="advanced",
+        row=None,
+        label="Text encoder blocks to swap",
+        info="Streams N of the 32 text encoder layers from the CPU, to cache its outputs on a small GPU. Not with a text encoder LoRA.",
+    ),
     "replica_devices": FieldLayout(
         section="advanced",
         row=None,
@@ -1559,7 +1591,7 @@ LAYOUT: dict[str, FieldLayout] = {
     "text_encoder": FieldLayout(
         section="advanced",
         row="advanced.class_hunyuan_image.row_1",
-        label="Qwen2.5-VL Path",
+        label="Text encoder path",
         info=None,
     ),
     "text_encoder_batch_size": FieldLayout(

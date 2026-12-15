@@ -22,6 +22,7 @@ from .lora_derivations import (
     BOFT_TYPE,
     COFT_EPS_DEFAULT,
     LYCORIS_PRESETS_CHOICES,
+    MOSS_IMAGE_TYPE,
     NATIVE_ORTHOGONAL_ARCHS,
     NATIVE_ORTHOGONAL_TYPES,
     OFT_V2_TYPE,
@@ -38,6 +39,7 @@ ARCHITECTURE_CHOICES = [
     "hunyuan_image",
     "anima",
     "lumina",
+    "moss_image",
 ]
 
 _LORA_TYPES = [
@@ -52,6 +54,7 @@ _LORA_TYPES = [
     "Kohya LoKr",
     "LoRA-FA",
     "Lumina",
+    MOSS_IMAGE_TYPE,
     "LyCORIS/BOFT",
     "LyCORIS/Diag-OFT",
     "LyCORIS/DyLoRA",
@@ -143,9 +146,10 @@ _TRAIN_NORM_TYPES = frozenset(
 )
 _DECOMPOSE_BOTH_TYPES = frozenset({"LyCORIS/LoKr"})
 # Rank/module dropout: the same sets v1 shows, which since GH #3389 (b1cce441)
-# include the modern native types (Flux1, Anima, Lumina, HunyuanImage-2.1).
-_RANK_DROPOUT_TYPES = LORA_TYPES_RANK_DROPOUT
-_MODULE_DROPOUT_TYPES = LORA_TYPES_MODULE_DROPOUT
+# include the modern native types (Flux1, Anima, Lumina, HunyuanImage-2.1);
+# MOSS-Image's networks.lora_generic reads both (v1 has no such type).
+_RANK_DROPOUT_TYPES = LORA_TYPES_RANK_DROPOUT | {MOSS_IMAGE_TYPE}
+_MODULE_DROPOUT_TYPES = LORA_TYPES_MODULE_DROPOUT | {MOSS_IMAGE_TYPE}
 _LYCORIS_PRESET_TYPES = frozenset(
     {
         "LyCORIS/DyLoRA",
@@ -181,13 +185,23 @@ _LORAPLUS_TYPES = frozenset(
 
 # LoRA types per architecture, mirroring the checks in kohya_gui/lora_gui.py
 # train_model(): Flux1 takes its own types and LyCORIS; Anima its own and the
-# native LoHa/LoKr; Lumina and HunyuanImage only their own; native LoHa/LoKr
-# also run on SDXL. Every other architecture takes the general types.
+# native LoHa/LoKr; Lumina and HunyuanImage only their own; MOSS-Image its own
+# (networks.lora_generic) and the native LoHa/LoKr, as the trainer's guide says;
+# native LoHa/LoKr also run on SDXL. Every other architecture takes the general
+# types.
 _NATIVE_TYPES = ["Kohya LoHa", "Kohya LoKr"]
 _GENERAL_TYPES = [
     t
     for t in _LORA_TYPES
-    if t not in {"Anima", "Flux1", "Flux1 OFT", "HunyuanImage-2.1", "Lumina"}
+    if t
+    not in {
+        "Anima",
+        "Flux1",
+        "Flux1 OFT",
+        "HunyuanImage-2.1",
+        "Lumina",
+        MOSS_IMAGE_TYPE,
+    }
     and t not in _NATIVE_TYPES
     and t not in NATIVE_ORTHOGONAL_TYPES
 ]
@@ -200,6 +214,7 @@ _LORA_TYPES_BY_ARCH = {
     "anima": ["Anima"] + _NATIVE_TYPES,
     "lumina": ["Lumina"],
     "hunyuan_image": ["HunyuanImage-2.1"],
+    "moss_image": [MOSS_IMAGE_TYPE] + _NATIVE_TYPES,
     "sdxl": _SD_TYPES + _NATIVE_TYPES,
     **{arch: _SD_TYPES for arch in NATIVE_ORTHOGONAL_ARCHS - {"sdxl"}},
 }

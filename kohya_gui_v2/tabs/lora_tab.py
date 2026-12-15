@@ -13,6 +13,7 @@ ARCHITECTURE_SCRIPTS = {
     "hunyuan_image": "hunyuan_image_train_network.py",
     "anima": "anima_train_network.py",
     "lumina": "lumina_train_network.py",
+    "moss_image": "moss_image_train_network.py",
 }
 
 

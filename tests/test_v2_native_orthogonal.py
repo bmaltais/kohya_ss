@@ -46,7 +46,9 @@ def test_offered_on_the_stable_diffusion_architectures(arch):
     assert set(TYPES) <= set(_lora_types_for_arch(arch))
 
 
-@pytest.mark.parametrize("arch", ["sd3", "flux1", "hunyuan_image", "anima", "lumina"])
+@pytest.mark.parametrize(
+    "arch", ["sd3", "flux1", "hunyuan_image", "anima", "lumina", "moss_image"]
+)
 def test_not_offered_elsewhere(arch):
     assert not set(TYPES) & set(_lora_types_for_arch(arch))
 

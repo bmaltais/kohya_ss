@@ -1,7 +1,7 @@
 """One-off generator: build kohya_gui_v2/tabs/lora_fields.py from
 kohya_gui_v2/reference/gap-analysis-lora.md (port/defect/gap-candidate per
 architecture) plus real argparse introspection (widget type, default,
-choices) for the 8 LoRA architectures' sd-scripts parsers.
+choices) for the 9 LoRA architectures' sd-scripts parsers.
 
 Not part of the shipped package -- a build-time tool, run once (re-run if
 the gap analysis changes). Output is a plain, hand-editable Python file.
@@ -26,6 +26,7 @@ ARCH_SCRIPTS = {
     "hunyuan_image": "hunyuan_image_train_network",
     "anima": "anima_train_network",
     "lumina": "lumina_train_network",
+    "moss_image": "moss_image_train_network",
 }
 
 # Keys excluded from FieldSpec generation entirely: accelerate-launch /

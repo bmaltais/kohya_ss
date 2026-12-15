@@ -218,6 +218,7 @@ ARCH_RESOLUTION = {
     "hunyuan_image": "1024,1024",
     "anima": "1024,1024",
     "lumina": "1024,1024",
+    "moss_image": "1024,1024",
 }
 
 
@@ -237,11 +238,29 @@ def test_leco_has_no_resolution_and_one_architecture_needs_no_table():
 
 def test_newer_architectures_use_bf16():
     table = LORA_REGISTRY["architecture"].on_input_set
-    for arch in ("anima", "lumina", "hunyuan_image"):
+    for arch in ("anima", "lumina", "hunyuan_image", "moss_image"):
         assert table[arch]["mixed_precision"] == "bf16", arch
         assert table[arch]["save_precision"] == "bf16", arch
     for arch in ("sd15", "sd2", "sdxl"):
         assert table[arch]["mixed_precision"] == "fp16", arch
+
+
+def test_moss_image_starts_from_the_guides_example_command():
+    """sd-scripts' MOSS-Image guide (section 4): the pre-training timestep
+    distribution, cached text encoder outputs (so unet-only) and checkpointing."""
+    moss = LORA_REGISTRY["architecture"].on_input_set["moss_image"]
+    assert moss["timestep_sampling"] == "truncated_logit_normal"
+    assert (moss["logit_mean"], moss["logit_std"]) == (-1.09, 0.95)
+    assert moss["discrete_flow_shift"] == 1.0
+    assert moss["gradient_checkpointing"] is True
+    assert moss["cache_text_encoder_outputs"] is True
+    assert moss["network_train_unet_only"] is True
+    # xformers attention needs split attention: torch is the guide's default.
+    assert (moss["attn_mode"], moss["xformers"]) == ("torch", False)
+    # Other architectures keep their own values.
+    assert LORA_REGISTRY["architecture"].on_input_set["anima"]["timestep_sampling"] == (
+        LORA_REGISTRY["timestep_sampling"].default
+    )
 
 
 def _arch_table(tab=None):

@@ -244,6 +244,8 @@ SUGGEST = [
     ("Alpha-VLLM/Lumina-Image-2.0", "sd15", LORA_ARCHS, "lumina"),
     ("/m/anima-preview.safetensors", "sd15", LORA_ARCHS, "anima"),
     ("tencent/HunyuanImage-2.1", "sd15", LORA_ARCHS, "hunyuan_image"),
+    ("OpenMOSS-Team/MOSS-Image-Base", "sd15", LORA_ARCHS, "moss_image"),
+    ("/m/moss_image_sft_int8_convrot.safetensors", "sdxl", LORA_ARCHS, "moss_image"),
     ("stabilityai/stable-diffusion-2-1", "sd15", LORA_ARCHS, "sd2"),
     ("runwayml/stable-diffusion-v1-5", "sdxl", LORA_ARCHS, "sd15"),
     ("C:\\models\\foo-SDXL.safetensors", "sd15", LORA_ARCHS, "sdxl"),
@@ -252,6 +254,7 @@ NO_SUGGESTION = [
     ("", "sd15", LORA_ARCHS),
     ("/models/juggernautXL_v9.safetensors", "sdxl", LORA_ARCHS),  # already picked
     ("/models/animagine-xl-3.1.safetensors", "sdxl", LORA_ARCHS),  # not "anima"
+    ("/models/mossy-forest-v2.safetensors", "sd15", LORA_ARCHS),  # not "moss"
     ("/models/my-pixel-art.safetensors", "sd15", LORA_ARCHS),  # "xel", not "xl"
     ("/models/dreamshaper_8.safetensors", "sd15", LORA_ARCHS),  # no hint
     ("/models/flux-and-sdxl-merge.safetensors", "sd15", LORA_ARCHS),  # ambiguous
