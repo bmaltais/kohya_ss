@@ -20,6 +20,7 @@ import gradio as gr
 import psutil
 
 from kohya_gui import (
+    convert_lora_comfyui_gui,
     flux_merge_lora_gui,
     merge_lora_gui,
     merge_lycoris_gui,
@@ -32,6 +33,7 @@ from kohya_gui.class_tool_runner import ToolRunner
 SLEEP_CMD = [sys.executable, "-c", "import time; time.sleep(30)"]
 
 TAB_MODULES = [
+    convert_lora_comfyui_gui,
     flux_merge_lora_gui,
     merge_lora_gui,
     svd_merge_lora_gui,
@@ -40,6 +42,7 @@ TAB_MODULES = [
 ]
 
 TAB_BUILDERS = {
+    convert_lora_comfyui_gui: convert_lora_comfyui_gui.gradio_convert_lora_comfyui_tab,
     flux_merge_lora_gui: flux_merge_lora_gui.GradioFluxMergeLoRaTab,
     merge_lora_gui: merge_lora_gui.GradioMergeLoRaTab,
     svd_merge_lora_gui: svd_merge_lora_gui.gradio_svd_merge_lora_tab,

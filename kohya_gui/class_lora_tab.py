@@ -10,6 +10,7 @@ from .extract_lycoris_locon_gui import gradio_extract_lycoris_locon_tab
 from .extract_lora_from_dylora_gui import gradio_extract_dylora_tab
 from .merge_lycoris_gui import gradio_merge_lycoris_tab
 from .flux_merge_lora_gui import GradioFluxMergeLoRaTab
+from .convert_lora_comfyui_gui import gradio_convert_lora_comfyui_tab
 
 
 class LoRATools:
@@ -29,3 +30,4 @@ class LoRATools:
         gradio_resize_lora_tab(headless=headless)
         gradio_verify_lora_tab(headless=headless)
         GradioFluxMergeLoRaTab(headless=headless)
+        gradio_convert_lora_comfyui_tab(headless=headless)
