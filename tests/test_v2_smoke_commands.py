@@ -172,7 +172,24 @@ def test_v2_print_command_matches_v1(case, tmp_path, parsers):
     assert not problems, "\n".join(problems)
 
 
-@pytest.mark.parametrize("case", [c for c in CASES if c.v2_only], ids=lambda c: c.id)
+@pytest.mark.parametrize(
+    "case", [c for c in CASES if c.v2_only], ids=lambda c: c.id
+)  # no v1 to compare with: the command must be the trainer's own
+def test_v2_only_command_is_one_the_trainer_parses(case, tmp_path, parsers):
+    argv, config = commands.v2_argv(
+        case.tab, merged_fields(case, tmp_path), "accelerate"
+    )
+    _, script, args = split_argv(argv)
+    parser = parsers.get(script.removesuffix(".py"))
+    problems = layer1.cli_problems(parser, script, args)
+    problems += layer1.toml_problems(parser, script, config)
+    assert not [str(p) for p in problems]
+    assert layer1.network_problems(config, script) == []
+
+
+@pytest.mark.parametrize(
+    "case", [c for c in CASES if c.id in V2_ONLY_NETWORKS], ids=lambda c: c.id
+)
 def test_v2_only_print_command_is_valid(case, tmp_path, parsers):
     from library.args import read_config_from_file
 

@@ -16,7 +16,7 @@ Key features of this GUI include:
 *   Easy-to-use interface for setting a wide range of training parameters.
 *   Automatic generation of the command-line interface (CLI) commands required to run the training scripts.
 *   Support for LoRA, LoHa, LoKr, Dreambooth, fine-tuning, and Textual Inversion training.
-*   Support for a wide range of base models: Stable Diffusion 1.5/2.x, SDXL, SD3, Flux.1, Lumina Image 2.0, Anima, and HunyuanImage-2.1.
+*   Support for a wide range of base models: Stable Diffusion 1.5/2.x, SDXL, SD3, Flux.1, Lumina Image 2.0, Anima, HunyuanImage-2.1, and MOSS-Image (LoRA).
 *   LECO (concept erasure/editing) training.
 
 Windows and Linux (NVIDIA CUDA, AMD ROCm, Intel Arc) are supported, as is Linux ARM64 with an NVIDIA GPU (DGX Spark). macOS on Apple Silicon is available too, but compatibility may vary. Everything installs and runs through [`uv`](https://astral.sh/uv).

@@ -32,7 +32,17 @@ SHOWN = {
 REGISTRIES = {
     "lora": (
         LORA_REGISTRY,
-        ["sd15", "sd2", "sdxl", "sd3", "flux1", "hunyuan_image", "anima", "lumina"],
+        [
+            "sd15",
+            "sd2",
+            "sdxl",
+            "sd3",
+            "flux1",
+            "hunyuan_image",
+            "anima",
+            "lumina",
+            "moss_image",
+        ],
     ),
     "dreambooth": (DREAMBOOTH_REGISTRY, ["sd15", "sd2", "sdxl", "sd3", "flux1"]),
     "finetune": (

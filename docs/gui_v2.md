@@ -207,6 +207,44 @@ low-rank update, and they save PEFT-format weights.
 - The classic GUI does not offer them (it is being retired); there, set
   `--network_module networks.oft_v2` (or `networks.boft`) in Additional parameters.
 
+## MOSS-Image
+
+On the LoRA tab, **MOSS-Image** (OpenMOSS's 5B DiT with a Qwen3.5-9B text
+encoder and the FLUX.2 VAE) trains with `moss_image_train_network.py`, guide
+`sd-scripts/docs/moss_image_train_network.md`. It is the only tab that has it:
+sd-scripts ships no MOSS-Image trainer for full fine-tuning, DreamBooth or
+Textual Inversion. The classic GUI has no such architecture and no
+`config.toml` section for it.
+
+- Essentials ask for the three files: the DiT (**Model**: the first shard of
+  the official folder, or the ComfyUI file, bf16 or ConvRot INT8), the
+  **Text encoder path** (the first shard of `text_encoder/`, or the ComfyUI INT8
+  file) and the **VAE path** (`flux2-vae.safetensors`). The tokenizer is
+  fetched from Hugging Face the first time; for an offline run, set
+  **Tokenizer cache dir** (Advanced). Bucket sizes must be multiples of 16.
+- Picking the architecture sets what the guide's example command sets: 1024 px,
+  bf16, `truncated_logit_normal` timesteps (mean -1.09, std 0.95, shift 1.0, the
+  pre-training distribution), gradient checkpointing, cached text encoder
+  outputs and unet-only training. Train a text encoder LoRA only by clearing
+  both of the last two: sd-scripts refuses cached outputs with it, and the
+  guide recommends keeping the text encoder frozen.
+- The LoRA types are **MOSS-Image** (`networks.lora_generic`, the model's
+  layers are found automatically) and the native **Kohya LoHa / LoKr**. Module
+  selection by pattern (`exclude_patterns`, `network_reg_dims`, the text
+  embedder LoRA `train_text_embedder=True`) has no control: put
+  `--network_args "..."` in Additional parameters. It replaces the arguments the
+  form builds (rank and module dropout, LoRA+), so repeat those there.
+- Its own arguments have controls in Advanced: **ConvRot INT8** for the DiT and
+  for the text encoder (the replacement for FP8; a pre-quantized file needs no
+  tick), **Text encoder blocks to swap** (caching the text encoder's outputs on a
+  small GPU), **MOSS-Image max token length** and **Skipped blocks in sample
+  negatives**. `--convrot_int8_bwd` is rare (no measurable gain with gradient
+  checkpointing) and stays in Additional parameters. FP8 base is not supported by
+  the trainer, and fp16 is not recommended.
+- Make sample images works for it: the saved LoRA is rebuilt with
+  `networks.lora_generic`. The form's text encoder output cache turns off only
+  for a LoRA that has text encoder weights.
+
 ## The TOML round-trip contract
 
 Every v2 tab's Save button writes a **flat TOML file** whose keys equal the
@@ -288,13 +326,13 @@ does not forward it either, and neither trainer accepts it).
 sd-scripts reads `train_inpainting` only in `train_network.py` (its default
 loss step), `train_db.py`, `sdxl_train.py`, `fine_tune.py` and
 `train_textual_inversion.py` (the SDXL trainer inherits it). The Flux, SD3,
-HunyuanImage, Anima and Lumina trainers and `anima_train_control_net_lllite.py`
+HunyuanImage, Anima, Lumina and MOSS-Image trainers and `anima_train_control_net_lllite.py`
 accept the flag but never use the masks, so it would only slow training. The GUI
 offers the checkbox (Advanced) where it does something:
 
 | Training type | Offered on | Not offered on (gap-analysis `exclude`) |
 |---|---|---|
-| LoRA | sd15, sd2, sdxl | flux1, sd3, hunyuan_image, anima, lumina |
+| LoRA | sd15, sd2, sdxl | flux1, sd3, hunyuan_image, anima, lumina, moss_image |
 | DreamBooth | sd15, sd2, sdxl | sd3, flux1 |
 | Finetune | base (SD1/2), sdxl | sd3, flux1, anima, lumina |
 | Textual Inversion | sd_v1v2, sdxl (new in v2; v1 never offered it) | |

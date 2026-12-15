@@ -64,6 +64,11 @@ class FieldSpec:
     behavior). Set True for fields where a legitimate falsy value is
     meaningful and must survive (e.g. guidance_scale=0.0 for Chroma) --
     this replaces per-key hardcoded exceptions with a spec-level flag.
+
+    `keep_empty`: a text field where a cleared box ("") is a real choice that
+    differs from the trainer's default, so the run config writes `name = ""`
+    instead of dropping the key (e.g. sample_uncond_skip_layers: "22" is the
+    default, "" skips no block). None is still omitted.
     """
 
     name: str
@@ -77,6 +82,7 @@ class FieldSpec:
     training_types: frozenset | None = None
     gui_only: bool = False
     keep_if_falsy: bool = False
+    keep_empty: bool = False
     to_toml: Callable[[Any], Any] | None = None
     # Replaces `to_toml` for the run config only (what the trainer reads), where
     # v1 leaves out a value the saved config must keep (e.g. max_token_length

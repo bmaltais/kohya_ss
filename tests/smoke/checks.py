@@ -116,6 +116,13 @@ def meta_models(family: str):
 
             te = [clip(**CLIP_L), T5EncoderModel(T5Config(**T5_XXL))]
             return te, flux_models.Flux(flux_models.configs["dev"].params)
+        if family == "moss":
+            from library import moss_image_models
+
+            # A unet-only LoRA: the text encoder is not part of the file.
+            return [], moss_image_models.MossImage(
+                **moss_image_models.MOSS_IMAGE_CONFIG
+            )
     raise AssertionError(f"no architecture for family {family}")
 
 
