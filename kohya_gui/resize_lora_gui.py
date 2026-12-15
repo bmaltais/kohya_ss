@@ -36,6 +36,7 @@ def resize_lora(
     dynamic_param,
     verbose,
     svd_lowrank_niter,
+    svd_method="merged",
 ):
     # Check for caption_text_input
     if model == "":
@@ -95,7 +96,10 @@ def resize_lora(
         run_cmd.append("--dynamic_param")
         run_cmd.append(str(dynamic_param))
 
-    if svd_lowrank_niter is not None:
+    # 'qr' ignores the lowrank iterations (the script warns when it gets them)
+    if svd_method == "qr":
+        run_cmd.extend(["--svd_method", svd_method])
+    elif svd_lowrank_niter is not None:
         run_cmd.append("--svd_lowrank_niter")
         run_cmd.append(str(int(svd_lowrank_niter)))
 
@@ -244,9 +248,16 @@ def gradio_resize_lora_tab(
                 interactive=True,
             )
         with gr.Row():
+            svd_method = gr.Radio(
+                label="SVD method",
+                info="merged: SVD of the merged weight. qr: exact SVD without merging, much faster on large LoRAs",
+                choices=["merged", "qr"],
+                value="merged",
+                interactive=True,
+            )
             svd_lowrank_niter = gr.Number(
                 label="SVD lowrank iterations",
-                info="Number of iterations for svd_lowrank on large matrices (>2048 dims). 0 to disable and use full SVD",
+                info="Number of iterations for svd_lowrank on large matrices (>2048 dims). 0 to disable and use full SVD. Ignored with the qr method",
                 value=2,
                 minimum=0,
                 step=1,
@@ -270,6 +281,7 @@ def gradio_resize_lora_tab(
                 dynamic_param,
                 verbose,
                 svd_lowrank_niter,
+                svd_method,
             ],
             show_progress=False,
         )
