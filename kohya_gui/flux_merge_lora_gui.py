@@ -425,6 +425,12 @@ class GradioFluxMergeLoRaTab:
                     outputs=clip_l,
                     show_progress=False,
                 )
+                clip_l.change(
+                    fn=lambda path: gr.Dropdown(choices=[""] + list_flux_models(path)),
+                    inputs=clip_l,
+                    outputs=clip_l,
+                    show_progress=False,
+                )
                 clip_l_save_to = gr.Dropdown(
                     label="Save clip_l to (required with a clip_l model)",
                     interactive=True,
@@ -441,6 +447,13 @@ class GradioFluxMergeLoRaTab:
                 button_clip_l_save_to.click(
                     get_saveasfilename_path,
                     inputs=[clip_l_save_to, lora_ext, lora_ext_name],
+                    outputs=clip_l_save_to,
+                    show_progress=False,
+                )
+
+                clip_l_save_to.change(
+                    fn=lambda path: gr.Dropdown(choices=[""] + list_save_to(path)),
+                    inputs=clip_l_save_to,
                     outputs=clip_l_save_to,
                     show_progress=False,
                 )
@@ -465,6 +478,12 @@ class GradioFluxMergeLoRaTab:
                     outputs=t5xxl,
                     show_progress=False,
                 )
+                t5xxl.change(
+                    fn=lambda path: gr.Dropdown(choices=[""] + list_flux_models(path)),
+                    inputs=t5xxl,
+                    outputs=t5xxl,
+                    show_progress=False,
+                )
                 t5xxl_save_to = gr.Dropdown(
                     label="Save t5xxl to (required with a t5xxl model)",
                     interactive=True,
@@ -481,6 +500,13 @@ class GradioFluxMergeLoRaTab:
                 button_t5xxl_save_to.click(
                     get_saveasfilename_path,
                     inputs=[t5xxl_save_to, lora_ext, lora_ext_name],
+                    outputs=t5xxl_save_to,
+                    show_progress=False,
+                )
+
+                t5xxl_save_to.change(
+                    fn=lambda path: gr.Dropdown(choices=[""] + list_save_to(path)),
+                    inputs=t5xxl_save_to,
                     outputs=t5xxl_save_to,
                     show_progress=False,
                 )
