@@ -1,4 +1,4 @@
-"""Convert LoRA to ComfyUI tab: the command it builds is accepted by the target
+"""Convert LoRA format tab: the command it builds is accepted by the target
 converter's own argument parser, and bad input stops before launch."""
 
 import argparse

@@ -181,7 +181,7 @@ def convert_lora(conversion, src, dst):
 
 
 def gradio_convert_lora_comfyui_tab(headless=False):
-    with gr.Tab("Convert LoRA to ComfyUI"):
+    with gr.Tab("Convert LoRA format"):
         lora_ext = gr.Textbox(value="*.safetensors", visible=False)
         lora_ext_name = gr.Textbox(value="LoRA model types", visible=False)
         gr.Markdown(

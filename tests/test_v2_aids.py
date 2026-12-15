@@ -86,7 +86,7 @@ def test_launcher_builds_utilities_lora_tools_and_guides_tabs(v2_launcher):
         "Captioning",
         "Merge LoRA",
         "Resize LoRA",
-        "Convert LoRA to ComfyUI",
+        "Convert LoRA format",
     } <= labels
 
 
