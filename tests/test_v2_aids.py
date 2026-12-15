@@ -82,7 +82,12 @@ def test_launcher_builds_utilities_lora_tools_and_guides_tabs(v2_launcher):
     assert top[-5:] == ["Utilities", "LoRA tools", "Guides", "Settings", "About"]
     labels = {b.label for b in v2_launcher.blocks.values() if isinstance(b, gr.Tab)}
     # v1's own sub-tabs came with them
-    assert {"Captioning", "Merge LoRA", "Resize LoRA"} <= labels
+    assert {
+        "Captioning",
+        "Merge LoRA",
+        "Resize LoRA",
+        "Convert LoRA to ComfyUI",
+    } <= labels
 
 
 def test_guides_show_the_lora_and_finetuning_documents(v2_launcher):
