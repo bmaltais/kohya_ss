@@ -95,6 +95,23 @@ def check_model(model):
     return True
 
 
+def text_encoder_error(diffusers, clip_l, clip_l_save_to, t5xxl, t5xxl_save_to):
+    """Why the --clip_l / --t5xxl options cannot run as given, or None. sd-scripts
+    asserts the same rules, after loading the models."""
+    if diffusers and (clip_l or t5xxl):
+        return (
+            "clip_l and t5xxl cannot be merged with Diffusers (PEFT) format LoRAs: "
+            "use kohya format LoRAs"
+        )
+    for name, model, save_to in (
+        ("clip_l", clip_l, clip_l_save_to),
+        ("t5xxl", t5xxl, t5xxl_save_to),
+    ):
+        if bool(model) != bool(save_to):
+            return f"set both the {name} model and where to save the merged {name}"
+    return None
+
+
 def verify_conditions(flux_model, lora_models):
     lora_models_count = sum(1 for model in lora_models if model)
     if flux_model and lora_models_count >= 1:
@@ -388,6 +405,86 @@ class GradioFluxMergeLoRaTab:
                     show_progress=False,
                 )
 
+            with gr.Group(), gr.Row():
+                clip_l = gr.Dropdown(
+                    label="clip_l model (Optional. Merge the text encoder LoRA into it)",
+                    interactive=True,
+                    choices=[""] + list_flux_models(current_flux_model_dir),
+                    value="",
+                    allow_custom_value=True,
+                )
+                clip_l_file = gr.Button(
+                    folder_symbol,
+                    elem_id="open_folder_small",
+                    elem_classes=["tool"],
+                    visible=(not self.headless),
+                )
+                clip_l_file.click(
+                    get_file_path,
+                    inputs=[clip_l, flux_ext, flux_ext_name],
+                    outputs=clip_l,
+                    show_progress=False,
+                )
+                clip_l_save_to = gr.Dropdown(
+                    label="Save clip_l to (required with a clip_l model)",
+                    interactive=True,
+                    choices=[""] + list_save_to(current_save_dir),
+                    value="",
+                    allow_custom_value=True,
+                )
+                button_clip_l_save_to = gr.Button(
+                    folder_symbol,
+                    elem_id="open_folder_small",
+                    elem_classes=["tool"],
+                    visible=(not self.headless),
+                )
+                button_clip_l_save_to.click(
+                    get_saveasfilename_path,
+                    inputs=[clip_l_save_to, lora_ext, lora_ext_name],
+                    outputs=clip_l_save_to,
+                    show_progress=False,
+                )
+
+            with gr.Group(), gr.Row():
+                t5xxl = gr.Dropdown(
+                    label="t5xxl model (Optional. Merge the text encoder LoRA into it)",
+                    interactive=True,
+                    choices=[""] + list_flux_models(current_flux_model_dir),
+                    value="",
+                    allow_custom_value=True,
+                )
+                t5xxl_file = gr.Button(
+                    folder_symbol,
+                    elem_id="open_folder_small",
+                    elem_classes=["tool"],
+                    visible=(not self.headless),
+                )
+                t5xxl_file.click(
+                    get_file_path,
+                    inputs=[t5xxl, flux_ext, flux_ext_name],
+                    outputs=t5xxl,
+                    show_progress=False,
+                )
+                t5xxl_save_to = gr.Dropdown(
+                    label="Save t5xxl to (required with a t5xxl model)",
+                    interactive=True,
+                    choices=[""] + list_save_to(current_save_dir),
+                    value="",
+                    allow_custom_value=True,
+                )
+                button_t5xxl_save_to = gr.Button(
+                    folder_symbol,
+                    elem_id="open_folder_small",
+                    elem_classes=["tool"],
+                    visible=(not self.headless),
+                )
+                button_t5xxl_save_to.click(
+                    get_saveasfilename_path,
+                    inputs=[t5xxl_save_to, lora_ext, lora_ext_name],
+                    outputs=t5xxl_save_to,
+                    show_progress=False,
+                )
+
             with gr.Row():
                 loading_device = gr.Dropdown(
                     label="Loading device",
@@ -431,6 +528,10 @@ class GradioFluxMergeLoRaTab:
                     concat,
                     shuffle,
                     no_metadata,
+                    clip_l,
+                    clip_l_save_to,
+                    t5xxl,
+                    t5xxl_save_to,
                 ],
                 show_progress=False,
             )
@@ -454,6 +555,10 @@ class GradioFluxMergeLoRaTab:
         concat,
         shuffle,
         no_metadata,
+        clip_l="",
+        clip_l_save_to="",
+        t5xxl="",
+        t5xxl_save_to="",
     ):
         log.info("Merge FLUX LoRA...")
         models = [
@@ -475,7 +580,7 @@ class GradioFluxMergeLoRaTab:
         #     )
         #     return
 
-        for model in [flux_model] + lora_models:
+        for model in [flux_model, clip_l, t5xxl] + lora_models:
             if not check_model(model):
                 return
 
@@ -483,6 +588,13 @@ class GradioFluxMergeLoRaTab:
             diffusers = needs_diffusers_flag(flux_model, lora_models)
         except ValueError as e:
             log.error(f"Not merging: {e}.")
+            return
+
+        error = text_encoder_error(
+            diffusers, clip_l, clip_l_save_to, t5xxl, t5xxl_save_to
+        )
+        if error:
+            log.error(f"Not merging: {error}.")
             return
 
         warn_zero_ratio_loras(models, [ratio_a, ratio_b, ratio_c, ratio_d])
@@ -519,6 +631,14 @@ class GradioFluxMergeLoRaTab:
             run_cmd.append("--shuffle")
         if no_metadata:
             run_cmd.append("--no_metadata")
+        for flag, value in (
+            ("--clip_l", clip_l),
+            ("--clip_l_save_to", clip_l_save_to),
+            ("--t5xxl", t5xxl),
+            ("--t5xxl_save_to", t5xxl_save_to),
+        ):
+            if value:
+                run_cmd.extend([flag, rf"{value}"])
         if diffusers:
             run_cmd.append("--diffusers")
 
