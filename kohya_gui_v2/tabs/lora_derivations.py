@@ -566,9 +566,15 @@ def derive(values: dict, arch_key: str) -> dict:
         [text_encoder_lr, text_encoder_lr] if text_encoder_lr else None
     )
 
+    # network_args: the derived args, then the Network args box's text. Joined as
+    # strings: the field's to_toml splits it (and drops double quotes) as it does
+    # for any argument list. sd-scripts keeps the last value of a repeated key
+    # (train_network.py parse_network_args), so a typed pair wins over a derived
+    # one. An empty box leaves the derived string as it was.
     network_module, network_args = _derive_network_module_and_args(values, arch_key)
     out["network_module"] = network_module
-    out["network_args"] = network_args
+    typed = str(values.get("extra_network_args") or "").strip()
+    out["network_args"] = f"{network_args} {typed}".strip() if typed else network_args
 
     # Chroma (flux_train_network --model_type=chroma, v1 67960b33): model_type
     # is written only for chroma, so a Flux run stays as it was (sd-scripts

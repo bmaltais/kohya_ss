@@ -146,6 +146,7 @@ PLACEHOLDERS = {
     "optimizer_args": "(Optional) eg: weight_decay=0.01 betas=0.9,0.999",
     "lr_scheduler_args": "(Optional) eg: milestones=[1,10,30,50] gamma=0.1",
     "network_args": "(Optional) eg: conv_dim=4 conv_alpha=4",
+    "extra_network_args": "(Optional) eg: conv_dim=4 conv_alpha=4",
     "block_dims": "(Optional) eg: 2,2,2,2,4,4,4,4,6,6,6,6,8,6,6,6,6,4,4,4,4,2,2,2,2",
     "block_alphas": "(Optional) eg: 2,2,2,2,4,4,4,4,6,6,6,6,8,6,6,6,6,4,4,4,4,2,2,2,2",
     "conv_block_dims": "(Optional) eg: 2,2,2,2,4,4,4,4,6,6,6,6,8,6,6,6,6,4,4,4,4,2,2,2,2",
