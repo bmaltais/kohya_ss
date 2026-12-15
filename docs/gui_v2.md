@@ -100,9 +100,10 @@ reuses the importer of v1's JSON presets (`legacy_import.py`).
 
 ## Additional parameters
 
-LoRA, DreamBooth, Finetune and Textual Inversion have v1's **Additional
-parameters** box (Advanced section), for sd-scripts options the form has no
-field for. LeCo and Anima LLLite do not, as in v1.
+Every tab has an **Additional parameters** box (Advanced section), for
+sd-scripts options the form has no field for: rare flags stay there instead of
+getting a field. v1 has it on LoRA, DreamBooth, Finetune and Textual Inversion;
+v2 adds it to LeCo and Anima LLLite.
 
 - The arguments go at the end of the trainer command, after `--config_file`, so
   they win over the TOML as in v1. They are never in the run TOML.

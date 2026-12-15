@@ -141,6 +141,14 @@ def archs_of(tab):
     return list(REGISTRIES[tab]["architecture"].choices)
 
 
+# Keys v2's tab reads that v1's tab does not, on purpose: v2 gives these tabs the
+# Additional parameters box v1 never had.
+V2_ONLY = {
+    ("leco", "advanced.additional_parameters"),
+    ("anima_lllite", "advanced.additional_parameters"),
+}
+
+
 def v1_fields(tab, key, param, default):
     """The v2 fields v1's `param` fills when config.toml sets `key`."""
     arch = cd.key_arch(tab, key) or arch_of(tab)
@@ -159,7 +167,7 @@ def test_every_v1_key_is_carried_or_listed(tab, v1_reads):
     ]
     assert not missing, f"v1 {tab} reads keys v2 neither carries nor lists: {missing}"
     # And the reverse: [basic] max_train_steps is not LeCo's setting in v1.
-    extra = [key for key in carried if key not in read]
+    extra = [key for key in carried if key not in read and (tab, key) not in V2_ONLY]
     assert not extra, f"v2 {tab} reads keys v1's tab does not: {extra}"
 
 

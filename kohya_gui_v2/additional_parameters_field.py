@@ -4,7 +4,9 @@ sd-scripts options the form has no field for.
 It is `gui_only`: it round-trips through Save and Open (and v1's .json and
 config.toml) but never goes into the run TOML. `tab_builder.do_train` puts its
 arguments at the end of the trainer command, after `--config_file`, so they win
-over the TOML as in v1. Only the tabs whose v1 tab has the box get it.
+over the TOML as in v1. Every tab has it: v1's LeCo and Anima LLLite tabs never
+had the box, but rare sd-scripts flags stay in this box instead of getting
+widgets, so without it they would be unreachable there.
 """
 
 from .fields import FieldSpec, Widget
