@@ -33,7 +33,7 @@ class Fixture:
 class Case:
     id: str
     tab: str  # key of test_preset_commands.TABS
-    family: str  # sd15 | sdxl | flux
+    family: str  # sd15 | sdxl | flux | moss
     fields: dict = field(default_factory=dict)
     kind: str = "lora"  # lora | model | embedding
     # lora: key suffix whose shape[rank_axis] is the rank, and the expected rank.
@@ -96,6 +96,18 @@ FAMILY_FLUX_LORA = {
     "flux1_cache_text_encoder_outputs": True,
     "flux1_cache_text_encoder_outputs_to_disk": False,
 }
+# MOSS-Image has no v1 tab: a v2-only family, on the model files of the user's own
+# machine (no download; a pre-quantized ConvRot INT8 DiT and text encoder fit a 24 GB
+# card with the text encoder outputs cached).
+FAMILY_MOSS_LORA = {
+    "moss_image_checkbox": True,
+    "pretrained_model_name_or_path": Env("KOHYA_SMOKE_MOSS"),
+    "text_encoder": Env("KOHYA_SMOKE_MOSS_TEXT_ENCODER"),
+    "vae": Env("KOHYA_SMOKE_MOSS_VAE"),
+    "tokenizer_cache_dir": Env("KOHYA_SMOKE_MOSS_TOKENIZER"),
+    "mixed_precision": "bf16",
+    "save_precision": "bf16",
+}
 # Over FAMILY_SD15: fp32 on the CPU, a random checkpoint, no mixed precision or xformers.
 CPU_SD15 = {
     "pretrained_model_name_or_path": Fixture("random_sd15"),
@@ -108,6 +120,7 @@ FAMILIES = {
     "sd15": FAMILY_SD15,
     "sdxl": FAMILY_SDXL,
     "flux": FAMILY_FLUX_LORA,
+    "moss": FAMILY_MOSS_LORA,
 }
 
 
@@ -283,6 +296,17 @@ CASES = [
         lr_scheduler="constant",
     ),
     lora("flux-lora", "flux", "Flux1", lr_scheduler="constant", **ADAFACTOR),
+    # MOSS-Image: v2 only. The form's own defaults for the architecture (cached text
+    # encoder outputs, unet only, gradient checkpointing, truncated logit-normal).
+    lora(
+        "moss-lora",
+        "moss",
+        "MOSS-Image",
+        v2_only=True,
+        samples=True,
+        optimizer="AdamW",
+        lr_scheduler="constant",
+    ),
     # Optimizer spread on the cheapest family: the optimizers the rows above skip.
     lora(
         "sd15-opt-sgdnesterov",

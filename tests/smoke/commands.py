@@ -38,7 +38,7 @@ V2_NAMES = {
 }
 # v1 fields that are not a v2 field of their own: the architecture dropdown, v1's
 # "epoch" (the epoch count v1 turns into max_train_epochs) and the TI template pick.
-V2_DROPPED = ("sdxl", "flux1_checkbox", "epoch", "template")
+V2_DROPPED = ("sdxl", "flux1_checkbox", "moss_image_checkbox", "epoch", "template")
 
 
 def v2_architecture(tab: str, merged: dict) -> str:
@@ -46,6 +46,8 @@ def v2_architecture(tab: str, merged: dict) -> str:
         return "sdxl"
     if merged.get("flux1_checkbox"):
         return "flux1"
+    if merged.get("moss_image_checkbox"):
+        return "moss_image"
     return V2_TABS[tab][2]
 
 
