@@ -87,6 +87,7 @@ def test_launcher_builds_utilities_lora_tools_and_guides_tabs(v2_launcher):
         "Merge LoRA",
         "Resize LoRA",
         "Convert LoRA format",
+        "LoRA post-hoc EMA",
     } <= labels
 
 
