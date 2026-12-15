@@ -29,8 +29,9 @@ $url = "http://127.0.0.1:$Port"
 $ok = $false
 $proc = $null
 try {
-    # cmd does the redirect, so stdout and stderr land in one file in order.
-    $argLine = "/d /s /c `".\gui-uv.bat $flags --listen 127.0.0.1 --server_port $Port --headless > $log 2>&1`""
+    # cmd does the redirect, so stdout and stderr land in one file in order. /s strips only the
+    # outer quotes, so the quoted log path survives a temp folder with spaces.
+    $argLine = "/d /s /c `".\gui-uv.bat $flags --listen 127.0.0.1 --server_port $Port --headless > `"$log`" 2>&1`""
     Write-Host "Starting: cmd.exe $argLine"
     $proc = Start-Process -FilePath cmd.exe -ArgumentList $argLine -PassThru -WindowStyle Hidden
     $null = $proc.Handle  # keeps ExitCode readable
