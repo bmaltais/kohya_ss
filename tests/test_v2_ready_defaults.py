@@ -263,6 +263,23 @@ def test_moss_image_starts_from_the_guides_example_command():
     )
 
 
+def test_hunyuan_image_defaults_to_torch_attention():
+    """The trainer reads the form's xformers tick as attention mode xformers,
+    which needs split attention: with batch size above 1 and captions of
+    different lengths the DiT's block-diagonal bias raises. Torch is the guide's
+    default. Anima builds no attention mask and keeps the form's xformers."""
+    table = LORA_REGISTRY["architecture"].on_input_set
+    assert (
+        table["hunyuan_image"]["attn_mode"],
+        table["hunyuan_image"]["xformers"],
+    ) == (
+        "torch",
+        False,
+    )
+    assert table["anima"]["attn_mode"] == LORA_REGISTRY["attn_mode"].default
+    assert table["anima"]["xformers"] is True
+
+
 def _arch_table(tab=None):
     spec = (
         LORA_REGISTRY["architecture"] if tab is None else TABS[tab][0]["architecture"]
