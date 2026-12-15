@@ -48,6 +48,7 @@ ESSENTIALS = {
         "LoRA_type",
         "network_dim",
         "network_alpha",
+        "oft_block_size",
         *_TRAINING,
         "max_train_epochs",
         "train_batch_size",
@@ -139,6 +140,7 @@ FIELD_HELP = {
     "LoRA_type": "The kind of LoRA to train. Standard is the usual choice.",
     "network_dim": "The LoRA's rank. Higher learns more but makes a bigger file.",
     "network_alpha": "Scales the LoRA. Equal to the rank is full strength.",
+    "oft_block_size": "Size of each rotation block. 0 is the default.",
     "learning_rate": (
         "The base learning rate. The U-Net and the text encoder use it unless "
         "they have their own (for example 0.0001)."

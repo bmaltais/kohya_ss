@@ -106,7 +106,9 @@ def check_samples_with_the_lora(case: Case, fields: dict, out: Path, env: dict):
     assert shown[0][0].size == (64, 64)
 
 
-RUNS = [("v1", c) for c in CASES] + [("v2", c) for c in CASES if c.id in V2_CASES]
+RUNS = [("v1", c) for c in CASES if not c.v2_only] + [
+    ("v2", c) for c in CASES if c.id in V2_CASES or c.v2_only
+]
 
 
 @pytest.mark.parametrize(
@@ -156,7 +158,7 @@ def test_trains_a_few_steps(gui, case: Case, request, tmp_path_factory, smoke_re
             "checked": checked,
         }
     )
-    if gui == "v2" and case.cpu:
+    if gui == "v2" and (case.cpu or case.samples):
         check_samples_with_the_lora(case, fields, out, env)
     for weights in out.glob("*.safetensors"):
         weights.unlink()  # keep the log, free the (tmpfs) space

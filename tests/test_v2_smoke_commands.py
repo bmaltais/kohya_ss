@@ -9,12 +9,24 @@ difference that is not explained here fails the test.
 """
 
 import os
+import sys
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 import test_preset_commands as layer1
 from smoke import commands
 from smoke.matrix import CASES, FAMILIES, SMOKE_BASE, Env, Fixture
+
+# v2-only cases have no v1 command to compare with: each is checked on its own.
+# case id -> (network_module, network_args the case's fields must produce)
+V2_ONLY_NETWORKS = {
+    "sd15-oftv2-native": ("networks.oft_v2", ["block_size=8"]),
+    "sd15-boft-native": (
+        "networks.boft",
+        ["block_size=8", "boft_n_butterfly_factor=2"],
+    ),
+}
 
 DATA = layer1.REPO_ROOT / "tests" / "smoke" / "fixtures" / "img with spaces"
 
@@ -127,7 +139,11 @@ def parsers():
     return layer1.Parsers()
 
 
-@pytest.mark.parametrize("case", CASES, ids=lambda c: c.id)
+@pytest.mark.parametrize(
+    "case",
+    [c for c in CASES if not c.v2_only],
+    ids=lambda c: c.id,  # v1 has no v2-only type
+)
 def test_v2_print_command_matches_v1(case, tmp_path, parsers):
     fields = merged_fields(case, tmp_path)
     v1_argv, v1_toml = commands.v1_argv(case.tab, fields, "accelerate")
@@ -154,3 +170,29 @@ def test_v2_print_command_matches_v1(case, tmp_path, parsers):
         )
     ]
     assert not problems, "\n".join(problems)
+
+
+@pytest.mark.parametrize("case", [c for c in CASES if c.v2_only], ids=lambda c: c.id)
+def test_v2_only_print_command_is_valid(case, tmp_path, parsers):
+    from library.args import read_config_from_file
+
+    module, network_args = V2_ONLY_NETWORKS[case.id]
+    argv, config = commands.v2_argv(
+        case.tab, merged_fields(case, tmp_path), "accelerate"
+    )
+    _, script, _ = split_argv(argv)
+    parser = parsers.get(script.removesuffix(".py"))
+
+    assert not layer1.toml_problems(parser, script, config)
+    assert config["network_module"] == module
+    assert config["network_args"] == network_args
+    assert "network_dim" not in config
+    assert "network_alpha" not in config
+
+    toml_path = next(a for a in argv if a.endswith(".toml"))
+    with patch.object(sys, "argv", ["prog", "--config_file", toml_path]):
+        args = read_config_from_file(
+            parser.parse_args(["--config_file", toml_path]), parser
+        )
+    assert args.network_module == module
+    assert args.network_args == network_args

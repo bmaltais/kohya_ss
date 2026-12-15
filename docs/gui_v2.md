@@ -180,6 +180,33 @@ runs in the browser (`assets/js/v2_filter.js`).
 
 Browser tests: `uv run pytest -m browser tests/browser` (see `tests/AGENTS.md`).
 
+## OFTv2 and BOFT LoRA types
+
+On the LoRA tab, Stable Diffusion 1, 2 and SDXL offer **OFTv2 (native)** and
+**BOFT (native)**: sd-scripts' own orthogonal adapters (`networks/oft_v2.py`,
+`networks/boft.py`, see `sd-scripts/docs/train_network_oft_boft.md`). They
+rotate each layer's input with a learned orthogonal matrix instead of adding a
+low-rank update, and they save PEFT-format weights.
+
+- They are not the other OFT types: **LyCORIS/BOFT** and **LyCORIS/Diag-OFT**
+  come from the LyCORIS package (a different weight format), and **Flux1 OFT**
+  is `networks.oft_flux` for Flux only. Pick a native type for PEFT-format files
+  or when you want sd-scripts' own code with no LyCORIS; pick LyCORIS for its
+  presets and Train norm.
+- OFTv2 is the plain block-diagonal rotation (optional COFT, one shared block).
+  BOFT adds a per-output scale and, with more than one butterfly factor,
+  butterfly permutations (more expressive, slower).
+- **Block size** replaces Network rank (sd-scripts reads the rank as the block
+  size). Network rank and alpha hide for these types and are not sent: alpha
+  is ignored by both modules, and BOFT refuses a block size and a block count
+  together (the block count field replaces the size). 0 keeps sd-scripts'
+  default, 32 for OFTv2 and 4 for BOFT. Network dropout is the block dropout.
+- Include and exclude patterns are one regex or a Python list; spaces are
+  removed and double quotes become single ones (the arguments split on them).
+- Make sample images rebuilds both types from the saved file.
+- The classic GUI does not offer them (it is being retired); there, set
+  `--network_module networks.oft_v2` (or `networks.boft`) in Additional parameters.
+
 ## The TOML round-trip contract
 
 Every v2 tab's Save button writes a **flat TOML file** whose keys equal the

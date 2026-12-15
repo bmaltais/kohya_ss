@@ -123,6 +123,9 @@ def load_back(case, toml_config: dict, path) -> str:
     """Rebuild the network from the file with sd-scripts' own loader, on the
     family's architecture, and load every tensor with no missing or extra key."""
     module = importlib.import_module(toml_config["network_module"])
+    with safe_open(str(path), framework="pt") as f:
+        recorded = (f.metadata() or {}).get("ss_network_module")
+    assert recorded == toml_config["network_module"], f"metadata names {recorded}"
     weights = load_file(str(path))
     text_encoder, unet = meta_models(case.family)
     network, weights = module.create_network_from_weights(
