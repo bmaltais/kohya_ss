@@ -98,6 +98,60 @@ def _build_native_loha_lokr_network_args(
     return (" " + " ".join(parts)) if parts else ""
 
 
+# sd-scripts' own OFTv2 / BOFT (networks.oft_v2, networks.boft): PEFT-format
+# adapters for SD1/SD2/SDXL, not LyCORIS (LyCORIS/BOFT, LyCORIS/Diag-OFT) and not
+# Flux1 OFT. `network_dim` means the block size there, and BOFT refuses a block
+# size and a block count together, so the form has its own block fields and the
+# rank and alpha are left out of the run (alpha is ignored by both modules).
+OFT_V2_TYPE = "OFTv2 (native)"
+BOFT_TYPE = "BOFT (native)"
+NATIVE_ORTHOGONAL_TYPES = (BOFT_TYPE, OFT_V2_TYPE)
+NATIVE_ORTHOGONAL_ARCHS = {"sd15", "sd2", "sdxl"}
+COFT_EPS_DEFAULT = 6e-5
+
+
+def _pattern_arg(value) -> str:
+    """A regex list for --network_args: module names have no spaces, so spaces
+    go (the arguments split on them), and double quotes become single ones
+    (they are stripped, and sd-scripts reads a Python list)."""
+    return "".join(str(value).split()).replace('"', "'")
+
+
+def _build_native_orthogonal_network_args(values: dict, *, is_boft: bool) -> str:
+    """The --network_args of networks.oft_v2 / networks.boft. Only values that
+    differ from sd-scripts' own defaults are written."""
+    parts: list[str] = []
+    block_size = int(values.get("oft_block_size") or 0)
+    if is_boft:
+        block_num = int(values.get("boft_block_num") or 0)
+        if block_num > 0:
+            parts.append(f"block_num={block_num}")
+        elif block_size > 0:
+            parts.append(f"block_size={block_size}")
+        factor = int(values.get("boft_n_butterfly_factor") or 1)
+        if factor != 1:
+            parts.append(f"boft_n_butterfly_factor={factor}")
+    else:
+        if block_size > 0:
+            parts.append(f"block_size={block_size}")
+        if values.get("oft_coft"):
+            parts.append("coft=True")
+            eps = _as_number(values.get("oft_coft_eps"))
+            if eps > 0 and eps != COFT_EPS_DEFAULT:
+                parts.append(f"coft_eps={eps}")
+        if values.get("oft_block_share"):
+            parts.append("block_share=True")
+    if values.get("oft_enable_conv"):
+        parts.append("enable_conv=True")
+    if values.get("oft_auto_adjust", True) is False:
+        parts.append("auto_adjust=False")
+    for key in ("include_patterns", "exclude_patterns"):
+        patterns = _pattern_arg(values.get(f"oft_{key}") or "")
+        if patterns:
+            parts.append(f"{key}={patterns}")
+    return " " + " ".join(parts) if parts else ""
+
+
 def _derive_network_module_and_args(values: dict, arch_key: str) -> tuple:
     """Port of the LoRA_type -> network_module/network_args branching in
     kohya_gui/lora_gui.py:1626-1860 (train_model, right before
@@ -193,6 +247,14 @@ def _derive_network_module_and_args(values: dict, arch_key: str) -> tuple:
         network_args = append_rank_module_dropout_network_args(
             network_args, rank_dropout, module_dropout
         )
+
+    if lora_type == OFT_V2_TYPE:
+        network_module = "networks.oft_v2"
+        network_args = _build_native_orthogonal_network_args(values, is_boft=False)
+
+    if lora_type == BOFT_TYPE:
+        network_module = "networks.boft"
+        network_args = _build_native_orthogonal_network_args(values, is_boft=True)
 
     if lora_type == "Flux1 OFT":
         network_module = "networks.oft_flux"
@@ -374,6 +436,12 @@ def derive(values: dict, arch_key: str) -> dict:
     # wandb_run_name falls back to output_name when empty
     if not values.get("wandb_run_name"):
         out["wandb_run_name"] = values.get("output_name") or None
+
+    # Native OFTv2/BOFT: the rank is the block size there (set by its own
+    # fields, in network_args) and alpha is ignored, so neither is sent.
+    if values.get("LoRA_type") in NATIVE_ORTHOGONAL_TYPES:
+        out["network_dim"] = None
+        out["network_alpha"] = None
 
     # network_train_unet_only / network_train_text_encoder_only derived from
     # the text_encoder_lr vs unet_lr comparison (0 on one side => only the

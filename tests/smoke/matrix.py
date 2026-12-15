@@ -46,6 +46,10 @@ class Case:
     steps: int = 4
     # Runs on the CPU (no GPU is visible to it): `pytest -m "smoke and cpu"`.
     cpu: bool = False
+    # A type only v2 has: no v1 run. `samples` also makes sample images with the
+    # saved LoRA (the CPU case always does).
+    v2_only: bool = False
+    samples: bool = False
 
 
 STEPS = 4
@@ -113,9 +117,12 @@ def lora(
     lora_type="Standard",
     rank_key=None,
     rank_axis=0,
+    rank=8,
     other_ranks=(),
     load_xfail="",
     cpu=False,
+    v2_only=False,
+    samples=False,
     **fields,
 ):
     case_fields = {**LORA_BASE, "LoRA_type": lora_type, **fields}
@@ -126,9 +133,12 @@ def lora(
         family,
         case_fields,
         rank_axis=rank_axis,
+        rank=rank,
         other_ranks=other_ranks,
         load_xfail=load_xfail,
         cpu=cpu,
+        v2_only=v2_only,
+        samples=samples,
         **kwargs,
     )
 
@@ -175,6 +185,38 @@ CASES = [
         optimizer="AdamW",
         lr_scheduler="constant",
         max_train_steps=0,
+        **CPU_SD15,
+    ),
+    # sd-scripts' own OFTv2 / BOFT: v2 only, on the random checkpoint (no download),
+    # on the GPU. The block size stands in for the rank.
+    lora(
+        "sd15-oftv2-native",
+        "sd15",
+        "OFTv2 (native)",
+        rank_key=".oft_R.weight",
+        rank_axis=1,
+        rank=8 * 7 // 2,  # a block of 8 keeps its skew-symmetric half: 28
+        v2_only=True,
+        samples=True,
+        optimizer="AdamW",
+        lr_scheduler="constant",
+        max_train_steps=0,
+        oft_block_size=8,
+        **CPU_SD15,
+    ),
+    lora(
+        "sd15-boft-native",
+        "sd15",
+        "BOFT (native)",
+        rank_key=".boft_R",
+        rank_axis=2,
+        v2_only=True,
+        samples=True,
+        optimizer="AdamW",
+        lr_scheduler="constant",
+        max_train_steps=0,
+        oft_block_size=8,
+        boft_n_butterfly_factor=2,
         **CPU_SD15,
     ),
     # family x network type, one optimizer each, so that the rows also spread

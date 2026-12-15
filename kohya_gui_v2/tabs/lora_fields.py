@@ -18,7 +18,14 @@ from ..fields import FieldRegistry, FieldSpec, VisibleWhen, Widget
 from ..essentials import arrange_first_view
 from ..ready_defaults import ready_to_train
 from ..run_coercers import with_v1_run_coercers
-from .lora_derivations import LYCORIS_PRESETS_CHOICES
+from .lora_derivations import (
+    BOFT_TYPE,
+    COFT_EPS_DEFAULT,
+    LYCORIS_PRESETS_CHOICES,
+    NATIVE_ORTHOGONAL_ARCHS,
+    NATIVE_ORTHOGONAL_TYPES,
+    OFT_V2_TYPE,
+)
 from .lora_derivations import derive as derive_lora
 from .lora_fields_generated import LORA_FIELDS
 
@@ -35,6 +42,7 @@ ARCHITECTURE_CHOICES = [
 
 _LORA_TYPES = [
     "Anima",
+    BOFT_TYPE,
     "Flux1",
     "Flux1 OFT",
     "HunyuanImage-2.1",
@@ -52,6 +60,7 @@ _LORA_TYPES = [
     "LyCORIS/LoHa",
     "LyCORIS/LoKr",
     "LyCORIS/Native Fine-Tuning",
+    OFT_V2_TYPE,
     "Standard",
 ]
 
@@ -88,6 +97,9 @@ _KOHYA_ADVANCED_TYPES = frozenset(
     }
 )
 _FACTOR_TYPES = frozenset({"Kohya LoKr", "LyCORIS/LoKr"})
+_NATIVE_ORTHOGONAL = frozenset(NATIVE_ORTHOGONAL_TYPES)
+_NATIVE_OFT_V2 = frozenset({OFT_V2_TYPE})
+_NATIVE_BOFT = frozenset({BOFT_TYPE})
 _BYPASS_MODE_TYPES = frozenset({"LyCORIS/LoCon", "LyCORIS/LoHa", "LyCORIS/LoKr"})
 _USE_CP_TYPES = frozenset({"LyCORIS/LoKr"})
 _USE_TUCKER_TYPES = frozenset(
@@ -177,13 +189,19 @@ _GENERAL_TYPES = [
     for t in _LORA_TYPES
     if t not in {"Anima", "Flux1", "Flux1 OFT", "HunyuanImage-2.1", "Lumina"}
     and t not in _NATIVE_TYPES
+    and t not in NATIVE_ORTHOGONAL_TYPES
+]
+# networks.oft_v2 / networks.boft train only SD1, SD2 and SDXL.
+_SD_TYPES = [
+    t for t in _LORA_TYPES if t in _GENERAL_TYPES or t in NATIVE_ORTHOGONAL_TYPES
 ]
 _LORA_TYPES_BY_ARCH = {
     "flux1": ["Flux1", "Flux1 OFT"] + [t for t in _GENERAL_TYPES if "LyCORIS/" in t],
     "anima": ["Anima"] + _NATIVE_TYPES,
     "lumina": ["Lumina"],
     "hunyuan_image": ["HunyuanImage-2.1"],
-    "sdxl": _GENERAL_TYPES + _NATIVE_TYPES,
+    "sdxl": _SD_TYPES + _NATIVE_TYPES,
+    **{arch: _SD_TYPES for arch in NATIVE_ORTHOGONAL_ARCHS - {"sdxl"}},
 }
 
 
@@ -380,6 +398,140 @@ GUI_ONLY_FIELDS = [
         group="network",
         training_types=frozenset({"lora"}),
         visible_when=_lora_type_in(_DECOMPOSE_BOTH_TYPES),
+    ),
+    # Native OFTv2 / BOFT (networks.oft_v2, networks.boft): see the note in
+    # lora_derivations.py. Block size stands in for the rank (Network rank and
+    # alpha hide for these types); the dropout is the Network dropout field.
+    FieldSpec(
+        name="oft_block_size",
+        widget=Widget.NUMBER,
+        default=0,
+        label="Block size",
+        info=(
+            "Size of each rotation block (instead of the rank). 0 keeps "
+            "sd-scripts' default: 32 for OFTv2, 4 for BOFT."
+        ),
+        gui_only=True,
+        group="network",
+        training_types=frozenset({"lora"}),
+        visible_when=_lora_type_in(_NATIVE_ORTHOGONAL),
+    ),
+    FieldSpec(
+        name="boft_block_num",
+        widget=Widget.NUMBER,
+        default=0,
+        label="BOFT block count",
+        info=(
+            "Blocks per layer; the block size follows from it, so it replaces "
+            "Block size. 0 uses Block size."
+        ),
+        gui_only=True,
+        group="network",
+        training_types=frozenset({"lora"}),
+        visible_when=_lora_type_in(_NATIVE_BOFT),
+    ),
+    FieldSpec(
+        name="boft_n_butterfly_factor",
+        widget=Widget.NUMBER,
+        default=1,
+        label="BOFT butterfly factors",
+        info=(
+            "1 is a plain block-diagonal OFT with a scale. Larger values add "
+            "butterfly permutations and need an even block size and count."
+        ),
+        gui_only=True,
+        group="network",
+        training_types=frozenset({"lora"}),
+        visible_when=_lora_type_in(_NATIVE_BOFT),
+    ),
+    FieldSpec(
+        name="oft_coft",
+        widget=Widget.CHECKBOX,
+        default=False,
+        label="Constrained OFT (COFT)",
+        info="Project the rotation onto a small ball at each step.",
+        gui_only=True,
+        group="network",
+        training_types=frozenset({"lora"}),
+        visible_when=_lora_type_in(_NATIVE_OFT_V2),
+    ),
+    FieldSpec(
+        name="oft_coft_eps",
+        widget=Widget.NUMBER,
+        default=COFT_EPS_DEFAULT,
+        label="COFT radius",
+        info="The constraint radius (sd-scripts' default is 6e-5).",
+        gui_only=True,
+        group="network",
+        training_types=frozenset({"lora"}),
+        visible_when=VisibleWhen(
+            deps=frozenset({"LoRA_type", "oft_coft"}),
+            predicate=lambda values: values.get("LoRA_type") == OFT_V2_TYPE
+            and bool(values.get("oft_coft")),
+        ),
+    ),
+    FieldSpec(
+        name="oft_block_share",
+        widget=Widget.CHECKBOX,
+        default=False,
+        label="Share one block",
+        info="One rotation block shared by all blocks of a layer (fewer parameters).",
+        gui_only=True,
+        group="network",
+        training_types=frozenset({"lora"}),
+        visible_when=_lora_type_in(_NATIVE_OFT_V2),
+    ),
+    FieldSpec(
+        name="oft_enable_conv",
+        widget=Widget.CHECKBOX,
+        default=False,
+        label="Train 3x3 convolutions",
+        info="Also adapt the 3x3 Conv2d layers (ResNet blocks, up/down samplers).",
+        gui_only=True,
+        group="network",
+        training_types=frozenset({"lora"}),
+        visible_when=_lora_type_in(_NATIVE_ORTHOGONAL),
+    ),
+    FieldSpec(
+        name="oft_auto_adjust",
+        widget=Widget.CHECKBOX,
+        default=True,
+        label="Auto-adjust block size",
+        info=(
+            "When a layer does not divide by the block size, use the nearest "
+            "one that does. Off stops with an error instead."
+        ),
+        gui_only=True,
+        group="network",
+        training_types=frozenset({"lora"}),
+        visible_when=_lora_type_in(_NATIVE_ORTHOGONAL),
+    ),
+    FieldSpec(
+        name="oft_include_patterns",
+        widget=Widget.TEXTBOX,
+        default="",
+        label="Include patterns",
+        info=(
+            "Only modules whose name fully matches. One regex, or a Python "
+            "list: ['.*attn1.*','.*ff.*']. Spaces are removed."
+        ),
+        placeholder="(Optional) eg: ['.*attn1.*','.*ff.*']",
+        gui_only=True,
+        group="network",
+        training_types=frozenset({"lora"}),
+        visible_when=_lora_type_in(_NATIVE_ORTHOGONAL),
+    ),
+    FieldSpec(
+        name="oft_exclude_patterns",
+        widget=Widget.TEXTBOX,
+        default="",
+        label="Exclude patterns",
+        info="Skip modules whose name fully matches. Same format as Include patterns.",
+        placeholder="(Optional) eg: .*attn2.*",
+        gui_only=True,
+        group="network",
+        training_types=frozenset({"lora"}),
+        visible_when=_lora_type_in(_NATIVE_ORTHOGONAL),
     ),
     # LyCORIS/iA3 is no longer offered (v1 7e1f1513, GH #3192: the pinned
     # lycoris has no ia3 algorithm). Kept, never shown, so a preset that carries
@@ -779,8 +931,17 @@ def _text_encoder_lr_from_toml(value):
     return "" if value in ("", None) else str(value)
 
 
+# Native OFTv2/BOFT take a block size (its own field) in place of the rank, and
+# ignore alpha.
+_NOT_NATIVE_ORTHOGONAL = VisibleWhen(
+    deps=frozenset({"LoRA_type"}),
+    predicate=lambda values: values.get("LoRA_type") not in NATIVE_ORTHOGONAL_TYPES,
+)
+
 _SPEC_CHANGES = {
     **_CHROMA_SPEC_CHANGES,
+    "network_dim": {"visible_when": _NOT_NATIVE_ORTHOGONAL},
+    "network_alpha": {"visible_when": _NOT_NATIVE_ORTHOGONAL},
     "text_encoder_lr": {"from_toml": _text_encoder_lr_from_toml},
 }
 
