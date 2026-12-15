@@ -7,6 +7,7 @@ already loads an sd-scripts FLUX LoRA, so FLUX has no ComfyUI direction).
 """
 
 import os
+import re
 import sys
 from dataclasses import dataclass
 from typing import Callable
@@ -36,6 +37,50 @@ ANIMA_COMFY_PREFIXES = (
     "text_encoders.qwen3_06b.transformer.model.",
 )
 
+# Module names HunyuanImage's script renames. Its --reverse swaps the pairs with a
+# plain str.replace, so the short ComfyUI name inside a long sd-scripts name
+# (img_mod_lin in img_mod_linear) is damaged: each direction must only see its own form.
+HUNYUAN_SD_SCRIPTS_NAMES = (
+    "img_mlp_fc1",
+    "img_mlp_fc2",
+    "img_mod_linear",
+    "txt_mlp_fc1",
+    "txt_mlp_fc2",
+    "txt_mod_linear",
+    "modulation_linear",
+)
+HUNYUAN_COMFY_NAMES = (
+    "img_mlp_0",
+    "img_mlp_2",
+    "img_mod_lin",
+    "txt_mlp_0",
+    "txt_mlp_2",
+    "txt_mod_lin",
+    "modulation_lin",
+)
+HUNYUAN_BLOCK = re.compile(
+    r"lora_unet_(double|single)_blocks_\d+_(?P<module>[^.]+)\..+"
+)
+
+# The modules convert_flux_lora.py reads (19 double and 38 single blocks), as the
+# script lists them. Anything else would be dropped with a warning and exit code 0.
+_DOUBLE = r"(\d|1[0-8])"
+_SINGLE = r"(\d|[12]\d|3[0-7])"
+FLUX_AI_TOOLKIT_KEY = re.compile(
+    rf"transformer\.(transformer_blocks\.{_DOUBLE}\."
+    r"(attn\.(to_[qkv]|add_[qkv]_proj|to_out\.0|to_add_out)"
+    r"|ff\.net\.0\.proj|ff\.net\.2|ff_context\.net\.0\.proj|ff_context\.net\.2"
+    r"|norm1\.linear|norm1_context\.linear)"
+    rf"|single_transformer_blocks\.{_SINGLE}\."
+    r"(attn\.to_[qkv]|proj_mlp|proj_out|norm\.linear))"
+    r"\.lora_[AB]\.weight"
+)
+FLUX_SD_SCRIPTS_KEY = re.compile(
+    rf"lora_unet_(double_blocks_{_DOUBLE}_(img|txt)_(attn_proj|attn_qkv|mlp_0|mlp_2|mod_lin)"
+    rf"|single_blocks_{_SINGLE}_(linear1|linear2|modulation_lin))"
+    r"\.(lora_down\.weight|lora_up\.weight|alpha)"
+)
+
 
 @dataclass(frozen=True)
 class Conversion:
@@ -43,58 +88,64 @@ class Conversion:
 
     script: str
     suffix: str  # appended to the source name for the default output name
+    # Is this source key one the converter handles, in the layout it reads?
+    # Checked for every key before launch: the scripts keep, drop or damage
+    # the others and still exit 0.
+    handles: Callable[[str], bool]
     extra_args: tuple = ()  # flags after the paths (or ``--src`` / ``--dst`` for FLUX)
     flag_paths: bool = False  # FLUX takes --src_path/--dst_path, the others positionals
-    # Does the source hold the keys this converter reads? (checked before launch)
-    reads_keys: Callable[[list], bool] = lambda keys: True
 
 
-def _any_key(*parts, start=False):
-    def check(keys):
-        match = (lambda k, p: k.startswith(p)) if start else (lambda k, p: p in k)
-        return any(match(k, p) for k in keys for p in parts)
+def _starts_with(*prefixes):
+    return lambda key: key.startswith(prefixes)
 
-    return check
+
+def _hunyuan_block_without(other_layout_names):
+    """A HunyuanImage block key that is not in the layout the script does not read."""
+
+    def handles(key):
+        match = HUNYUAN_BLOCK.fullmatch(key)
+        return bool(match) and not match["module"].endswith(other_layout_names)
+
+    return handles
 
 
 CONVERSIONS = {
     "Anima: sd-scripts to ComfyUI": Conversion(
         "convert_anima_lora_to_comfy.py",
         "_comfy",
-        reads_keys=_any_key("lora_unet_", "lora_te_", start=True),
+        _starts_with("lora_unet_", "lora_te_"),
     ),
     "Anima: ComfyUI back to sd-scripts": Conversion(
         "convert_anima_lora_to_comfy.py",
         "_sd-scripts",
+        _starts_with(*ANIMA_COMFY_PREFIXES),
         ("--reverse",),
-        reads_keys=_any_key(*ANIMA_COMFY_PREFIXES, start=True),
     ),
     "HunyuanImage: sd-scripts to ComfyUI": Conversion(
         "convert_hunyuan_image_lora_to_comfy.py",
         "_comfy",
-        reads_keys=_any_key("double_blocks", "single_blocks"),
+        _hunyuan_block_without(HUNYUAN_COMFY_NAMES),
     ),
     "HunyuanImage: ComfyUI back to sd-scripts": Conversion(
         "convert_hunyuan_image_lora_to_comfy.py",
         "_sd-scripts",
+        _hunyuan_block_without(HUNYUAN_SD_SCRIPTS_NAMES),
         ("--reverse",),
-        reads_keys=_any_key("double_blocks", "single_blocks"),
     ),
     "FLUX: ai-toolkit (Diffusers) to sd-scripts": Conversion(
         "convert_flux_lora.py",
         "_sd-scripts",
+        FLUX_AI_TOOLKIT_KEY.fullmatch,
         ("--src", "ai-toolkit", "--dst", "sd-scripts"),
         flag_paths=True,
-        reads_keys=_any_key("transformer.", start=True),
     ),
     "FLUX: sd-scripts to ai-toolkit (Diffusers)": Conversion(
         "convert_flux_lora.py",
         "_ai-toolkit",
+        FLUX_SD_SCRIPTS_KEY.fullmatch,
         ("--src", "sd-scripts", "--dst", "ai-toolkit"),
         flag_paths=True,
-        reads_keys=_any_key(
-            "lora_unet_double_blocks_", "lora_unet_single_blocks_", start=True
-        ),
     ),
 }
 
@@ -141,10 +192,14 @@ def check_inputs(conversion: str, src: str, dst: str) -> str | None:
             keys = list(f.keys())
     except Exception as e:
         return f"The source LoRA cannot be read as safetensors: {e}"
-    if not CONVERSIONS[conversion].reads_keys(keys):
+    handles = CONVERSIONS[conversion].handles
+    unhandled = sorted(k for k in keys if not handles(k))
+    if unhandled or not keys:
+        shown = ", ".join(unhandled[:3]) + (", ..." if len(unhandled) > 3 else "")
         return (
-            f"The source LoRA has no keys that '{conversion}' converts: "
-            "check the conversion and the direction"
+            f"'{conversion}' cannot convert {len(unhandled)} of the {len(keys)} "
+            f"keys of the source LoRA ({shown}): they would be dropped or "
+            "renamed wrongly. Check the conversion and the direction"
         )
     return None
 

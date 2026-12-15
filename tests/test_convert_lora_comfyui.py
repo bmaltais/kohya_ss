@@ -102,7 +102,7 @@ def test_check_inputs(tmp_path):
     comfy = make_lora(
         tmp_path / "c.safetensors", ["diffusion_model.blocks.0.lora_A.weight"]
     )
-    assert "no keys" in tab.check_inputs(anima_conv, comfy, "o")
+    assert "cannot convert" in tab.check_inputs(anima_conv, comfy, "o")
     assert tab.check_inputs("Anima: ComfyUI back to sd-scripts", comfy, "o") is None
 
 
@@ -132,3 +132,83 @@ def test_convert_refuses_to_overwrite_the_source(tmp_path):
 def test_convert_does_not_launch_on_wrong_keys(tmp_path):
     src = make_lora(tmp_path / "a.safetensors", ["other.weight"])
     assert not run_tab("HunyuanImage: sd-scripts to ComfyUI", src, "").called
+
+
+def refusal(conversion, tmp_path, keys):
+    return tab.check_inputs(
+        conversion, make_lora(tmp_path / "s.safetensors", keys), "o"
+    )
+
+
+HUNYUAN_TO = "HunyuanImage: sd-scripts to ComfyUI"
+HUNYUAN_BACK = "HunyuanImage: ComfyUI back to sd-scripts"
+NATIVE = [
+    "lora_unet_double_blocks_0_img_mod_linear.lora_down.weight",
+    "lora_unet_single_blocks_0_modulation_linear.alpha",
+    "lora_unet_double_blocks_3_img_attn_qkv.lora_up.weight",  # same in both layouts
+]
+COMFY = [
+    "lora_unet_double_blocks_0_img_mod_lin.lora_down.weight",
+    "lora_unet_single_blocks_0_modulation_lin.alpha",
+    "lora_unet_double_blocks_3_img_attn_qkv.lora_up.weight",
+]
+
+
+def test_hunyuan_reverse_refuses_a_native_file_it_would_damage(tmp_path):
+    # the script would turn img_mod_linear into img_mod_linearear
+    problem = refusal(HUNYUAN_BACK, tmp_path, NATIVE)
+    assert "img_mod_linear" in problem
+    assert refusal(HUNYUAN_BACK, tmp_path, COMFY) is None
+
+
+def test_hunyuan_forward_refuses_an_already_converted_file(tmp_path):
+    assert "img_mod_lin" in refusal(HUNYUAN_TO, tmp_path, COMFY)
+    assert refusal(HUNYUAN_TO, tmp_path, NATIVE) is None
+
+
+def test_hunyuan_refuses_keys_that_are_not_block_modules(tmp_path):
+    assert refusal(HUNYUAN_TO, tmp_path, ["lora_unet_img_in.alpha"])
+
+
+def test_anima_refuses_a_file_with_keys_of_the_other_layout(tmp_path):
+    mixed = ["diffusion_model.blocks.0.lora_A.weight", "lora_unet_blocks_1_x.alpha"]
+    assert "lora_unet_blocks_1_x.alpha" in refusal(
+        "Anima: ComfyUI back to sd-scripts", tmp_path, mixed
+    )
+    assert "diffusion_model.blocks.0.lora_A.weight" in refusal(
+        "Anima: sd-scripts to ComfyUI", tmp_path, mixed
+    )
+
+
+FLUX_TO_AIT = "FLUX: sd-scripts to ai-toolkit (Diffusers)"
+FLUX_TO_SDS = "FLUX: ai-toolkit (Diffusers) to sd-scripts"
+
+
+def test_flux_refuses_modules_the_converter_would_drop(tmp_path):
+    handled = [
+        "lora_unet_double_blocks_18_txt_mlp_2.lora_up.weight",
+        "lora_unet_single_blocks_37_linear1.alpha",
+    ]
+    assert refusal(FLUX_TO_AIT, tmp_path, handled) is None
+    extra = ["lora_unet_img_in.lora_down.weight", "lora_unet_txt_in.alpha"]
+    problem = refusal(FLUX_TO_AIT, tmp_path, handled + extra)
+    assert "lora_unet_img_in.lora_down.weight" in problem and "2 of the 4" in problem
+    for key in (
+        "lora_unet_double_blocks_19_img_mlp_0.alpha",  # the script stops at block 18
+        "lora_te1_text_model_encoder_layers_0_mlp_fc1.alpha",
+    ):
+        assert refusal(FLUX_TO_AIT, tmp_path, handled + [key])
+
+
+def test_flux_ai_toolkit_refuses_modules_the_converter_would_drop(tmp_path):
+    handled = [
+        "transformer.transformer_blocks.18.attn.to_out.0.lora_A.weight",
+        "transformer.single_transformer_blocks.37.proj_mlp.lora_B.weight",
+    ]
+    assert refusal(FLUX_TO_SDS, tmp_path, handled) is None
+    for key in (
+        "transformer.x_embedder.lora_A.weight",
+        "transformer.single_transformer_blocks.38.proj_out.lora_A.weight",
+        "transformer.transformer_blocks.0.attn.to_q.lora_A.weight.extra",
+    ):
+        assert key in refusal(FLUX_TO_SDS, tmp_path, handled + [key])
