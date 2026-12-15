@@ -238,7 +238,7 @@ Port: 83 · Defect/dead: 2 · Gap candidates: 145
 | `token_warmup_min` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
 | `token_warmup_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
 | `tokenizer_cache_dir` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals/backend-asserted; lands in an Advanced accordion group. |
-| `train_inpainting` | gap candidate | defer | ambiguous cross-architecture behavior (inpainting-mode training) -- needs maintainer confirmation this is meaningful/tested for Anima LLLite before exposing. |
+| `train_inpainting` | gap candidate | exclude | no effect: anima_train_control_net_lllite.py never reads the inpainting masks; its own inpainting is `lllite_cond_in_channels` 4 with `lllite_inpaint_masked_input`, both already controls. |
 | `unsloth_offload_checkpointing` | gap candidate | exclude | **Anima LLLite backend asserts if enabled** (same citation as blocks_to_swap). Also confirmed: `animaTraining(..., show_unsloth_offload_checkpointing=False)` at `anima_lllite_gui.py:963` -- the current GUI already deliberately hides this widget for the same reason. |
 | `use_8bit_adam` | gap candidate | exclude | deprecated alias superseded by optimizer_type=bitsandbytes.optim.AdamW8bit. |
 | `use_lion_optimizer` | gap candidate | exclude | deprecated alias superseded by optimizer_type=Lion. |
@@ -258,4 +258,4 @@ Port: 83 · Defect/dead: 2 · Gap candidates: 145
 
 ## Disposition breakdown
 
-- 1 expose, 116 expose-advanced, 27 exclude, 1 defer (of 145 gap candidates)
+- 1 expose, 116 expose-advanced, 28 exclude, 0 defer (of 145 gap candidates)

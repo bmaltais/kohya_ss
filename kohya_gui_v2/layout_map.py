@@ -237,6 +237,18 @@ LAYOUT: dict[str, FieldLayout] = {
     "block_lr_zero_threshold": FieldLayout(
         section="network", row=None, label=None, info=None
     ),
+    "block_swap_h2d_only": FieldLayout(
+        section="advanced",
+        row=None,
+        label="Block swap: host-to-device only",
+        info="Experimental. Keep a CPU copy of the swapped blocks and only copy it to the GPU, never back, which removes the slower return transfer. Needs gradient checkpointing and a frozen base (LoRA). Not for SD3.",
+    ),
+    "block_swap_ring_size": FieldLayout(
+        section="advanced",
+        row=None,
+        label="Block swap ring size",
+        info="With host-to-device block swap: GPU buffers for streamed blocks. 2 computes one block while the next loads; 1 uses the least VRAM but no overlap.",
+    ),
     "blocks_to_swap": FieldLayout(
         section="advanced",
         row="advanced.class_advanced_training.row_18",
@@ -617,6 +629,12 @@ LAYOUT: dict[str, FieldLayout] = {
         row="advanced.class_advanced_training.row_9",
         label="Gradient checkpointing",
         info=None,
+    ),
+    "gradient_checkpointing_skip_blocks": FieldLayout(
+        section="advanced",
+        row=None,
+        label="Skip checkpointing on last blocks",
+        info="Needs gradient checkpointing. The last N blocks keep their activations instead of recomputing them: more VRAM, faster steps. 0 checkpoints every block.",
     ),
     "guidance_scale": FieldLayout(
         section="advanced",
@@ -1203,6 +1221,18 @@ LAYOUT: dict[str, FieldLayout] = {
     "reg_data_dir": FieldLayout(
         section="folders", row="folders.paths", label=None, info=None
     ),
+    "replica_devices": FieldLayout(
+        section="advanced",
+        row=None,
+        label="Replica devices",
+        info="Train on several GPUs from one process: comma-separated CUDA devices for the extra replicas, e.g. 1 or cuda:1,cuda:2. Needs cached latents, cached text encoder outputs and unet-only training.",
+    ),
+    "replica_warmup_steps": FieldLayout(
+        section="advanced",
+        row=None,
+        label="Replica warmup steps",
+        info="Optimizer steps at the start during which replicas run one after the other, because torch.compile is not thread-safe while compiling. Default 2 with compile, else 0.",
+    ),
     "rescaled": FieldLayout(section="network", row=None, label=None, info=None),
     "resize_interpolation": FieldLayout(
         section="advanced", row=None, label=None, info=None
@@ -1224,6 +1254,12 @@ LAYOUT: dict[str, FieldLayout] = {
         row="huggingface.class_huggingface.row_4",
         label="Resume from huggingface",
         info=None,
+    ),
+    "run_control": FieldLayout(
+        section="advanced",
+        row=None,
+        label="Run control",
+        info="Write status and event files to the output folder (<output name>_run) so scripts or agents can watch the training and send it commands.",
     ),
     "sample_at_first": FieldLayout(section="samples", row=None, label=None, info=None),
     "sample_batch_size": FieldLayout(
@@ -1391,6 +1427,12 @@ LAYOUT: dict[str, FieldLayout] = {
         label="Show timesteps",
         info="Visualizes sampled timestep distribution and loss weighting, then exits without training. 'console'=ASCII histogram, 'image'=matplotlib plot. FLUX/SD3 only.",
     ),
+    "show_timesteps_offset": FieldLayout(
+        section="advanced",
+        row=None,
+        label="Show timesteps offset",
+        info="Timestep sampling offset used by Show timesteps, to preview a subset that sets a custom offset. Only for sigmoid, shift and flux_shift sampling.",
+    ),
     "show_timesteps_resolution": FieldLayout(
         section="advanced",
         row="advanced.class_advanced_training.row_19",
@@ -1535,11 +1577,23 @@ LAYOUT: dict[str, FieldLayout] = {
         label="Text encoder learning rate",
         info="Set to 0 to not train the Text Encoder",
     ),
+    "timestep_cutoff": FieldLayout(
+        section="advanced",
+        row=None,
+        label="Timestep cutoff",
+        info="Truncate the sigma distribution at this value and rescale it to (0, 1]. Only with truncated_logit_normal sampling. Default 0.95.",
+    ),
     "timestep_sampling": FieldLayout(
         section="advanced",
         row="advanced.class_anima.row_3",
         label="Timestep Sampling",
         info=None,
+    ),
+    "timestep_uniform_ratio": FieldLayout(
+        section="advanced",
+        row=None,
+        label="Timestep uniform ratio",
+        info="Share of samples drawn uniformly over the timesteps. Only with truncated_logit_normal sampling. Default 0.01.",
     ),
     "token_string": FieldLayout(section="dataset", row=None, label=None, info=None),
     "token_warmup_min": FieldLayout(section="dataset", row=None, label=None, info=None),
@@ -1639,6 +1693,12 @@ LAYOUT: dict[str, FieldLayout] = {
     ),
     "use_object_template": FieldLayout(
         section="advanced", row=None, label=None, info=None
+    ),
+    "use_pinned_memory_for_block_swap": FieldLayout(
+        section="advanced",
+        row=None,
+        label="Pinned memory for block swap",
+        info="With host-to-device block swap: keep the CPU copies in pinned memory for faster copies. Uses more shared GPU memory on Windows.",
     ),
     "use_safetensors": FieldLayout(section="advanced", row=None, label=None, info=None),
     "use_sage_attn": FieldLayout(

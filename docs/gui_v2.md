@@ -255,29 +255,27 @@ The Textual Inversion `stop_text_encoder_training_pct` widget is `gui_only` in
 v2: kept when you save and open a config, never written to the run TOML (v1
 does not forward it either, and neither trainer accepts it).
 
-## `defer`-tagged gap args (maintainer follow-up)
+## `train_inpainting`
 
-**Maintainer decision (2026-07-11): leave all three deferred, do not
-expose.** The Move 4 gap analysis flagged one recurring `defer` item across
-three training types -- `train_inpainting` as a *gap-candidate* (i.e.
-exposing it for architectures where the current GUI never offers it at
-all, distinct from the DreamBooth/Finetune tabs where it's already a real,
-user-facing field):
+sd-scripts reads `train_inpainting` only in `train_network.py` (its default
+loss step), `train_db.py`, `sdxl_train.py`, `fine_tune.py` and
+`train_textual_inversion.py` (the SDXL trainer inherits it). The Flux, SD3,
+HunyuanImage, Anima and Lumina trainers and `anima_train_control_net_lllite.py`
+accept the flag but never use the masks, so it would only slow training. The GUI
+offers the checkbox (Advanced) where it does something:
 
-| Training type | Architectures where `train_inpainting` is gap-candidate-deferred | Decision |
+| Training type | Offered on | Not offered on (gap-analysis `exclude`) |
 |---|---|---|
-| LoRA | sdxl, flux1, sd3, hunyuan_image, lumina (5 of 8 architectures) | Deferred -- never offered by the old GUI for these architectures and not validated against those trainer scripts; exposing it risks a silently-broken feature. |
-| Textual Inversion | sd_v1v2, sdxl (both architectures) | Deferred -- TI trains embeddings, not the UNet; inpainting-mode training is a much less obvious fit here than for LoRA/DreamBooth, and was never offered. |
-| Anima LLLite | anima_lllite (its one architecture) | Deferred -- this tab is already documented as experimental (the ControlNet-LLLite backend asserts on several option combos); adding an untested inpainting path compounds that risk. |
+| LoRA | sd15, sd2, sdxl | flux1, sd3, hunyuan_image, anima, lumina |
+| DreamBooth | sd15, sd2, sdxl | sd3, flux1 |
+| Finetune | base (SD1/2), sdxl | sd3, flux1, anima, lumina |
+| Textual Inversion | sd_v1v2, sdxl (new in v2; v1 never offered it) | |
+| Anima LLLite | none: its own inpainting is `lllite_cond_in_channels` 4 with `lllite_inpaint_masked_input` | anima_lllite |
 
-In each case the old GUI never exposes `train_inpainting` as a widget for
-that architecture at all (LoRA's `network_module`-based architectures don't
-have an inpainting toggle; neither does Textual Inversion or Anima LLLite),
-but the underlying parser accepts it. DreamBooth and Finetune are
-unaffected: both already have a real, user-facing `train_inpainting`
-checkbox today, so it's a `port`/derivation case there, not a `defer`.
-Revisit only if a specific architecture's inpainting support gets
-validated/requested.
+When it is on, v2 turns `cache_latents` and `cache_latents_to_disk` off, as
+sd-scripts refuses the combination. A v1 config that sets it on an architecture
+that no longer shows it still opens; the setting is ignored and never reaches
+the trainer.
 
 No other gap-candidate arg, across any of the six training types, needed a
 `defer` disposition -- everything else was mechanically classified

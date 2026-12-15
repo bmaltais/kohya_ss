@@ -1644,6 +1644,16 @@ TEXTUAL_INVERSION_FIELDS = [
         group="model",
     ),
     FieldSpec(
+        name="train_inpainting",
+        widget=Widget.CHECKBOX,
+        default=False,
+        label="Train inpainting",
+        info="train an inpainting model",
+        archs=None,
+        training_types=frozenset({"textual_inversion"}),
+        group="advanced",
+    ),
+    FieldSpec(
         name="use_object_template",
         widget=Widget.CHECKBOX,
         default=False,

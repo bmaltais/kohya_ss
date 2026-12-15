@@ -859,7 +859,7 @@ Port: 140 &middot; Defect/dead: 6 &middot; Gap candidates: 88
 | `token_warmup_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `tokenizer_cache_dir` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `torch_compile` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
-| `train_inpainting` | gap candidate | defer | ambiguous cross-architecture behavior (inpainting-mode training) for this architecture -- GUI forces this False here (never user-controllable), needs maintainer confirmation whether inpainting is meaningful/tested for this architecture before exposing. |
+| `train_inpainting` | gap candidate | exclude | no effect on this architecture: sd-scripts reads `train_inpainting` only in the SD1/SD2/SDXL trainers (train_network.py's default loop, train_db.py, sdxl_train.py, fine_tune.py, train_textual_inversion.py); this trainer's loss path never uses the masked image, so the flag would only slow training. |
 | `use_8bit_adam` | gap candidate | exclude | deprecated alias superseded by optimizer_type=bitsandbytes.optim.AdamW8bit. |
 | `use_lion_optimizer` | gap candidate | exclude | deprecated alias superseded by optimizer_type=Lion. |
 | `use_pinned_memory_for_block_swap` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
@@ -1100,7 +1100,7 @@ Port: 148 &middot; Defect/dead: 3 &middot; Gap candidates: 83
 | `token_warmup_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `tokenizer_cache_dir` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `torch_compile` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
-| `train_inpainting` | gap candidate | defer | ambiguous cross-architecture behavior (inpainting-mode training) for this architecture -- GUI forces this False here (never user-controllable), needs maintainer confirmation whether inpainting is meaningful/tested for this architecture before exposing. |
+| `train_inpainting` | gap candidate | exclude | no effect on this architecture: sd-scripts reads `train_inpainting` only in the SD1/SD2/SDXL trainers (train_network.py's default loop, train_db.py, sdxl_train.py, fine_tune.py, train_textual_inversion.py); this trainer's loss path never uses the masked image, so the flag would only slow training. |
 | `training_shift` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `use_8bit_adam` | gap candidate | exclude | deprecated alias superseded by optimizer_type=bitsandbytes.optim.AdamW8bit. |
 | `use_lion_optimizer` | gap candidate | exclude | deprecated alias superseded by optimizer_type=Lion. |
@@ -1336,7 +1336,7 @@ Port: 136 &middot; Defect/dead: 3 &middot; Gap candidates: 91
 | `token_warmup_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `tokenizer_cache_dir` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `torch_compile` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
-| `train_inpainting` | gap candidate | defer | ambiguous cross-architecture behavior (inpainting-mode training) for this architecture -- GUI forces this False here (never user-controllable), needs maintainer confirmation whether inpainting is meaningful/tested for this architecture before exposing. |
+| `train_inpainting` | gap candidate | exclude | no effect on this architecture: sd-scripts reads `train_inpainting` only in the SD1/SD2/SDXL trainers (train_network.py's default loop, train_db.py, sdxl_train.py, fine_tune.py, train_textual_inversion.py); this trainer's loss path never uses the masked image, so the flag would only slow training. |
 | `use_8bit_adam` | gap candidate | exclude | deprecated alias superseded by optimizer_type=bitsandbytes.optim.AdamW8bit. |
 | `use_lion_optimizer` | gap candidate | exclude | deprecated alias superseded by optimizer_type=Lion. |
 | `use_pinned_memory_for_block_swap` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
@@ -1592,7 +1592,7 @@ Port: 148 &middot; Defect/dead: 3 &middot; Gap candidates: 97
 | `token_warmup_min` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `token_warmup_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `tokenizer_cache_dir` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
-| `train_inpainting` | gap candidate | defer | ambiguous cross-architecture behavior (inpainting-mode training) for this architecture -- GUI forces this False here (never user-controllable), needs maintainer confirmation whether inpainting is meaningful/tested for this architecture before exposing. |
+| `train_inpainting` | gap candidate | exclude | no effect on this architecture: sd-scripts reads `train_inpainting` only in the SD1/SD2/SDXL trainers (train_network.py's default loop, train_db.py, sdxl_train.py, fine_tune.py, train_textual_inversion.py); this trainer's loss path never uses the masked image, so the flag would only slow training. |
 | `use_8bit_adam` | gap candidate | exclude | deprecated alias superseded by optimizer_type=bitsandbytes.optim.AdamW8bit. |
 | `use_lion_optimizer` | gap candidate | exclude | deprecated alias superseded by optimizer_type=Lion. |
 | `use_pinned_memory_for_block_swap` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
@@ -1828,7 +1828,7 @@ Port: 137 &middot; Defect/dead: 3 &middot; Gap candidates: 89
 | `token_warmup_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `tokenizer_cache_dir` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `torch_compile` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
-| `train_inpainting` | gap candidate | defer | ambiguous cross-architecture behavior (inpainting-mode training) for this architecture -- GUI forces this False here (never user-controllable), needs maintainer confirmation whether inpainting is meaningful/tested for this architecture before exposing. |
+| `train_inpainting` | gap candidate | exclude | no effect on this architecture: sd-scripts reads `train_inpainting` only in the SD1/SD2/SDXL trainers (train_network.py's default loop, train_db.py, sdxl_train.py, fine_tune.py, train_textual_inversion.py); this trainer's loss path never uses the masked image, so the flag would only slow training. |
 | `use_8bit_adam` | gap candidate | exclude | deprecated alias superseded by optimizer_type=bitsandbytes.optim.AdamW8bit. |
 | `use_lion_optimizer` | gap candidate | exclude | deprecated alias superseded by optimizer_type=Lion. |
 | `use_pinned_memory_for_block_swap` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
@@ -1847,8 +1847,8 @@ Port: 137 &middot; Defect/dead: 3 &middot; Gap candidates: 89
 - Total gap candidates: **667**
 - `expose`: 40
 - `expose-advanced`: 467
-- `exclude`: 155
-- `defer`: 5
+- `exclude`: 160
+- `defer`: 0
 
 ### Confirmed defect/dead keys (GUI-emits but parser does not accept), by architecture
 

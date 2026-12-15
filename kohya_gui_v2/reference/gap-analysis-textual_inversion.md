@@ -195,7 +195,7 @@ Port: 109 · Defect/dead: 5 · Gap candidates: 64
 | `token_warmup_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `tokenizer_cache_dir` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `torch_compile` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
-| `train_inpainting` | gap candidate | defer | ambiguous cross-architecture behavior (inpainting-mode training) -- needs maintainer confirmation this is meaningful/tested for this training type before exposing. |
+| `train_inpainting` | gap candidate | expose-advanced | sd-scripts supports inpainting training in train_textual_inversion.py (and sdxl_train_textual_inversion.py inherits it); v1 never offered it. Lands in an Advanced accordion group. |
 | `use_8bit_adam` | gap candidate | exclude | deprecated alias superseded by optimizer_type=bitsandbytes.optim.AdamW8bit. |
 | `use_lion_optimizer` | gap candidate | exclude | deprecated alias superseded by optimizer_type=Lion. |
 | `zero3_init_flag` | gap candidate | exclude | distributed-internals: DeepSpeed ZeRO-3 flag. |
@@ -380,7 +380,7 @@ Port: 110 · Defect/dead: 4 · Gap candidates: 64
 | `token_warmup_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `tokenizer_cache_dir` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `torch_compile` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
-| `train_inpainting` | gap candidate | defer | ambiguous cross-architecture behavior (inpainting-mode training) -- needs maintainer confirmation this is meaningful/tested for this training type before exposing. |
+| `train_inpainting` | gap candidate | expose-advanced | sd-scripts supports inpainting training in train_textual_inversion.py (and sdxl_train_textual_inversion.py inherits it); v1 never offered it. Lands in an Advanced accordion group. |
 | `use_8bit_adam` | gap candidate | exclude | deprecated alias superseded by optimizer_type=bitsandbytes.optim.AdamW8bit. |
 | `use_lion_optimizer` | gap candidate | exclude | deprecated alias superseded by optimizer_type=Lion. |
 | `zero3_init_flag` | gap candidate | exclude | distributed-internals: DeepSpeed ZeRO-3 flag. |
@@ -390,5 +390,5 @@ Port: 110 · Defect/dead: 4 · Gap candidates: 64
 
 ## Disposition breakdown
 
-- sd_v1v2: 1 expose, 43 expose-advanced, 19 exclude, 1 defer (of 64 gap candidates)
-- sdxl: 1 expose, 43 expose-advanced, 19 exclude, 1 defer (of 64 gap candidates)
+- sd_v1v2: 1 expose, 44 expose-advanced, 19 exclude, 0 defer (of 64 gap candidates)
+- sdxl: 1 expose, 44 expose-advanced, 19 exclude, 0 defer (of 64 gap candidates)

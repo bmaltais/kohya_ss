@@ -78,6 +78,13 @@ def derive(values: dict, arch_key: str) -> dict:
         else None
     )
 
+    # train_inpainting: masks are generated per step, so sd-scripts refuses it
+    # together with cache_latents (library/args.py); force both caches off, as
+    # the DreamBooth and Finetune tabs do.
+    if values.get("train_inpainting"):
+        out["cache_latents"] = False
+        out["cache_latents_to_disk"] = False
+
     # wandb_run_name falls back to output_name when empty.
     if not values.get("wandb_run_name"):
         out["wandb_run_name"] = values.get("output_name") or None
