@@ -151,7 +151,14 @@ ARCH_DEFAULTS = {
     # v1 sends no weighting_scheme for Flux, so sd-scripts uses its parser
     # default; SD3 keeps v1's logit_normal (its guide's value).
     "flux1": {**_PX_1024, "weighting_scheme": "uniform"},
-    "hunyuan_image": {**_PX_1024, **_BF16},
+    # Attention mode torch, xformers cleared: the trainer reads the form's
+    # xformers tick as attention mode xformers, and sd-scripts' --attn_mode help
+    # says "xformers requires --split_attn". Without split attention the DiT
+    # hands xformers a block-diagonal bias for the padded text, which fails
+    # ("Expected batch_size=1 when using block-diagonal bias") as soon as the
+    # batch size is above 1 and the captions differ in length. Anima builds no
+    # such mask, so it trains the same with either and is left alone.
+    "hunyuan_image": {**_PX_1024, **_BF16, "attn_mode": "torch", "xformers": False},
     "anima": {**_PX_1024, **_BF16},
     "lumina": {**_PX_1024, **_BF16},
     # The example command of sd-scripts' MOSS-Image guide (section 4): the
