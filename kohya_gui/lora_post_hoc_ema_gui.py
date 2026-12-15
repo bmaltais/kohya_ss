@@ -36,16 +36,22 @@ DEFAULT_BETA = 0.95
 
 
 def expand_paths(text: str) -> list:
-    """One checkpoint path per line; a line with a ``*`` or ``?`` expands in name order."""
+    """One checkpoint path per line.
+
+    A line naming an existing file is taken literally (``epoch[1].safetensors``
+    is a file, not a pattern). Otherwise a line with glob characters expands in
+    name order; one that matches nothing stays as written, so ``check_inputs``
+    refuses the run naming it instead of the checkpoint silently vanishing.
+    """
     paths = []
     for line in (text or "").splitlines():
         line = line.strip().strip('"')
         if not line:
             continue
-        if glob.has_magic(line):
-            paths.extend(sorted(glob.glob(line)))
-        else:
-            paths.append(line)
+        matches = []
+        if not os.path.isfile(line) and glob.has_magic(line):
+            matches = sorted(glob.glob(line))
+        paths.extend(matches or [line])
     unique = []
     for path in paths:
         if path not in unique:

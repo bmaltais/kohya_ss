@@ -83,6 +83,22 @@ def test_expand_paths_handles_lines_blanks_duplicates_and_patterns(tmp_path):
     assert tab.expand_paths(text) == [b, a]
 
 
+def test_expand_paths_keeps_an_existing_name_with_glob_characters(tmp_path):
+    a = make_lora(tmp_path / "epoch[1].safetensors", 1.0)
+    b = make_lora(tmp_path / "epoch2.safetensors", 2.0)
+    assert tab.expand_paths(f"{a}\n{b}") == [a, b]
+
+
+def test_a_pattern_matching_nothing_refuses_the_run(tmp_path):
+    a = make_lora(tmp_path / "a.safetensors", 1.0)
+    b = make_lora(tmp_path / "b.safetensors", 2.0)
+    pattern = str(tmp_path / "missing-*.safetensors")
+    paths = tab.expand_paths(f"{a}\n{b}\n{pattern}")
+    assert paths == [a, b, pattern]
+    assert pattern in tab.check_inputs(paths, str(tmp_path / "o"), 0.95, None, None)
+    assert not run_tab(f"{a}\n{b}\n{pattern}").called
+
+
 def test_default_destination_is_beside_the_newest_checkpoint(tmp_path):
     old = make_lora(tmp_path / "old.safetensors", 1.0, mtime=1000)
     new = make_lora(tmp_path / "new.v2.safetensors", 1.0, mtime=2000)
