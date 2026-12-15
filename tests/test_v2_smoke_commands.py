@@ -172,9 +172,7 @@ def test_v2_print_command_matches_v1(case, tmp_path, parsers):
     assert not problems, "\n".join(problems)
 
 
-@pytest.mark.parametrize(
-    "case", [c for c in CASES if c.v2_only], ids=lambda c: c.id
-)
+@pytest.mark.parametrize("case", [c for c in CASES if c.v2_only], ids=lambda c: c.id)
 def test_v2_only_print_command_is_valid(case, tmp_path, parsers):
     from library.args import read_config_from_file
 
