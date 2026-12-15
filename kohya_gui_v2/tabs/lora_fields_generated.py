@@ -2155,6 +2155,7 @@ LORA_FIELDS = [
         archs=frozenset(["moss_image"]),
         training_types=frozenset({"lora"}),
         group="advanced",
+        keep_empty=True,
     ),
     FieldSpec(
         name="save_clip",

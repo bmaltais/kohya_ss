@@ -97,7 +97,8 @@ def build_run_config(
     selected architecture/training type, and drops falsy values (""/False/
     None) unless the FieldSpec opts out via keep_if_falsy=True or the
     backend's keep_falsy_default is True. An opt-out keeps a real 0 / 0.0 /
-    False, but "" and None (a cleared widget) are always omitted.
+    False, but "" and None (a cleared widget) are omitted, except that a
+    keep_empty=True field keeps its "".
 
     `zero_survives_false` controls whether the False check uses identity
     (`value is False`) or equality (`value == False`, which also matches
@@ -122,9 +123,14 @@ def build_run_config(
         if spec.name not in values:
             continue
         value = spec.coerce_to_run_toml(values[spec.name])
-        if value is None or value == "":
+        if value is None:
+            continue
+        if value == "":
             # Unset (a cleared widget): never written, even for keep_if_falsy
-            # fields, which keep only a real 0 / 0.0 / False.
+            # fields, which keep only a real 0 / 0.0 / False. keep_empty
+            # fields are the exception: "" is their own value.
+            if spec.keep_empty:
+                out[spec.name] = value
             continue
         if not (spec.keep_if_falsy or keep_falsy_default):
             if zero_survives_false:

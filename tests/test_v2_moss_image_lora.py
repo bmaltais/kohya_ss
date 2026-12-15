@@ -175,3 +175,54 @@ def test_the_run_toml_is_one_the_trainers_parser_accepts():
     )
     parser = importlib.import_module(SCRIPT).setup_parser()
     assert not [str(p) for p in layer1.toml_problems(parser, SCRIPT, config)]
+
+
+def _trainer_args(tmp_path, monkeypatch, config):
+    """What the trainer reads from the run TOML: its parser's own defaults,
+    then `read_config_from_file` applying the file over them (it re-parses
+    `sys.argv`, as the trainer's own launch does)."""
+    from kohya_gui.toml_dump import dump_toml
+    from library.args import read_config_from_file
+
+    path = tmp_path / "run.toml"
+    with open(path, "w", encoding="utf-8") as f:
+        dump_toml(config, f)
+    monkeypatch.setattr("sys.argv", [SCRIPT, "--config_file", str(path)])
+    parser = importlib.import_module(SCRIPT).setup_parser()
+    args = parser.parse_args()
+    return read_config_from_file(args, parser)
+
+
+@pytest.mark.parametrize(
+    "typed, expected",
+    [("", ()), ("22", (22,)), ("22,23", (22, 23))],
+)
+def test_the_negative_skip_layers_box_reaches_the_trainer_as_typed(
+    tmp_path, monkeypatch, typed, expected
+):
+    from library.moss_image_train_utils import parse_skip_layers
+
+    config = _config(sample_uncond_skip_layers=typed)
+    # A cleared box is a choice ("skip none"), not "unset": it is sent as "",
+    # so the trainer does not fall back to its own default "22".
+    assert config["sample_uncond_skip_layers"] == typed
+    args = _trainer_args(tmp_path, monkeypatch, config)
+    assert args.sample_uncond_skip_layers == typed
+    assert parse_skip_layers(args.sample_uncond_skip_layers) == expected
+
+
+def test_a_cleared_skip_layers_box_survives_save_and_open(tmp_path):
+    from kohya_gui_v2.config_io import load_config, save_config
+
+    path = str(tmp_path / "cfg.toml")
+    save_config(LORA_REGISTRY, _form(sample_uncond_skip_layers=""), path)
+    assert load_config(LORA_REGISTRY, path)["sample_uncond_skip_layers"] == ""
+    # The default is left out of the file and comes back as the default.
+    save_config(LORA_REGISTRY, _form(), path)
+    assert load_config(LORA_REGISTRY, path)["sample_uncond_skip_layers"] == "22"
+
+
+def test_only_the_fields_that_opt_in_keep_an_empty_string():
+    assert [s.name for s in LORA_REGISTRY if s.keep_empty] == [
+        "sample_uncond_skip_layers"
+    ]
