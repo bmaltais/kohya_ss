@@ -309,6 +309,7 @@ _OTHER_SOURCES = {
     "max_train_epochs": {"epoch", "max_train_steps"},
     "network_args": {
         "LoRA_type",
+        "extra_network_args",
         "loraplus_lr_ratio",
         "loraplus_text_encoder_lr_ratio",
         "loraplus_unet_lr_ratio",

@@ -231,9 +231,13 @@ Textual Inversion. The classic GUI has no such architecture and no
 - The LoRA types are **MOSS-Image** (`networks.lora_generic`, the model's
   layers are found automatically) and the native **Kohya LoHa / LoKr**. Module
   selection by pattern (`exclude_patterns`, `network_reg_dims`, the text
-  embedder LoRA `train_text_embedder=True`) has no control: put
-  `--network_args "..."` in Additional parameters. It replaces the arguments the
-  form builds (rank and module dropout, LoRA+), so repeat those there.
+  embedder LoRA `train_text_embedder=True`) has no control: type the pairs
+  (`exclude_patterns=... train_text_embedder=True`) in the **Network args** box
+  in Network. They are added after the arguments the form builds (rank and
+  module dropout, LoRA+), and a repeated key takes the last value, so yours win.
+  Write `key=value` pairs separated by spaces, with no spaces inside a pair or a
+  value and single quotes only (double quotes are removed); a token without `=`
+  stops the run before it starts.
 - Its own arguments have controls in Advanced: **ConvRot INT8** for the DiT and
   for the text encoder (the replacement for FP8; a pre-quantized file needs no
   tick), **Text encoder blocks to swap** (caching the text encoder's outputs on a

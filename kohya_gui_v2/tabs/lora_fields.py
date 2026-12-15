@@ -12,7 +12,7 @@ from kohya_gui.lora_gui import LORA_TYPES_MODULE_DROPOUT, LORA_TYPES_RANK_DROPOU
 
 from ..accelerate_launch_fields import accelerate_launch_fields
 from ..additional_parameters_field import additional_parameters_fields
-from ..arch_scope import scope_archs, scope_choices, vae_scope
+from ..arch_scope import hide_fields, scope_archs, scope_choices, vae_scope
 from ..extra_resolutions_field import extra_resolutions_fields
 from ..fields import FieldRegistry, FieldSpec, VisibleWhen, Widget
 from ..essentials import arrange_first_view
@@ -968,6 +968,40 @@ def _with_spec_changes(specs):
     ]
 
 
+# The Network args box. `network_module` and `network_args` are the run's values
+# and derive() builds them from the LoRA type and its fields, so they have no
+# widget of their own (the components stay, hidden, so a saved config still
+# opens and saves; a typed value would be overwritten). What a person types is
+# this GUI-only field: it saves and opens exactly as typed, and derive() adds
+# its tokens after the derived ones.
+_EXTRA_NETWORK_ARGS = FieldSpec(
+    name="extra_network_args",
+    widget=Widget.TEXTBOX,
+    default="",
+    label="Network args",
+    info=(
+        "Extra key=value pairs for the network module, added after the ones "
+        "this form builds from its other fields; a key repeated here takes your "
+        "value. Separate pairs with spaces, no spaces inside a pair or a "
+        "value, and use single quotes (double quotes are removed)."
+    ),
+    gui_only=True,
+    group="network",
+    training_types=frozenset({"lora"}),
+)
+
+
+def _with_extra_network_args(specs):
+    """`specs` with the derived network fields hidden and the box right after
+    `network_args`."""
+    out = []
+    for spec in hide_fields(specs, ["network_module", "network_args"]):
+        out.append(spec)
+        if spec.name == "network_args":
+            out.append(_EXTRA_NETWORK_ARGS)
+    return out
+
+
 LORA_REGISTRY = FieldRegistry(
     arrange_first_view(
         ready_to_train(
@@ -975,9 +1009,11 @@ LORA_REGISTRY = FieldRegistry(
             + accelerate_launch_fields("lora")
             + additional_parameters_fields("lora")
             + extra_resolutions_fields("lora")
-            + _with_spec_changes(
-                scope_choices(
-                    scope_archs(with_v1_run_coercers(LORA_FIELDS), _ARCH_SCOPES)
+            + _with_extra_network_args(
+                _with_spec_changes(
+                    scope_choices(
+                        scope_archs(with_v1_run_coercers(LORA_FIELDS), _ARCH_SCOPES)
+                    )
                 )
             ),
             "lora",

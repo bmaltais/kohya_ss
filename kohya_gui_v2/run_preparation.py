@@ -87,6 +87,19 @@ class RunNotReady(Exception):
         self.message = message
 
 
+def network_args_problem(run_config: dict) -> str:
+    """What is wrong with the run's `network_args`, or "": sd-scripts splits every
+    token at "=" and crashes with a bare ValueError, only after it has loaded the
+    models and cached the latents, on one that has none."""
+    for token in run_config.get("network_args") or []:
+        if "=" not in str(token):
+            return (
+                f"Network args: '{token}' is not key=value; write key=value "
+                "with no spaces."
+            )
+    return ""
+
+
 def _accelerate_launch_flags(values: dict) -> list:
     """Build the `accelerate launch [flags] <script>` flags that must sit
     ahead of the script path -- these are launcher-level options consumed by
@@ -364,6 +377,9 @@ def prepare_run(
         training_type=training_type,
         zero_survives_false=training_type in ("dreambooth", "finetune"),
     )
+    problem = network_args_problem(run_config)
+    if problem:
+        raise RunNotReady(problem)
 
     extra_args = split_extra_args(values.get("additional_parameters"))
     sizes = extra_resolution_sizes(values, run_config, training_type, extra_args)
