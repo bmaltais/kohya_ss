@@ -70,7 +70,7 @@ git submodule update --init --recursive
 # Then every `uv run` below the GUI, including the training launch
 # (`uv run accelerate launch`), must not sync again: a bare `uv run` syncs the default
 # groups (cuda) and would swap the ROCm or XPU torch back to CUDA.
-uv sync $uv_quiet "${uv_group_args[@]}"
+uv sync $uv_quiet "${uv_group_args[@]}" || exit $?
 export UV_NO_SYNC=1
 
 echo "Launching Kohya GUI via uv..."
