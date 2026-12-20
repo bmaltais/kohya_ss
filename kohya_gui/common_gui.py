@@ -14,7 +14,7 @@ import toml
 from easygui import msgbox, ynbox
 
 from .custom_logging import setup_logging
-from .extra_args import extra_args_problem, split_extra_args
+from .extra_args import ExtraArgsError, extra_args_problem, split_extra_args
 from .image_formats import is_image_file
 from .redaction import (
     is_secret_key,
@@ -1964,6 +1964,44 @@ def validate_args_setting(input_string):
             "A valid settings string must consist of one or more key/value pairs formatted as key=value, with no spaces around the equals sign or within the value. Multiple pairs should be separated by a space."
         )
         return False
+
+
+SAGEATTN_TRAINING_PROBLEM = (
+    "Attention mode 'sageattn' is inference only: sd-scripts does not support it "
+    "for training, and the loss rises. Pick torch, xformers (with Split Attention) "
+    "or flash."
+)
+
+
+def effective_attn_mode(configured, extra_text: str):
+    """`attn_mode` once the Additional parameters are applied. They come after the
+    config, so the last --attn_mode wins, as in argparse. An unclosed quote is left
+    for validate_extra_args to report."""
+    try:
+        tokens = split_extra_args(extra_text)
+    except ExtraArgsError:
+        return configured
+    mode = configured
+    for i, token in enumerate(tokens):
+        if token == "--attn_mode" and i + 1 < len(tokens):
+            mode = tokens[i + 1]
+        elif token.startswith("--attn_mode="):
+            mode = token.partition("=")[2]
+    return mode
+
+
+def training_attn_mode_problem(attn_mode) -> str:
+    """Why `attn_mode` cannot train, or "". sd-scripts documents sageattn as inference-only."""
+    return SAGEATTN_TRAINING_PROBLEM if attn_mode == "sageattn" else ""
+
+
+def validate_training_attn_mode(attn_mode) -> bool:
+    problem = training_attn_mode_problem(attn_mode)
+    if problem:
+        log.error(problem)
+        gr.Warning(problem)
+        return False
+    return True
 
 
 def setup_environment():

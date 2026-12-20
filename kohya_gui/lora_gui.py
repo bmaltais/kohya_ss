@@ -32,6 +32,8 @@ from .common_gui import (
     validate_model_path,
     validate_toml_file,
     validate_args_setting,
+    effective_attn_mode,
+    validate_training_attn_mode,
     validate_extra_args,
     verify_image_folder_pattern,
     setup_environment,
@@ -1460,6 +1462,16 @@ def train_model(
 
     log.info("Validating optimizer arguments...")
     if not validate_args_setting(optimizer_args):
+        return TRAIN_BUTTON_VISIBLE
+
+    attn_modes = (
+        anima_attn_mode if anima_checkbox else None,
+        hunyuan_attn_mode if hunyuan_image_checkbox else None,
+    )
+    if not all(
+        validate_training_attn_mode(effective_attn_mode(mode, additional_parameters))
+        for mode in attn_modes
+    ):
         return TRAIN_BUTTON_VISIBLE
 
     if not validate_extra_args(
