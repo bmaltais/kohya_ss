@@ -20,6 +20,7 @@ from typing import NamedTuple
 from kohya_gui.class_sample_images import create_prompt_file
 from kohya_gui.common_gui import (
     require_writable_directory,
+    effective_attn_mode,
     training_attn_mode_problem,
     validate_folder_path,
     verify_image_folder_pattern,
@@ -381,7 +382,11 @@ def prepare_run(
     problem = network_args_problem(run_config)
     if problem:
         raise RunNotReady(problem)
-    problem = training_attn_mode_problem(run_config.get("attn_mode"))
+    problem = training_attn_mode_problem(
+        effective_attn_mode(
+            run_config.get("attn_mode"), values.get("additional_parameters") or ""
+        )
+    )
     if problem:
         raise RunNotReady(problem)
 

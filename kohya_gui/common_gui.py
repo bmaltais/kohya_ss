@@ -14,7 +14,7 @@ import toml
 from easygui import msgbox, ynbox
 
 from .custom_logging import setup_logging
-from .extra_args import extra_args_problem, split_extra_args
+from .extra_args import ExtraArgsError, extra_args_problem, split_extra_args
 from .image_formats import is_image_file
 from .redaction import (
     is_secret_key,
@@ -1971,6 +1971,23 @@ SAGEATTN_TRAINING_PROBLEM = (
     "for training, and the loss rises. Pick torch, xformers (with Split Attention) "
     "or flash."
 )
+
+
+def effective_attn_mode(configured, extra_text: str):
+    """`attn_mode` once the Additional parameters are applied. They come after the
+    config, so the last --attn_mode wins, as in argparse. An unclosed quote is left
+    for validate_extra_args to report."""
+    try:
+        tokens = split_extra_args(extra_text)
+    except ExtraArgsError:
+        return configured
+    mode = configured
+    for i, token in enumerate(tokens):
+        if token == "--attn_mode" and i + 1 < len(tokens):
+            mode = tokens[i + 1]
+        elif token.startswith("--attn_mode="):
+            mode = token.partition("=")[2]
+    return mode
 
 
 def training_attn_mode_problem(attn_mode) -> str:

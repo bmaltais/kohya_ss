@@ -29,6 +29,7 @@ from .common_gui import (
     validate_folder_path,
     validate_model_path,
     validate_args_setting,
+    effective_attn_mode,
     validate_training_attn_mode,
     validate_extra_args,
     setup_environment,
@@ -859,7 +860,10 @@ def train_model(
     if not validate_args_setting(optimizer_args):
         return TRAIN_BUTTON_VISIBLE
 
-    if not validate_training_attn_mode(anima_attn_mode if anima_checkbox else None):
+    attn_mode = effective_attn_mode(
+        anima_attn_mode if anima_checkbox else None, additional_parameters
+    )
+    if not validate_training_attn_mode(attn_mode):
         return TRAIN_BUTTON_VISIBLE
 
     if not validate_extra_args(
