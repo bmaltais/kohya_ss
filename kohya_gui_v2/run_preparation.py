@@ -20,6 +20,7 @@ from typing import NamedTuple
 from kohya_gui.class_sample_images import create_prompt_file
 from kohya_gui.common_gui import (
     require_writable_directory,
+    training_attn_mode_problem,
     validate_folder_path,
     verify_image_folder_pattern,
 )
@@ -378,6 +379,9 @@ def prepare_run(
         zero_survives_false=training_type in ("dreambooth", "finetune"),
     )
     problem = network_args_problem(run_config)
+    if problem:
+        raise RunNotReady(problem)
+    problem = training_attn_mode_problem(run_config.get("attn_mode"))
     if problem:
         raise RunNotReady(problem)
 

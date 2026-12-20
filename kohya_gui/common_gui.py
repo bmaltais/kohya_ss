@@ -1966,6 +1966,27 @@ def validate_args_setting(input_string):
         return False
 
 
+SAGEATTN_TRAINING_PROBLEM = (
+    "Attention mode 'sageattn' is inference only: sd-scripts does not support it "
+    "for training, and the loss rises. Pick torch, xformers (with Split Attention) "
+    "or flash."
+)
+
+
+def training_attn_mode_problem(attn_mode) -> str:
+    """Why `attn_mode` cannot train, or "". sd-scripts documents sageattn as inference-only."""
+    return SAGEATTN_TRAINING_PROBLEM if attn_mode == "sageattn" else ""
+
+
+def validate_training_attn_mode(attn_mode) -> bool:
+    problem = training_attn_mode_problem(attn_mode)
+    if problem:
+        log.error(problem)
+        gr.Warning(problem)
+        return False
+    return True
+
+
 def setup_environment():
     env = os.environ.copy()
     env["PYTHONPATH"] = (
