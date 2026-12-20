@@ -69,7 +69,7 @@ NVIDIA is the default. For other GPUs add one flag. It selects a different `uv` 
 
 Pass the flag on every launch. Switching between GPU types makes `uv` reinstall PyTorch. These two groups do not include `xformers` or `bitsandbytes` and cannot be mixed with the CUDA one.
 
-Without the script, the equivalent commands are `uv run --no-default-groups --group rocm kohya_gui.py` and `uv run --no-default-groups --group xpu kohya_gui.py`.
+Without the script, the equivalent commands are `uv sync --no-default-groups --group rocm` (or `--group xpu`), then `UV_NO_SYNC=1 uv run kohya_gui.py`. `UV_NO_SYNC=1` stops the training launch from syncing back to the default (CUDA) groups.
 
 ### Linux ARM64 (NVIDIA DGX Spark / GB10)
 
