@@ -19,7 +19,8 @@ fi
 
 if [ -n "$SUDO_USER" ] || [ -n "$SUDO_COMMAND" ]; then
     echo "The sudo command resets the non-essential environment variables, we keep the LD_LIBRARY_PATH variable."
-    export LD_LIBRARY_PATH=$(sudo -i printenv LD_LIBRARY_PATH)
+    LD_LIBRARY_PATH=$(sudo -i printenv LD_LIBRARY_PATH)
+    export LD_LIBRARY_PATH
 fi
 
 SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" && pwd)
@@ -65,5 +66,12 @@ fi
 
 git submodule update --init --recursive
 
+# Sync once with the groups this launch needs (cuda by default, rocm or xpu when asked).
+# Then every `uv run` below the GUI, including the training launch
+# (`uv run accelerate launch`), must not sync again: a bare `uv run` syncs the default
+# groups (cuda) and would swap the ROCm or XPU torch back to CUDA.
+uv sync $uv_quiet "${uv_group_args[@]}"
+export UV_NO_SYNC=1
+
 echo "Launching Kohya GUI via uv..."
-uv run $uv_quiet "${uv_group_args[@]}" kohya_gui.py "${args[@]}"
+uv run $uv_quiet kohya_gui.py "${args[@]}"
