@@ -48,6 +48,7 @@ ESSENTIALS = {
         "LoRA_type",
         "network_dim",
         "network_alpha",
+        "oft_block_size",
         *_TRAINING,
         "max_train_epochs",
         "train_batch_size",
@@ -121,7 +122,7 @@ FIELD_HELP = {
         "The base model to train on: a checkpoint file, a Diffusers folder or "
         "a Hugging Face model name."
     ),
-    "vae": "Optional unless Anima: a VAE file used instead of the model's own.",
+    "vae": "Optional unless Anima or MOSS-Image: a VAE file to use.",
     "clip_l": "Path to the CLIP-L text encoder file.",
     "clip_g": "Path to the CLIP-G text encoder file.",
     "t5xxl": "Path to the T5-XXL text encoder file.",
@@ -130,7 +131,7 @@ FIELD_HELP = {
     "llm_adapter_path": "Optional. Path to a separate LLM adapter file.",
     "t5_tokenizer_path": "Optional. Folder with the T5 tokenizer.",
     "gemma2": "Path to the Gemma2 text encoder file.",
-    "text_encoder": "Path to the Qwen2.5-VL text encoder file.",
+    "text_encoder": "Path to the Qwen text encoder (Qwen2.5-VL or Qwen3.5).",
     "byt5": "Path to the byT5 text encoder file.",
     "train_data_dir": "The folder of image subfolders, each named like 10_my_subject.",
     "output_dir": "The folder where the trained model and its checkpoints are saved.",
@@ -139,6 +140,7 @@ FIELD_HELP = {
     "LoRA_type": "The kind of LoRA to train. Standard is the usual choice.",
     "network_dim": "The LoRA's rank. Higher learns more but makes a bigger file.",
     "network_alpha": "Scales the LoRA. Equal to the rank is full strength.",
+    "oft_block_size": "Size of each rotation block. 0 is the default.",
     "learning_rate": (
         "The base learning rate. The U-Net and the text encoder use it unless "
         "they have their own (for example 0.0001)."

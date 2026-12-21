@@ -1,6 +1,6 @@
 [project]
 name = "kohya-ss"
-version = "28.1.0"
+version = "28.2.0"
 description = "Kohya_ss GUI"
 readme = "README.md"
 requires-python = ">=3.11,<3.12"

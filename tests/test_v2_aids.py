@@ -82,7 +82,13 @@ def test_launcher_builds_utilities_lora_tools_and_guides_tabs(v2_launcher):
     assert top[-5:] == ["Utilities", "LoRA tools", "Guides", "Settings", "About"]
     labels = {b.label for b in v2_launcher.blocks.values() if isinstance(b, gr.Tab)}
     # v1's own sub-tabs came with them
-    assert {"Captioning", "Merge LoRA", "Resize LoRA"} <= labels
+    assert {
+        "Captioning",
+        "Merge LoRA",
+        "Resize LoRA",
+        "Convert LoRA format",
+        "LoRA post-hoc EMA",
+    } <= labels
 
 
 def test_guides_show_the_lora_and_finetuning_documents(v2_launcher):
@@ -238,6 +244,8 @@ SUGGEST = [
     ("Alpha-VLLM/Lumina-Image-2.0", "sd15", LORA_ARCHS, "lumina"),
     ("/m/anima-preview.safetensors", "sd15", LORA_ARCHS, "anima"),
     ("tencent/HunyuanImage-2.1", "sd15", LORA_ARCHS, "hunyuan_image"),
+    ("OpenMOSS-Team/MOSS-Image-Base", "sd15", LORA_ARCHS, "moss_image"),
+    ("/m/moss_image_sft_int8_convrot.safetensors", "sdxl", LORA_ARCHS, "moss_image"),
     ("stabilityai/stable-diffusion-2-1", "sd15", LORA_ARCHS, "sd2"),
     ("runwayml/stable-diffusion-v1-5", "sdxl", LORA_ARCHS, "sd15"),
     ("C:\\models\\foo-SDXL.safetensors", "sd15", LORA_ARCHS, "sdxl"),
@@ -246,6 +254,7 @@ NO_SUGGESTION = [
     ("", "sd15", LORA_ARCHS),
     ("/models/juggernautXL_v9.safetensors", "sdxl", LORA_ARCHS),  # already picked
     ("/models/animagine-xl-3.1.safetensors", "sdxl", LORA_ARCHS),  # not "anima"
+    ("/models/mossy-forest-v2.safetensors", "sd15", LORA_ARCHS),  # not "moss"
     ("/models/my-pixel-art.safetensors", "sd15", LORA_ARCHS),  # "xel", not "xl"
     ("/models/dreamshaper_8.safetensors", "sd15", LORA_ARCHS),  # no hint
     ("/models/flux-and-sdxl-merge.safetensors", "sd15", LORA_ARCHS),  # ambiguous

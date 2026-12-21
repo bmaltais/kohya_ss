@@ -50,10 +50,13 @@ NETWORK_MODULES = frozenset(
         "networks.lora_hunyuan_image",
         "networks.lora_anima",
         "networks.lora_lumina",
+        "networks.lora_generic",
         "networks.loha",
         "networks.lokr",
         "networks.dylora",
         "networks.oft_flux",
+        "networks.oft_v2",
+        "networks.boft",
     }
 )
 # Their trainers re-encode CLIP at sampling and keep only T5 cached.

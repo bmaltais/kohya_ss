@@ -33,7 +33,7 @@ class Fixture:
 class Case:
     id: str
     tab: str  # key of test_preset_commands.TABS
-    family: str  # sd15 | sdxl | flux
+    family: str  # sd15 | sdxl | flux | moss
     fields: dict = field(default_factory=dict)
     kind: str = "lora"  # lora | model | embedding
     # lora: key suffix whose shape[rank_axis] is the rank, and the expected rank.
@@ -46,6 +46,10 @@ class Case:
     steps: int = 4
     # Runs on the CPU (no GPU is visible to it): `pytest -m "smoke and cpu"`.
     cpu: bool = False
+    # A type only v2 has: no v1 run. `samples` also makes sample images with the
+    # saved LoRA (the CPU case always does).
+    v2_only: bool = False
+    samples: bool = False
 
 
 STEPS = 4
@@ -92,6 +96,18 @@ FAMILY_FLUX_LORA = {
     "flux1_cache_text_encoder_outputs": True,
     "flux1_cache_text_encoder_outputs_to_disk": False,
 }
+# MOSS-Image has no v1 tab: a v2-only family, on the model files of the user's own
+# machine (no download; a pre-quantized ConvRot INT8 DiT and text encoder fit a 24 GB
+# card with the text encoder outputs cached).
+FAMILY_MOSS_LORA = {
+    "moss_image_checkbox": True,
+    "pretrained_model_name_or_path": Env("KOHYA_SMOKE_MOSS"),
+    "text_encoder": Env("KOHYA_SMOKE_MOSS_TEXT_ENCODER"),
+    "vae": Env("KOHYA_SMOKE_MOSS_VAE"),
+    "tokenizer_cache_dir": Env("KOHYA_SMOKE_MOSS_TOKENIZER"),
+    "mixed_precision": "bf16",
+    "save_precision": "bf16",
+}
 # Over FAMILY_SD15: fp32 on the CPU, a random checkpoint, no mixed precision or xformers.
 CPU_SD15 = {
     "pretrained_model_name_or_path": Fixture("random_sd15"),
@@ -104,6 +120,7 @@ FAMILIES = {
     "sd15": FAMILY_SD15,
     "sdxl": FAMILY_SDXL,
     "flux": FAMILY_FLUX_LORA,
+    "moss": FAMILY_MOSS_LORA,
 }
 
 
@@ -113,9 +130,12 @@ def lora(
     lora_type="Standard",
     rank_key=None,
     rank_axis=0,
+    rank=8,
     other_ranks=(),
     load_xfail="",
     cpu=False,
+    v2_only=False,
+    samples=False,
     **fields,
 ):
     case_fields = {**LORA_BASE, "LoRA_type": lora_type, **fields}
@@ -126,9 +146,12 @@ def lora(
         family,
         case_fields,
         rank_axis=rank_axis,
+        rank=rank,
         other_ranks=other_ranks,
         load_xfail=load_xfail,
         cpu=cpu,
+        v2_only=v2_only,
+        samples=samples,
         **kwargs,
     )
 
@@ -175,6 +198,38 @@ CASES = [
         optimizer="AdamW",
         lr_scheduler="constant",
         max_train_steps=0,
+        **CPU_SD15,
+    ),
+    # sd-scripts' own OFTv2 / BOFT: v2 only, on the random checkpoint (no download),
+    # on the GPU. The block size stands in for the rank.
+    lora(
+        "sd15-oftv2-native",
+        "sd15",
+        "OFTv2 (native)",
+        rank_key=".oft_R.weight",
+        rank_axis=1,
+        rank=8 * 7 // 2,  # a block of 8 keeps its skew-symmetric half: 28
+        v2_only=True,
+        samples=True,
+        optimizer="AdamW",
+        lr_scheduler="constant",
+        max_train_steps=0,
+        oft_block_size=8,
+        **CPU_SD15,
+    ),
+    lora(
+        "sd15-boft-native",
+        "sd15",
+        "BOFT (native)",
+        rank_key=".boft_R",
+        rank_axis=2,
+        v2_only=True,
+        samples=True,
+        optimizer="AdamW",
+        lr_scheduler="constant",
+        max_train_steps=0,
+        oft_block_size=8,
+        boft_n_butterfly_factor=2,
         **CPU_SD15,
     ),
     # family x network type, one optimizer each, so that the rows also spread
@@ -241,6 +296,17 @@ CASES = [
         lr_scheduler="constant",
     ),
     lora("flux-lora", "flux", "Flux1", lr_scheduler="constant", **ADAFACTOR),
+    # MOSS-Image: v2 only. The form's own defaults for the architecture (cached text
+    # encoder outputs, unet only, gradient checkpointing, truncated logit-normal).
+    lora(
+        "moss-lora",
+        "moss",
+        "MOSS-Image",
+        v2_only=True,
+        samples=True,
+        optimizer="AdamW",
+        lr_scheduler="constant",
+    ),
     # Optimizer spread on the cheapest family: the optimizers the rows above skip.
     lora(
         "sd15-opt-sgdnesterov",

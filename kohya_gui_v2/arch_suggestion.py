@@ -14,7 +14,7 @@ import re
 from collections.abc import Sequence
 
 # (architecture key, pattern on the lower-case name). "xl" must end a word part
-# ("pixel" and "xlarge" are not SDXL); "anima" must not start "animagine".
+# ("pixel" and "xlarge" are not SDXL); "anima" must not start "animagine", nor "moss" "mossy".
 RULES = (
     ("sd15", r"sd[-_.]?1[-_.]?5|stable[-_ ]diffusion[-_ ]v?1[-_.]5|v1-5"),
     ("sd2", r"sd[-_.]?2(?!\d)|stable[-_ ]diffusion[-_ ]2|v2-1"),
@@ -24,6 +24,7 @@ RULES = (
     ("lumina", r"lumina"),
     ("anima", r"(?<![a-z])anima(?![a-z])"),
     ("hunyuan_image", r"hunyuan"),
+    ("moss_image", r"(?<![a-z])moss(?![a-z])"),
 )
 
 # Finetune and Textual Inversion have one choice for SD 1.x and 2.x together,

@@ -22,6 +22,7 @@ TOML key.
 """
 
 from ..accelerate_launch_fields import accelerate_launch_fields
+from ..additional_parameters_field import additional_parameters_fields
 from ..arch_scope import hide_fields, scope_archs
 from ..fields import FieldRegistry, FieldSpec, Widget
 from ..essentials import arrange_first_view
@@ -81,6 +82,7 @@ LECO_REGISTRY = FieldRegistry(
         ready_to_train(
             GUI_ONLY_FIELDS
             + accelerate_launch_fields("leco")
+            + additional_parameters_fields("leco")
             + hide_fields(
                 scope_archs(with_v1_run_coercers(LECO_FIELDS), _ARCH_SCOPES), _NOT_READ
             ),

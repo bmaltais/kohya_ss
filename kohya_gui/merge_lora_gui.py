@@ -361,6 +361,18 @@ class GradioMergeLoRaTab:
                 )
 
             with gr.Row():
+                concat = gr.Checkbox(
+                    label="Concat LoRA",
+                    info="Join the LoRAs instead of adding them: the output rank is the sum of the input ranks. Only when merging LoRAs with each other (no model)",
+                    value=False,
+                )
+                shuffle = gr.Checkbox(
+                    label="Shuffle LoRA weights",
+                    info="Shuffle the LoRA weights. Only when merging LoRAs with each other (no model)",
+                    value=False,
+                )
+
+            with gr.Row():
                 merge_button = gr.Button("Merge model")
                 runner.stop_button()
 
@@ -380,6 +392,8 @@ class GradioMergeLoRaTab:
                     save_to,
                     precision,
                     save_precision,
+                    concat,
+                    shuffle,
                 ],
                 show_progress=False,
             )
@@ -399,6 +413,8 @@ class GradioMergeLoRaTab:
         save_to,
         precision,
         save_precision,
+        concat=False,
+        shuffle=False,
     ):
 
         log.info("Merge model...")
@@ -454,6 +470,11 @@ class GradioMergeLoRaTab:
             run_cmd.extend(
                 map(str, valid_ratios)
             )  # Convert ratios to strings and include them as separate arguments
+
+        if concat:
+            run_cmd.append("--concat")
+        if shuffle:
+            run_cmd.append("--shuffle")
 
         env = setup_environment()
 

@@ -100,9 +100,10 @@ reuses the importer of v1's JSON presets (`legacy_import.py`).
 
 ## Additional parameters
 
-LoRA, DreamBooth, Finetune and Textual Inversion have v1's **Additional
-parameters** box (Advanced section), for sd-scripts options the form has no
-field for. LeCo and Anima LLLite do not, as in v1.
+Every tab has an **Additional parameters** box (Advanced section), for
+sd-scripts options the form has no field for: rare flags stay there instead of
+getting a field. v1 has it on LoRA, DreamBooth, Finetune and Textual Inversion;
+v2 adds it to LeCo and Anima LLLite.
 
 - The arguments go at the end of the trainer command, after `--config_file`, so
   they win over the TOML as in v1. They are never in the run TOML.
@@ -178,6 +179,75 @@ text restores the page exactly as it was, open sections included. The filter
 runs in the browser (`assets/js/v2_filter.js`).
 
 Browser tests: `uv run pytest -m browser tests/browser` (see `tests/AGENTS.md`).
+
+## OFTv2 and BOFT LoRA types
+
+On the LoRA tab, Stable Diffusion 1, 2 and SDXL offer **OFTv2 (native)** and
+**BOFT (native)**: sd-scripts' own orthogonal adapters (`networks/oft_v2.py`,
+`networks/boft.py`, see `sd-scripts/docs/train_network_oft_boft.md`). They
+rotate each layer's input with a learned orthogonal matrix instead of adding a
+low-rank update, and they save PEFT-format weights.
+
+- They are not the other OFT types: **LyCORIS/BOFT** and **LyCORIS/Diag-OFT**
+  come from the LyCORIS package (a different weight format), and **Flux1 OFT**
+  is `networks.oft_flux` for Flux only. Pick a native type for PEFT-format files
+  or when you want sd-scripts' own code with no LyCORIS; pick LyCORIS for its
+  presets and Train norm.
+- OFTv2 is the plain block-diagonal rotation (optional COFT, one shared block).
+  BOFT adds a per-output scale and, with more than one butterfly factor,
+  butterfly permutations (more expressive, slower).
+- **Block size** replaces Network rank (sd-scripts reads the rank as the block
+  size). Network rank and alpha hide for these types and are not sent: alpha
+  is ignored by both modules, and BOFT refuses a block size and a block count
+  together (the block count field replaces the size). 0 keeps sd-scripts'
+  default, 32 for OFTv2 and 4 for BOFT. Network dropout is the block dropout.
+- Include and exclude patterns are one regex or a Python list; spaces are
+  removed and double quotes become single ones (the arguments split on them).
+- Make sample images rebuilds both types from the saved file.
+- The classic GUI does not offer them (it is being retired); there, set
+  `--network_module networks.oft_v2` (or `networks.boft`) in Additional parameters.
+
+## MOSS-Image
+
+On the LoRA tab, **MOSS-Image** (OpenMOSS's 5B DiT with a Qwen3.5-9B text
+encoder and the FLUX.2 VAE) trains with `moss_image_train_network.py`, guide
+`sd-scripts/docs/moss_image_train_network.md`. It is the only tab that has it:
+sd-scripts ships no MOSS-Image trainer for full fine-tuning, DreamBooth or
+Textual Inversion. The classic GUI has no such architecture and no
+`config.toml` section for it.
+
+- Essentials ask for the three files: the DiT (**Model**: the first shard of
+  the official folder, or the ComfyUI file, bf16 or ConvRot INT8), the
+  **Text encoder path** (the first shard of `text_encoder/`, or the ComfyUI INT8
+  file) and the **VAE path** (`flux2-vae.safetensors`). The tokenizer is
+  fetched from Hugging Face the first time; for an offline run, set
+  **Tokenizer cache dir** (Advanced). Bucket sizes must be multiples of 16.
+- Picking the architecture sets what the guide's example command sets: 1024 px,
+  bf16, `truncated_logit_normal` timesteps (mean -1.09, std 0.95, shift 1.0, the
+  pre-training distribution), gradient checkpointing, cached text encoder
+  outputs and unet-only training. Train a text encoder LoRA only by clearing
+  both of the last two: sd-scripts refuses cached outputs with it, and the
+  guide recommends keeping the text encoder frozen.
+- The LoRA types are **MOSS-Image** (`networks.lora_generic`, the model's
+  layers are found automatically) and the native **Kohya LoHa / LoKr**. Module
+  selection by pattern (`exclude_patterns`, `network_reg_dims`, the text
+  embedder LoRA `train_text_embedder=True`) has no control: type the pairs
+  (`exclude_patterns=... train_text_embedder=True`) in the **Network args** box
+  in Network. They are added after the arguments the form builds (rank and
+  module dropout, LoRA+), and a repeated key takes the last value, so yours win.
+  Write `key=value` pairs separated by spaces, with no spaces inside a pair or a
+  value and single quotes only (double quotes are removed); a token without `=`
+  stops the run before it starts.
+- Its own arguments have controls in Advanced: **ConvRot INT8** for the DiT and
+  for the text encoder (the replacement for FP8; a pre-quantized file needs no
+  tick), **Text encoder blocks to swap** (caching the text encoder's outputs on a
+  small GPU), **MOSS-Image max token length** and **Skipped blocks in sample
+  negatives**. `--convrot_int8_bwd` is rare (no measurable gain with gradient
+  checkpointing) and stays in Additional parameters. FP8 base is not supported by
+  the trainer, and fp16 is not recommended.
+- Make sample images works for it: the saved LoRA is rebuilt with
+  `networks.lora_generic`. The form's text encoder output cache turns off only
+  for a LoRA that has text encoder weights.
 
 ## The TOML round-trip contract
 
@@ -255,29 +325,27 @@ The Textual Inversion `stop_text_encoder_training_pct` widget is `gui_only` in
 v2: kept when you save and open a config, never written to the run TOML (v1
 does not forward it either, and neither trainer accepts it).
 
-## `defer`-tagged gap args (maintainer follow-up)
+## `train_inpainting`
 
-**Maintainer decision (2026-07-11): leave all three deferred, do not
-expose.** The Move 4 gap analysis flagged one recurring `defer` item across
-three training types -- `train_inpainting` as a *gap-candidate* (i.e.
-exposing it for architectures where the current GUI never offers it at
-all, distinct from the DreamBooth/Finetune tabs where it's already a real,
-user-facing field):
+sd-scripts reads `train_inpainting` only in `train_network.py` (its default
+loss step), `train_db.py`, `sdxl_train.py`, `fine_tune.py` and
+`train_textual_inversion.py` (the SDXL trainer inherits it). The Flux, SD3,
+HunyuanImage, Anima, Lumina and MOSS-Image trainers and `anima_train_control_net_lllite.py`
+accept the flag but never use the masks, so it would only slow training. The GUI
+offers the checkbox (Advanced) where it does something:
 
-| Training type | Architectures where `train_inpainting` is gap-candidate-deferred | Decision |
+| Training type | Offered on | Not offered on (gap-analysis `exclude`) |
 |---|---|---|
-| LoRA | sdxl, flux1, sd3, hunyuan_image, lumina (5 of 8 architectures) | Deferred -- never offered by the old GUI for these architectures and not validated against those trainer scripts; exposing it risks a silently-broken feature. |
-| Textual Inversion | sd_v1v2, sdxl (both architectures) | Deferred -- TI trains embeddings, not the UNet; inpainting-mode training is a much less obvious fit here than for LoRA/DreamBooth, and was never offered. |
-| Anima LLLite | anima_lllite (its one architecture) | Deferred -- this tab is already documented as experimental (the ControlNet-LLLite backend asserts on several option combos); adding an untested inpainting path compounds that risk. |
+| LoRA | sd15, sd2, sdxl | flux1, sd3, hunyuan_image, anima, lumina, moss_image |
+| DreamBooth | sd15, sd2, sdxl | sd3, flux1 |
+| Finetune | base (SD1/2), sdxl | sd3, flux1, anima, lumina |
+| Textual Inversion | sd_v1v2, sdxl (new in v2; v1 never offered it) | |
+| Anima LLLite | none: its own inpainting is `lllite_cond_in_channels` 4 with `lllite_inpaint_masked_input` | anima_lllite |
 
-In each case the old GUI never exposes `train_inpainting` as a widget for
-that architecture at all (LoRA's `network_module`-based architectures don't
-have an inpainting toggle; neither does Textual Inversion or Anima LLLite),
-but the underlying parser accepts it. DreamBooth and Finetune are
-unaffected: both already have a real, user-facing `train_inpainting`
-checkbox today, so it's a `port`/derivation case there, not a `defer`.
-Revisit only if a specific architecture's inpainting support gets
-validated/requested.
+When it is on, v2 turns `cache_latents` and `cache_latents_to_disk` off, as
+sd-scripts refuses the combination. A v1 config that sets it on an architecture
+that no longer shows it still opens; the setting is ignored and never reaches
+the trainer.
 
 No other gap-candidate arg, across any of the six training types, needed a
 `defer` disposition -- everything else was mechanically classified

@@ -151,9 +151,36 @@ ARCH_DEFAULTS = {
     # v1 sends no weighting_scheme for Flux, so sd-scripts uses its parser
     # default; SD3 keeps v1's logit_normal (its guide's value).
     "flux1": {**_PX_1024, "weighting_scheme": "uniform"},
-    "hunyuan_image": {**_PX_1024, **_BF16},
+    # Attention mode torch, xformers cleared: the trainer reads the form's
+    # xformers tick as attention mode xformers, and sd-scripts' --attn_mode help
+    # says "xformers requires --split_attn". Without split attention the DiT
+    # hands xformers a block-diagonal bias for the padded text, which fails
+    # ("Expected batch_size=1 when using block-diagonal bias") as soon as the
+    # batch size is above 1 and the captions differ in length. Anima builds no
+    # such mask, so it trains the same with either and is left alone.
+    "hunyuan_image": {**_PX_1024, **_BF16, "attn_mode": "torch", "xformers": False},
     "anima": {**_PX_1024, **_BF16},
     "lumina": {**_PX_1024, **_BF16},
+    # The example command of sd-scripts' MOSS-Image guide (section 4): the
+    # pre-training timestep distribution (truncated logit-normal, mean -1.09,
+    # std 0.95, no shift), the text encoder's outputs cached (the text encoder
+    # then leaves the GPU, which needs unet-only training) and gradient
+    # checkpointing, "practically required" for a 5B DiT. The trainer reads the
+    # form's xformers tick as attention mode xformers, which needs split
+    # attention, so torch (its default) is picked and xformers is cleared.
+    "moss_image": {
+        **_PX_1024,
+        **_BF16,
+        "attn_mode": "torch",
+        "xformers": False,
+        "timestep_sampling": "truncated_logit_normal",
+        "logit_mean": -1.09,
+        "logit_std": 0.95,
+        "discrete_flow_shift": 1.0,
+        "gradient_checkpointing": True,
+        "cache_text_encoder_outputs": True,
+        "network_train_unet_only": True,
+    },
 }
 
 

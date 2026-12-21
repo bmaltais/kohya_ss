@@ -173,10 +173,12 @@ _TAB_SECTIONS = {
 # Sections a v1 tab reads in part: only these keys, or all but these.
 _ONLY = {
     ("leco", "advanced"): (
-        "clip_skip full_bf16 full_fp16 gradient_checkpointing mem_eff_attn "
-        "min_snr_gamma noise_offset xformers zero_terminal_snr"
+        "additional_parameters clip_skip full_bf16 full_fp16 gradient_checkpointing "
+        "mem_eff_attn min_snr_gamma noise_offset xformers zero_terminal_snr"
     ),
-    ("anima_lllite", "advanced"): "full_bf16 full_fp16 gradient_checkpointing",
+    ("anima_lllite", "advanced"): (
+        "additional_parameters full_bf16 full_fp16 gradient_checkpointing"
+    ),
 }
 _MODEL_OWN = (
     "no_metadata output_dir pretrained_model_name_or_path v2 v_parameterization"

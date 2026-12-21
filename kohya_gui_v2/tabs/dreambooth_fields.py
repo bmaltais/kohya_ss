@@ -54,6 +54,8 @@ GUI_ONLY_FIELDS = [
 _ARCH_SCOPES = {
     "v2": {"sd15", "sd2"},
     "v_parameterization": {"sd15", "sd2", "sdxl"},
+    # train_db.py and sdxl_train.py read it; sd3_train.py and flux_train.py do not.
+    "train_inpainting": {"sd15", "sd2", "sdxl"},
     **vae_scope(ARCHITECTURE_CHOICES),
 }
 

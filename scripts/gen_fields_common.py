@@ -37,6 +37,12 @@ KEEP_IF_FALSY = frozenset(
 )
 
 
+# Text fields where a cleared box ("") is a real value the trainer must see,
+# because its default is not empty: sample_uncond_skip_layers "22" is the
+# official setting and "" skips no block. Emitted as `keep_empty=True`.
+KEEP_EMPTY = frozenset({"sample_uncond_skip_layers"})
+
+
 def _normalize_choice(c):
     """Replace literal None choice with empty string for Gradio safety."""
     return "" if c is None else c
@@ -268,6 +274,7 @@ def emit_field_spec_line(
         coerce_kwargs = f", to_toml={coercer}, from_toml={coercer}"
     choices_kwargs = f", choices={choices_repr}" if choices_repr else ""
     keep_kwargs = ", keep_if_falsy=True" if name in KEEP_IF_FALSY else ""
+    keep_kwargs += ", keep_empty=True" if name in KEEP_EMPTY else ""
     info_kwargs = f", info={info_repr}" if info_repr != "None" else ""
     return (
         f"    FieldSpec(name={name!r}, widget=Widget.{widget}, default={default_repr}, "

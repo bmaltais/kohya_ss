@@ -71,3 +71,20 @@ jobs:
         run: uv run --frozen pytest -q -m "smoke and cpu" tests/smoke
         env:
           HF_HUB_OFFLINE: "1"
+
+      # Windows users start the GUI with gui-uv.bat: run the real script, local and headless,
+      # and prove the GUI serves its page. v2 is the default, --classic is the fallback. Both run
+      # even when an earlier step failed, so a test failure does not hide a start-up break.
+      - name: Start the GUI with gui-uv.bat (v2)
+        if: runner.os == 'Windows' && !cancelled()
+        timeout-minutes: 8
+        run: pwsh -NoProfile -File .github/scripts/check-gui-start.ps1 -Gui v2 -Port 7861
+        env:
+          PYTHONUNBUFFERED: "1"
+
+      - name: Start the GUI with gui-uv.bat (--classic)
+        if: runner.os == 'Windows' && !cancelled()
+        timeout-minutes: 8
+        run: pwsh -NoProfile -File .github/scripts/check-gui-start.ps1 -Gui classic -Port 7862
+        env:
+          PYTHONUNBUFFERED: "1"

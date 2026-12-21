@@ -36,6 +36,7 @@ _LONG_TEXT = frozenset(
         "conv_block_dims",
         "down_lr_weight",
         "extra_accelerate_launch_args",
+        "extra_network_args",
         "in_dims",
         "lr_scheduler_args",
         "metadata_description",

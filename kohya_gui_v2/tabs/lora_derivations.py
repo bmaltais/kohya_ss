@@ -15,9 +15,15 @@ below), mirroring `kohya_gui/lora_gui.py:1626-1860`.
 from kohya_gui.common_gui import resolve_lr_warmup_steps, resolve_max_train_epochs
 from kohya_gui.lora_gui import append_rank_module_dropout_network_args
 
-SHOW_TIMESTEPS_ARCHS = {"flux1", "sd3", "anima", "lumina"}
-NO_CLIP_SKIP_ARCHS = {"hunyuan_image", "anima", "lumina"}
-NO_MAX_TOKEN_LENGTH_ARCHS = {"flux1", "hunyuan_image", "anima", "lumina"}
+SHOW_TIMESTEPS_ARCHS = {"flux1", "sd3", "anima", "lumina", "moss_image"}
+NO_CLIP_SKIP_ARCHS = {"hunyuan_image", "anima", "lumina", "moss_image"}
+NO_MAX_TOKEN_LENGTH_ARCHS = {
+    "flux1",
+    "hunyuan_image",
+    "anima",
+    "lumina",
+    "moss_image",
+}
 TRAIN_INPAINTING_SUPPORTED_ARCHS = {"sd15", "sd2", "sdxl"}
 TEXT_ENCODER_OUTPUTS_ARCHS = {
     "sdxl",
@@ -26,6 +32,7 @@ TEXT_ENCODER_OUTPUTS_ARCHS = {
     "hunyuan_image",
     "anima",
     "lumina",
+    "moss_image",
 }
 
 # Ported from kohya_gui/lora_gui.py:86-93.
@@ -96,6 +103,64 @@ def _build_native_loha_lokr_network_args(
     if module_dropout is not None and float(module_dropout) > 0:
         parts.append(f"module_dropout={module_dropout}")
     return (" " + " ".join(parts)) if parts else ""
+
+
+# sd-scripts' own OFTv2 / BOFT (networks.oft_v2, networks.boft): PEFT-format
+# adapters for SD1/SD2/SDXL, not LyCORIS (LyCORIS/BOFT, LyCORIS/Diag-OFT) and not
+# Flux1 OFT. `network_dim` means the block size there, and BOFT refuses a block
+# size and a block count together, so the form has its own block fields and the
+# rank and alpha are left out of the run (alpha is ignored by both modules).
+OFT_V2_TYPE = "OFTv2 (native)"
+BOFT_TYPE = "BOFT (native)"
+NATIVE_ORTHOGONAL_TYPES = (BOFT_TYPE, OFT_V2_TYPE)
+NATIVE_ORTHOGONAL_ARCHS = {"sd15", "sd2", "sdxl"}
+COFT_EPS_DEFAULT = 6e-5
+
+# MOSS-Image trains with networks.lora_generic (sd-scripts detects the model's
+# layers itself), and its guide lists rank_dropout and module_dropout for it.
+MOSS_IMAGE_TYPE = "MOSS-Image"
+
+
+def _pattern_arg(value) -> str:
+    """A regex list for --network_args: module names have no spaces, so spaces
+    go (the arguments split on them), and double quotes become single ones
+    (they are stripped, and sd-scripts reads a Python list)."""
+    return "".join(str(value).split()).replace('"', "'")
+
+
+def _build_native_orthogonal_network_args(values: dict, *, is_boft: bool) -> str:
+    """The --network_args of networks.oft_v2 / networks.boft. Only values that
+    differ from sd-scripts' own defaults are written."""
+    parts: list[str] = []
+    block_size = int(values.get("oft_block_size") or 0)
+    if is_boft:
+        block_num = int(values.get("boft_block_num") or 0)
+        if block_num > 0:
+            parts.append(f"block_num={block_num}")
+        elif block_size > 0:
+            parts.append(f"block_size={block_size}")
+        factor = int(values.get("boft_n_butterfly_factor") or 1)
+        if factor != 1:
+            parts.append(f"boft_n_butterfly_factor={factor}")
+    else:
+        if block_size > 0:
+            parts.append(f"block_size={block_size}")
+        if values.get("oft_coft"):
+            parts.append("coft=True")
+            eps = _as_number(values.get("oft_coft_eps"))
+            if eps > 0 and eps != COFT_EPS_DEFAULT:
+                parts.append(f"coft_eps={eps}")
+        if values.get("oft_block_share"):
+            parts.append("block_share=True")
+    if values.get("oft_enable_conv"):
+        parts.append("enable_conv=True")
+    if values.get("oft_auto_adjust", True) is False:
+        parts.append("auto_adjust=False")
+    for key in ("include_patterns", "exclude_patterns"):
+        patterns = _pattern_arg(values.get(f"oft_{key}") or "")
+        if patterns:
+            parts.append(f"{key}={patterns}")
+    return " " + " ".join(parts) if parts else ""
 
 
 def _derive_network_module_and_args(values: dict, arch_key: str) -> tuple:
@@ -194,6 +259,14 @@ def _derive_network_module_and_args(values: dict, arch_key: str) -> tuple:
             network_args, rank_dropout, module_dropout
         )
 
+    if lora_type == OFT_V2_TYPE:
+        network_module = "networks.oft_v2"
+        network_args = _build_native_orthogonal_network_args(values, is_boft=False)
+
+    if lora_type == BOFT_TYPE:
+        network_module = "networks.boft"
+        network_args = _build_native_orthogonal_network_args(values, is_boft=True)
+
     if lora_type == "Flux1 OFT":
         network_module = "networks.oft_flux"
         if values.get("enable_all_linear"):
@@ -207,6 +280,12 @@ def _derive_network_module_and_args(values: dict, arch_key: str) -> tuple:
 
     if lora_type == "Anima":
         network_module = "networks.lora_anima"
+        network_args = append_rank_module_dropout_network_args(
+            network_args, rank_dropout, module_dropout
+        )
+
+    if lora_type == MOSS_IMAGE_TYPE:
+        network_module = "networks.lora_generic"
         network_args = append_rank_module_dropout_network_args(
             network_args, rank_dropout, module_dropout
         )
@@ -375,6 +454,12 @@ def derive(values: dict, arch_key: str) -> dict:
     if not values.get("wandb_run_name"):
         out["wandb_run_name"] = values.get("output_name") or None
 
+    # Native OFTv2/BOFT: the rank is the block size there (set by its own
+    # fields, in network_args) and alpha is ignored, so neither is sent.
+    if values.get("LoRA_type") in NATIVE_ORTHOGONAL_TYPES:
+        out["network_dim"] = None
+        out["network_alpha"] = None
+
     # network_train_unet_only / network_train_text_encoder_only derived from
     # the text_encoder_lr vs unet_lr comparison (0 on one side => only the
     # other is trained), with a hunyuan_image override forcing unet-only.
@@ -481,9 +566,15 @@ def derive(values: dict, arch_key: str) -> dict:
         [text_encoder_lr, text_encoder_lr] if text_encoder_lr else None
     )
 
+    # network_args: the derived args, then the Network args box's text. Joined as
+    # strings: the field's to_toml splits it (and drops double quotes) as it does
+    # for any argument list. sd-scripts keeps the last value of a repeated key
+    # (train_network.py parse_network_args), so a typed pair wins over a derived
+    # one. An empty box leaves the derived string as it was.
     network_module, network_args = _derive_network_module_and_args(values, arch_key)
     out["network_module"] = network_module
-    out["network_args"] = network_args
+    typed = str(values.get("extra_network_args") or "").strip()
+    out["network_args"] = f"{network_args} {typed}".strip() if typed else network_args
 
     # Chroma (flux_train_network --model_type=chroma, v1 67960b33): model_type
     # is written only for chroma, so a Flux run stays as it was (sd-scripts

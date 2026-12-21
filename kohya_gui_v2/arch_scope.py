@@ -88,6 +88,7 @@ ARCH_CHOICES = {
         "hunyuan_image": _TIMESTEP_SAMPLING_BASE + ["truncated_logit_normal"],
         "anima": _TIMESTEP_SAMPLING_BASE + ["truncated_logit_normal"],
         "lumina": _TIMESTEP_SAMPLING_BASE + ["nextdit_shift"],
+        "moss_image": _TIMESTEP_SAMPLING_BASE + ["truncated_logit_normal"],
     },
 }
 

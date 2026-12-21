@@ -44,11 +44,6 @@ def test_the_tab_has_v1s_box(tab):
     assert spec.group == "advanced"
 
 
-@pytest.mark.parametrize("tab", ["leco", "anima_lllite"])
-def test_tabs_without_the_box_in_v1_do_not_get_one(tab):
-    assert "additional_parameters" not in REGISTRIES[tab].names()
-
-
 @pytest.mark.parametrize("tab", WITH_BOX)
 def test_v2_command_ends_with_the_arguments_and_the_toml_has_none(tab, tmp_path):
     case = next(c for c in CASES if c.id == CASE_OF[tab])

@@ -54,6 +54,9 @@ GUI_ONLY_FIELDS = [
 _ARCH_SCOPES = {
     "v2": {"base"},
     "v_parameterization": {"base", "sdxl"},
+    # fine_tune.py and sdxl_train.py read it; the sd3, flux1, anima and lumina
+    # trainers do not.
+    "train_inpainting": {"base", "sdxl"},
     **vae_scope(ARCHITECTURE_CHOICES),
 }
 

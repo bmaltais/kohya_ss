@@ -20,6 +20,8 @@ from typing import NamedTuple
 from kohya_gui.class_sample_images import create_prompt_file
 from kohya_gui.common_gui import (
     require_writable_directory,
+    effective_attn_mode,
+    training_attn_mode_problem,
     validate_folder_path,
     verify_image_folder_pattern,
 )
@@ -85,6 +87,19 @@ class RunNotReady(Exception):
     def __init__(self, message: str = ""):
         super().__init__(message)
         self.message = message
+
+
+def network_args_problem(run_config: dict) -> str:
+    """What is wrong with the run's `network_args`, or "": sd-scripts splits every
+    token at "=" and crashes with a bare ValueError, only after it has loaded the
+    models and cached the latents, on one that has none."""
+    for token in run_config.get("network_args") or []:
+        if "=" not in str(token):
+            return (
+                f"Network args: '{token}' is not key=value; write key=value "
+                "with no spaces."
+            )
+    return ""
 
 
 def _accelerate_launch_flags(values: dict) -> list:
@@ -364,6 +379,16 @@ def prepare_run(
         training_type=training_type,
         zero_survives_false=training_type in ("dreambooth", "finetune"),
     )
+    problem = network_args_problem(run_config)
+    if problem:
+        raise RunNotReady(problem)
+    problem = training_attn_mode_problem(
+        effective_attn_mode(
+            run_config.get("attn_mode"), values.get("additional_parameters") or ""
+        )
+    )
+    if problem:
+        raise RunNotReady(problem)
 
     extra_args = split_extra_args(values.get("additional_parameters"))
     sizes = extra_resolution_sizes(values, run_config, training_type, extra_args)

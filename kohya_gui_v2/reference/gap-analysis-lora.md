@@ -859,7 +859,7 @@ Port: 140 &middot; Defect/dead: 6 &middot; Gap candidates: 88
 | `token_warmup_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `tokenizer_cache_dir` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `torch_compile` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
-| `train_inpainting` | gap candidate | defer | ambiguous cross-architecture behavior (inpainting-mode training) for this architecture -- GUI forces this False here (never user-controllable), needs maintainer confirmation whether inpainting is meaningful/tested for this architecture before exposing. |
+| `train_inpainting` | gap candidate | exclude | no effect on this architecture: sd-scripts reads `train_inpainting` only in the SD1/SD2/SDXL trainers (train_network.py's default loop, train_db.py, sdxl_train.py, fine_tune.py, train_textual_inversion.py); this trainer's loss path never uses the masked image, so the flag would only slow training. |
 | `use_8bit_adam` | gap candidate | exclude | deprecated alias superseded by optimizer_type=bitsandbytes.optim.AdamW8bit. |
 | `use_lion_optimizer` | gap candidate | exclude | deprecated alias superseded by optimizer_type=Lion. |
 | `use_pinned_memory_for_block_swap` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
@@ -1100,7 +1100,7 @@ Port: 148 &middot; Defect/dead: 3 &middot; Gap candidates: 83
 | `token_warmup_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `tokenizer_cache_dir` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `torch_compile` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
-| `train_inpainting` | gap candidate | defer | ambiguous cross-architecture behavior (inpainting-mode training) for this architecture -- GUI forces this False here (never user-controllable), needs maintainer confirmation whether inpainting is meaningful/tested for this architecture before exposing. |
+| `train_inpainting` | gap candidate | exclude | no effect on this architecture: sd-scripts reads `train_inpainting` only in the SD1/SD2/SDXL trainers (train_network.py's default loop, train_db.py, sdxl_train.py, fine_tune.py, train_textual_inversion.py); this trainer's loss path never uses the masked image, so the flag would only slow training. |
 | `training_shift` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `use_8bit_adam` | gap candidate | exclude | deprecated alias superseded by optimizer_type=bitsandbytes.optim.AdamW8bit. |
 | `use_lion_optimizer` | gap candidate | exclude | deprecated alias superseded by optimizer_type=Lion. |
@@ -1336,7 +1336,7 @@ Port: 136 &middot; Defect/dead: 3 &middot; Gap candidates: 91
 | `token_warmup_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `tokenizer_cache_dir` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `torch_compile` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
-| `train_inpainting` | gap candidate | defer | ambiguous cross-architecture behavior (inpainting-mode training) for this architecture -- GUI forces this False here (never user-controllable), needs maintainer confirmation whether inpainting is meaningful/tested for this architecture before exposing. |
+| `train_inpainting` | gap candidate | exclude | no effect on this architecture: sd-scripts reads `train_inpainting` only in the SD1/SD2/SDXL trainers (train_network.py's default loop, train_db.py, sdxl_train.py, fine_tune.py, train_textual_inversion.py); this trainer's loss path never uses the masked image, so the flag would only slow training. |
 | `use_8bit_adam` | gap candidate | exclude | deprecated alias superseded by optimizer_type=bitsandbytes.optim.AdamW8bit. |
 | `use_lion_optimizer` | gap candidate | exclude | deprecated alias superseded by optimizer_type=Lion. |
 | `use_pinned_memory_for_block_swap` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
@@ -1592,7 +1592,7 @@ Port: 148 &middot; Defect/dead: 3 &middot; Gap candidates: 97
 | `token_warmup_min` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `token_warmup_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `tokenizer_cache_dir` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
-| `train_inpainting` | gap candidate | defer | ambiguous cross-architecture behavior (inpainting-mode training) for this architecture -- GUI forces this False here (never user-controllable), needs maintainer confirmation whether inpainting is meaningful/tested for this architecture before exposing. |
+| `train_inpainting` | gap candidate | exclude | no effect on this architecture: sd-scripts reads `train_inpainting` only in the SD1/SD2/SDXL trainers (train_network.py's default loop, train_db.py, sdxl_train.py, fine_tune.py, train_textual_inversion.py); this trainer's loss path never uses the masked image, so the flag would only slow training. |
 | `use_8bit_adam` | gap candidate | exclude | deprecated alias superseded by optimizer_type=bitsandbytes.optim.AdamW8bit. |
 | `use_lion_optimizer` | gap candidate | exclude | deprecated alias superseded by optimizer_type=Lion. |
 | `use_pinned_memory_for_block_swap` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
@@ -1828,7 +1828,7 @@ Port: 137 &middot; Defect/dead: 3 &middot; Gap candidates: 89
 | `token_warmup_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `tokenizer_cache_dir` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 | `torch_compile` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
-| `train_inpainting` | gap candidate | defer | ambiguous cross-architecture behavior (inpainting-mode training) for this architecture -- GUI forces this False here (never user-controllable), needs maintainer confirmation whether inpainting is meaningful/tested for this architecture before exposing. |
+| `train_inpainting` | gap candidate | exclude | no effect on this architecture: sd-scripts reads `train_inpainting` only in the SD1/SD2/SDXL trainers (train_network.py's default loop, train_db.py, sdxl_train.py, fine_tune.py, train_textual_inversion.py); this trainer's loss path never uses the masked image, so the flag would only slow training. |
 | `use_8bit_adam` | gap candidate | exclude | deprecated alias superseded by optimizer_type=bitsandbytes.optim.AdamW8bit. |
 | `use_lion_optimizer` | gap candidate | exclude | deprecated alias superseded by optimizer_type=Lion. |
 | `use_pinned_memory_for_block_swap` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
@@ -1842,13 +1842,261 @@ Port: 137 &middot; Defect/dead: 3 &middot; Gap candidates: 89
 | `zero_stage` | gap candidate | exclude | distributed-internals: DeepSpeed ZeRO stage selector. |
 | `zero_terminal_snr` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
 
-## Summary across all 8 architectures
+## Architecture: moss_image (`moss_image_train_network.py`, 239 args)
 
-- Total gap candidates: **667**
-- `expose`: 40
-- `expose-advanced`: 467
-- `exclude`: 155
-- `defer`: 5
+Port: 140 &middot; Defect/dead: 0 &middot; Gap candidates: 99
+
+MOSS-Image arrived in sd-scripts 0.12 and the classic GUI never had it, so no row here comes from the arch matrix: `port` marks an arg whose FieldSpec the Anima trainer already needs (232 of the 239 args are shared with `anima_train_network.py`), `gap candidate` the rest. Dispositions of shared args follow the Anima table.
+
+| arg name | category | disposition | note |
+|---|---|---|---|
+| `adaptive_noise_scale` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `alpha_mask` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `async_upload` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `attn_mode` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `base_weights` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `base_weights_multiplier` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `block_swap_h2d_only` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `block_swap_ring_size` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `blocks_to_swap` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `bucket_no_upscale` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `bucket_reso_steps` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `cache_info` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `cache_latents` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `cache_latents_to_disk` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `cache_text_encoder_outputs` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `cache_text_encoder_outputs_to_disk` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `caption_dropout_every_n_epochs` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `caption_dropout_rate` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `caption_extension` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `caption_extention` | gap candidate | exclude | deprecated misspelled alias of caption_extension (already ported). |
+| `caption_prefix` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `caption_separator` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `caption_suffix` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `caption_tag_dropout_rate` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `clip_skip` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `color_aug` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `compile` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `compile_backend` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `compile_cache_size_limit` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `compile_dynamic` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `compile_fullgraph` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `compile_mode` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `conditioning_data_dir` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `config_file` | gap candidate | exclude | meta-arg: identifies the TOML file itself; not a field. |
+| `console_log_file` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `console_log_level` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `console_log_simple` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `convrot_int8` | gap candidate | expose-advanced | MOSS-Image: ConvRot INT8 for the DiT (the fp8 replacement; halves the weight VRAM). A checkbox in Advanced. |
+| `convrot_int8_bwd` | gap candidate | exclude | rare: `int8` backward needs triton and CUDA, gives no measurable gain with gradient checkpointing and quantizes the gradients (docs/moss_image_train_network.md 7.1). Stays in Additional parameters. |
+| `convrot_int8_text_encoder` | gap candidate | expose-advanced | MOSS-Image: ConvRot INT8 for the Qwen3.5-9B text encoder (about 16 GB to 8 GB). A checkbox in Advanced. |
+| `cpu_offload_checkpointing` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `cuda_allow_tf32` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `cuda_cudnn_benchmark` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `dataset_class` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `dataset_config` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `dataset_repeats` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `ddp_gradient_as_bucket_view` | gap candidate | exclude | distributed-internals: DDP tuning flag. |
+| `ddp_static_graph` | gap candidate | exclude | distributed-internals: DDP tuning flag. |
+| `ddp_timeout` | gap candidate | exclude | distributed-internals: DDP tuning flag. |
+| `debiased_estimation_loss` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `debug_dataset` | gap candidate | exclude | meta/debug: dumps dataset info and exits without training; not a training field. |
+| `deepspeed` | gap candidate | exclude | distributed-internals: DeepSpeed launcher toggle, out of BackendSpec's subprocess-launch scope for now. |
+| `dim_from_weights` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `disable_mmap_load_safetensors` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `discrete_flow_shift` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `dynamo_backend` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `enable_bucket` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `enable_multiline_caption` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `enable_wildcard` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `face_crop_aug_range` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `flip_aug` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `fp16_master_weights_and_gradients` | gap candidate | exclude | distributed-internals: DeepSpeed fp16 master-weights flag. |
+| `fp8_base` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `fp8_base_unet` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `full_bf16` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `full_fp16` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `fused_backward_pass` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `gradient_accumulation_steps` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `gradient_checkpointing` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `gradient_checkpointing_skip_blocks` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `highvram` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `huber_c` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `huber_scale` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `huber_schedule` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `huggingface_path_in_repo` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `huggingface_repo_id` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `huggingface_repo_type` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `huggingface_repo_visibility` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `huggingface_token` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `in_json` | gap candidate | exclude | deprecated legacy caption-metadata JSON format, superseded by caption_extension/dataset_config. |
+| `initial_epoch` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `initial_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `ip_noise_gamma` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `ip_noise_gamma_random_strength` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `keep_tokens` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `keep_tokens_separator` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `learning_rate` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `log_config` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `log_prefix` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `log_tracker_config` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `log_tracker_name` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `log_with` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `logging_dir` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `logit_mean` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `logit_std` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `loss_type` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `lowram` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `lr_decay_steps` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `lr_scheduler` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `lr_scheduler_args` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `lr_scheduler_min_lr_ratio` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `lr_scheduler_num_cycles` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `lr_scheduler_power` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `lr_scheduler_timescale` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `lr_scheduler_type` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `lr_warmup_steps` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `masked_loss` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `max_bucket_reso` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `max_data_loader_n_workers` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `max_grad_norm` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `max_timestep` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `max_token_length` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `max_train_epochs` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `max_train_steps` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `max_validation_steps` | gap candidate | expose | Companion to validation_split; caps validation run length, directly user-relevant. |
+| `mem_eff_attn` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `metadata_author` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `metadata_description` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `metadata_is_negative_embedding` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_license` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `metadata_merged_from` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_preprocessor` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_tags` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `metadata_thumbnail` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_title` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `metadata_trigger_phrase` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `metadata_usage_hint` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `min_bucket_reso` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `min_snr_gamma` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `min_timestep` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `mixed_precision` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `mode_scale` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `moss_max_token_length` | gap candidate | expose-advanced | MOSS-Image: maximum text tokens including the chat template (default and limit 4096). |
+| `multiline_caption_separator` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `multires_noise_discount` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `multires_noise_iterations` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `network_alpha` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `network_args` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `network_dim` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `network_dropout` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `network_module` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `network_train_text_encoder_only` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `network_train_unet_only` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `network_weights` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `no_half_vae` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `no_metadata` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `noise_offset` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `noise_offset_random_strength` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `offload_optimizer_device` | gap candidate | exclude | distributed-internals: DeepSpeed offload target. |
+| `offload_optimizer_nvme_path` | gap candidate | exclude | distributed-internals: DeepSpeed NVMe offload path. |
+| `offload_param_device` | gap candidate | exclude | distributed-internals: DeepSpeed offload target. |
+| `offload_param_nvme_path` | gap candidate | exclude | distributed-internals: DeepSpeed NVMe offload path. |
+| `optimizer_args` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `optimizer_type` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `output_config` | gap candidate | exclude | meta-arg: dumps current args to TOML; not a training field. |
+| `output_dir` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `output_name` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `persistent_data_loader_workers` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `pretrained_model_name_or_path` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `prior_loss_weight` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `random_crop` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `reg_data_dir` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `replica_devices` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `replica_warmup_steps` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `resize_interpolation` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `resolution` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `resume` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `resume_from_huggingface` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `run_control` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `sample_at_first` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `sample_every_n_epochs` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `sample_every_n_steps` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `sample_prompts` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `sample_sampler` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `sample_uncond_skip_layers` | gap candidate | expose-advanced | MOSS-Image: DiT blocks skipped in the negative CFG branch of sample images (official 22). |
+| `save_every_n_epochs` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `save_every_n_steps` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `save_last_n_epochs` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `save_last_n_epochs_state` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `save_last_n_steps` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `save_last_n_steps_state` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `save_model_as` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `save_n_epoch_ratio` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `save_precision` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `save_state` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `save_state_on_train_end` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `save_state_to_huggingface` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `scale_v_pred_loss_like_noise_pred` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `scale_weight_norms` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `sdpa` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `secondary_separator` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `seed` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `show_timesteps` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `show_timesteps_offset` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `show_timesteps_resolution` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `shuffle_caption` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `sigmoid_scale` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `skip_cache_check` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `skip_image_resolution` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `skip_until_initial_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `split_attn` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `text_encoder` | gap candidate | expose | Required path of the Qwen3.5-9B text encoder (first shard or the ComfyUI file); shown in Essentials. The HunyuanImage trainer has the same argument for Qwen2.5-VL. |
+| `text_encoder_batch_size` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `text_encoder_blocks_to_swap` | gap candidate | expose-advanced | MOSS-Image: stream N of the 32 text encoder layers from the CPU so the outputs can be cached on a small GPU. |
+| `text_encoder_lr` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `timestep_cutoff` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `timestep_sampling` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `timestep_uniform_ratio` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `token_warmup_min` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `token_warmup_step` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `tokenizer_cache_dir` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `torch_compile` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `train_batch_size` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `train_data_dir` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `train_inpainting` | gap candidate | exclude | no effect on this architecture: sd-scripts reads `train_inpainting` only in the SD1/SD2/SDXL trainers (train_network.py's default loop, train_db.py, sdxl_train.py, fine_tune.py, train_textual_inversion.py); this trainer's loss path never uses the masked image, so the flag would only slow training. |
+| `training_comment` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `unet_lr` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `unsloth_offload_checkpointing` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `use_8bit_adam` | gap candidate | exclude | deprecated alias superseded by optimizer_type=bitsandbytes.optim.AdamW8bit. |
+| `use_lion_optimizer` | gap candidate | exclude | deprecated alias superseded by optimizer_type=Lion. |
+| `use_pinned_memory_for_block_swap` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `v2` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `v_parameterization` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `v_pred_like_loss` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `vae` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `vae_batch_size` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `validate_every_n_epochs` | gap candidate | expose | Companion to validation_split; controls validation cadence, directly user-relevant. |
+| `validate_every_n_steps` | gap candidate | expose | Companion to validation_split; controls validation cadence, directly user-relevant. |
+| `validation_seed` | gap candidate | expose | Companion to validation_split; needed for reproducible validation splits. |
+| `validation_split` | gap candidate | expose | Clearly useful, user-facing feature (held-out validation-loss tracking) the current GUI never surfaces at all; promote out of Advanced. |
+| `wandb_api_key` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `wandb_run_name` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `weighted_captions` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `weighting_scheme` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+| `xformers` | port | n/a | Shared with Anima: the same FieldSpec. (The classic GUI has no MOSS-Image; it emits this key for Anima.) |
+| `zero3_init_flag` | gap candidate | exclude | distributed-internals: DeepSpeed ZeRO-3 flag. |
+| `zero3_save_16bit_model` | gap candidate | exclude | distributed-internals: DeepSpeed ZeRO-3 flag. |
+| `zero_stage` | gap candidate | exclude | distributed-internals: DeepSpeed ZeRO stage selector. |
+| `zero_terminal_snr` | gap candidate | expose-advanced | Mechanical default: not meta/deprecated/distributed-internals; lands in an Advanced accordion group. |
+
+## Summary across all 9 architectures
+
+- Total gap candidates: **766**
+- `expose`: 46
+- `expose-advanced`: 539
+- `exclude`: 181
+- `defer`: 0
 
 ### Confirmed defect/dead keys (GUI-emits but parser does not accept), by architecture
 

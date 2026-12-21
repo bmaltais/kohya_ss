@@ -16,7 +16,7 @@ Key features of this GUI include:
 *   Easy-to-use interface for setting a wide range of training parameters.
 *   Automatic generation of the command-line interface (CLI) commands required to run the training scripts.
 *   Support for LoRA, LoHa, LoKr, Dreambooth, fine-tuning, and Textual Inversion training.
-*   Support for a wide range of base models: Stable Diffusion 1.5/2.x, SDXL, SD3, Flux.1, Lumina Image 2.0, Anima, and HunyuanImage-2.1.
+*   Support for a wide range of base models: Stable Diffusion 1.5/2.x, SDXL, SD3, Flux.1, Lumina Image 2.0, Anima, HunyuanImage-2.1, and MOSS-Image (LoRA).
 *   LECO (concept erasure/editing) training.
 
 Windows and Linux (NVIDIA CUDA, AMD ROCm, Intel Arc) are supported, as is Linux ARM64 with an NVIDIA GPU (DGX Spark). macOS on Apple Silicon is available too, but compatibility may vary. Everything installs and runs through [`uv`](https://astral.sh/uv).
@@ -52,6 +52,7 @@ Windows and Linux (NVIDIA CUDA, AMD ROCm, Intel Arc) are supported, as is Linux 
 - [License](#license)
 - [Change History](#change-history)
   - [Upcoming release (dev)](#upcoming-release-dev)
+  - [v28.2.0](#v2820)
   - [v28.1.0](#v2810)
   - [v28.0.0](#v2800)
   - [v27.1.0](#v2710)
@@ -355,25 +356,31 @@ This entry collects what is on the `dev` branch. The version number is set when 
 
 Nothing yet.
 
-### v28.1.0
+### v28.2.0
 
 **New**
-- **Queue several trainings.** Every training tab of the new GUI has an **Add to queue** button, and the new Queue tab runs them one after the other. A failed run does not stop the rest. The queue lives in memory, so closing the GUI clears it (#3694).
-- **Extra resolutions.** Train the same images at several sizes: type `768, 512` in the Basic section and the new GUI writes the dataset config for you. Small images skip the sizes above them (#3696).
-- **Make sample images.** The LoRA tab of the new GUI makes the sample images of a LoRA you already trained, without training again (#3698).
-- **Florence-2 captioning.** Utilities > Captioning has a Florence-2 tab for natural-language captions, in both GUIs. The model downloads on first use (#3695).
-- **JPEG XL.** Training, captioning and the image tools read `.jxl` images (#3693).
+- **MOSS-Image LoRA training.** A new LoRA architecture in the new GUI, with the guide's settings applied when you pick it (1024 px, bf16, truncated logit-normal timesteps, cached text encoder outputs, gradient checkpointing, torch attention). Its own options have controls: text encoder, ConvRot INT8 (DiT and text encoder), text encoder block swap, max token length, skipped blocks in sample negatives (#3711).
+- **Native OFTv2 and BOFT LoRA types** for SD1.5, SD2 and SDXL (sd-scripts' own `networks.oft_v2` and `networks.boft`, apart from the LyCORIS ones), with block size, block count, butterfly factor, COFT, shared block, conv and include/exclude patterns (#3710).
+- **Convert LoRA format** (LoRA tools): Anima and HunyuanImage LoRAs to the layout ComfyUI loads and back, and FLUX LoRAs between the ai-toolkit and sd-scripts layouts. A file the converter would damage or only partly convert is refused (#3708).
+- **LoRA post-hoc EMA** (LoRA tools): merge a series of saved checkpoints into one EMA-smoothed LoRA (beta, beta2 or sigma_rel) (#3709).
+- **Resize LoRA**: SVD method `qr` (exact, much faster on large LoRAs). **Merge LoRA**: Concat and Shuffle. **Merge FLUX LoRA**: merge the text encoder LoRA into the clip_l and t5xxl files (#3706).
+- **Additional parameters** on the LeCo and Anima LLLite tabs, like the other training tabs (#3707).
+- **Inpainting training on Textual Inversion** (SD1/2, SDXL) (#3705).
 
 **Fixed**
-- **Merge FLUX LoRA no longer leaves a LoRA out.** A LoRA in the ai-toolkit/PEFT format merged into a model changed nothing unless **Diffusers LoRA** was ticked, and the tab still said "Done". It now reads the format from the file, so that checkbox is gone, and it refuses a merge that cannot work (#3701).
-- The console says when the GUI is ready and which address to open. Add `--inbrowser` to open the page by itself (#3699).
-- A Windows path with `\x` in it, such as `C:\xampp\images`, no longer breaks a saved config or a training run (#3696, #3697).
-- `ipex` is gone from the Dynamo backend list: accelerate rejects it, so every training stopped at launch (#3691). Intel Arc users are not affected.
-- Docker Compose gives the container 1 GB of shared memory, which multi-GPU training and data loader workers need (#3692).
-- In the new GUI, two runs in the same folder no longer overwrite each other's sample prompts (#3694).
-- The DreamBooth step count includes `.bmp` images, and Group Images and dataset balancing no longer skip upper-case extensions such as `.JPG` (#3693).
+- **SageAttention is refused for training.** sd-scripts supports `sageattn` for inference only; training with it raised the loss without any warning. Both GUIs now refuse a training run that selects it, also when it is typed into Additional parameters. Presets that name it still open (#3720).
+- **ROCm and Intel GPUs on Linux:** `gui-uv.sh --use-rocm` and `--use-ipex` no longer swap PyTorch back to the NVIDIA build when a training starts (#3719).
+- The LoRA tab's **Network args** box was ignored: what you typed never reached the training. It now adds your key=value pairs after the ones the form builds, and yours win on a repeated key. A pair without `=` is refused before launch instead of crashing the trainer after the models load (#3713).
+- **HunyuanImage LoRA** defaulted to xformers attention, which crashes at batch size above 1 when captions differ in length. It now defaults to torch attention (#3712).
+- The `train_inpainting` checkbox showed on DreamBooth and Finetune for SD3, FLUX.1, Anima and Lumina, where sd-scripts ignores it. It is gone there (#3705).
+- Ten newer Advanced options (block swap host-to-device, ring size, pinned memory, checkpointing skip blocks, replica devices and warmup, run control, timestep cutoff and uniform ratio, show timesteps offset) have proper labels and help (#3705).
 
-**If you start `kohya_gui.py` from your own environment**, run `uv sync` after updating: JPEG XL support adds a package. The `gui-uv` launchers and Docker install it for you.
+**Behind the scenes**
+- CI starts the real `gui-uv.bat` on Windows for both GUIs on every pull request (#3704).
+
+### v28.1.0
+
+See the [v28.1.0 release notes](https://github.com/bmaltais/kohya_ss/releases/tag/v28.1.0).
 
 ### v28.0.0
 
