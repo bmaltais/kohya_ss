@@ -26,11 +26,13 @@ CLIs, not libraries. See the plan file for the full validated rationale.
 from dataclasses import dataclass
 from typing import Callable, Optional
 
+from kohya_gui.accelerate_command import ACCELERATE_LAUNCH
+
 
 @dataclass(frozen=True)
 class BackendSpec:
     key: str
-    launcher: list  # e.g. ["uv", "run", "accelerate", "launch"]
+    launcher: list  # argv prefix, before the launcher's own flags
     script_root: str  # directory containing the trainer's entry scripts, relative to project root
     config_file_flag: str = "--config_file"
     keep_falsy_default: bool = (
@@ -53,7 +55,7 @@ class ArchitectureSpec:
 
 SD_SCRIPTS_BACKEND = BackendSpec(
     key="sd_scripts",
-    launcher=["uv", "run", "accelerate", "launch"],
+    launcher=list(ACCELERATE_LAUNCH),
     script_root="sd-scripts",
 )
 

@@ -90,7 +90,7 @@ def test_print_writes_the_prompt_file_and_points_the_toml_at_it(tab, tmp_path):
         "sample_every_n_steps": 10,
     }
     for _ in range(2):
-        argv, run_toml_ = commands.v2_argv(tab, fields, "accelerate")
+        argv, run_toml_ = commands.v2_argv(tab, fields)
         # The prompt file is named after the run's TOML, so each run has its own.
         toml_path = Path(argv[argv.index("--config_file") + 1])
         prompt_file = out / "sample" / f"{toml_path.stem}.txt"
@@ -180,7 +180,7 @@ def test_output_dir_with_a_trailing_space_is_one_folder_everywhere(tab, tmp_path
         "output_dir": f"{out} ",
         "output_name": "x",
     }
-    _argv, config = commands.v2_argv(tab, fields, "accelerate")
+    _argv, config = commands.v2_argv(tab, fields)
     assert config["output_dir"] == str(out)
     assert out.is_dir()
     if os.name != "nt":  # Windows drops a trailing space: "models " is models

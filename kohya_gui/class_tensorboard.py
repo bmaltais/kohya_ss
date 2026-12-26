@@ -1,8 +1,9 @@
 import atexit
+import importlib.util
 import os
-import shutil
 import socket
 import subprocess
+import sys
 import time
 import webbrowser
 
@@ -19,7 +20,7 @@ def check_avx_support():
         return False  # best effort: any failure means no AVX
 
 
-visibility = bool(shutil.which("tensorboard") and check_avx_support())
+visibility = bool(importlib.util.find_spec("tensorboard") and check_avx_support())
 
 from .command_runner import kill_process_tree
 from .common_gui import setup_environment
@@ -64,8 +65,11 @@ class TensorboardManager:
         self.gradio_interface()
 
     def build_command(self, logging_dir):
+        # As a module: Smart App Control blocks the unsigned tensorboard.exe (#3723).
         return [
-            "tensorboard",
+            sys.executable,
+            "-m",
+            "tensorboard.main",
             "--logdir",
             logging_dir,
             "--host",

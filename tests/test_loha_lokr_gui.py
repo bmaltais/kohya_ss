@@ -231,10 +231,7 @@ class TestKohyaLohaLokrConfigOutput(unittest.TestCase):
                 overrides={**ANIMA_BASE, "LoRA_type": "Kohya LoHa"},
             )
             mock_executor(lora_gui)
-            with patch.object(
-                lora_gui, "get_executable_path", return_value="accelerate"
-            ):
-                lora_gui.train_model(**kwargs)
+            lora_gui.train_model(**kwargs)
             self.assertTrue(mocked.called)
             run_cmd = mocked.call_args[0][0]
             self.assertTrue(
@@ -267,10 +264,7 @@ class TestKohyaLohaLokrConfigOutput(unittest.TestCase):
         )
         mock_executor(lora_gui)
         with patch.object(lora_gui, "print_command_and_toml") as mocked:
-            with patch.object(
-                lora_gui, "get_executable_path", return_value="accelerate"
-            ):
-                result = lora_gui.train_model(**kwargs)
+            result = lora_gui.train_model(**kwargs)
             mocked.assert_not_called()
             # train_model returns the train-button visibility tuple on abort
             self.assertIsNotNone(result)

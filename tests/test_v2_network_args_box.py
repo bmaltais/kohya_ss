@@ -137,7 +137,7 @@ def test_print_command_reaches_the_network_module(tmp_path):
         "rank_dropout": 0.1,
         "loraplus_lr_ratio": 4,
     }
-    argv, config = commands.v2_argv("lora", fields, "accelerate")
+    argv, config = commands.v2_argv("lora", fields)
     toml_path = next(a for a in argv if a.endswith(".toml"))
     parser = setup_parser()
     with patch.object(sys, "argv", ["prog", "--config_file", toml_path]):

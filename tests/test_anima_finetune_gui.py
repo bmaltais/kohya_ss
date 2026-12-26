@@ -107,10 +107,7 @@ class TestAnimaFinetuneConfigOutput(unittest.TestCase):
                 overrides=ANIMA_OVERRIDES,
             )
             mock_executor(finetune_gui)
-            with patch.object(
-                finetune_gui, "get_executable_path", return_value="accelerate"
-            ):
-                finetune_gui.train_model(**kwargs)
+            finetune_gui.train_model(**kwargs)
             self.assertTrue(mocked.called)
             run_cmd = mocked.call_args[0][0]
             self.assertTrue(
@@ -253,10 +250,7 @@ class TestAnimaFinetuneAdvancedOptions(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             kwargs = dict(kwargs, output_dir=tmpdir, output_name="testout")
             mock_executor(finetune_gui)
-            with patch.object(
-                finetune_gui, "get_executable_path", return_value="accelerate"
-            ):
-                finetune_gui.train_model(**kwargs)
+            finetune_gui.train_model(**kwargs)
             toml_files = [f for f in os.listdir(tmpdir) if f.endswith(".toml")]
             self.assertEqual(toml_files, [])
 
