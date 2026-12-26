@@ -5,7 +5,6 @@ runs the real thing. Nothing here needs a display, a GPU or a free default port.
 """
 
 import os
-import shutil
 import socket
 import sys
 import urllib.request
@@ -182,6 +181,12 @@ def test_headless_never_opens_a_browser(logs, toasts, fake_tensorboard):
     assert opened == []
 
 
+def test_it_starts_as_a_module_not_through_the_console_script():
+    # #3723: Windows Smart App Control blocks the generated tensorboard.exe.
+    command = manager().build_command("logs")
+    assert command[:3] == [sys.executable, "-m", "tensorboard.main"]
+
+
 def test_it_listens_on_localhost_unless_told_otherwise(monkeypatch):
     assert manager().tensorboard_host == "127.0.0.1"
     monkeypatch.setenv("TENSORBOARD_HOST", "10.0.0.5")
@@ -233,7 +238,6 @@ def test_the_launchers_widen_tensorboard_to_the_listen_address(
     assert os.environ.get("TENSORBOARD_HOST") == expected
 
 
-@pytest.mark.skipif(not shutil.which("tensorboard"), reason="tensorboard not installed")
 def test_the_real_tensorboard_starts_and_stops(logs, toasts):
     mgr = manager()
     mgr.start_tensorboard(logs)
