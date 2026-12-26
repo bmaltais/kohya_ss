@@ -4,9 +4,9 @@ import os
 import time
 
 from datetime import datetime
+from .accelerate_command import ACCELERATE_LAUNCH
 from .common_gui import (
     get_any_file_path,
-    get_executable_path,
     get_file_path,
     get_folder_path,
     get_saveasfile_path,
@@ -434,12 +434,7 @@ def train_model(
     ):
         return TRAIN_BUTTON_VISIBLE
 
-    accelerate_path = get_executable_path("accelerate")
-    if accelerate_path == "":
-        log.error("accelerate not found")
-        return TRAIN_BUTTON_VISIBLE
-
-    run_cmd = [rf"{accelerate_path}", "launch"]
+    run_cmd = list(ACCELERATE_LAUNCH)
 
     run_cmd = AccelerateLaunch.run_cmd(
         run_cmd=run_cmd,

@@ -1,9 +1,9 @@
 """gui-uv.sh must start every `uv run` after the GUI with the environment it synced.
 
-A bare `uv run` syncs the default groups (cuda on Linux). The training launch
-(`uv run accelerate launch`) runs that bare `uv run`, so with --use-rocm or
---use-ipex it swapped the ROCm/XPU torch back to CUDA. The script therefore syncs
-once with the chosen group and exports UV_NO_SYNC=1 for the GUI and its children.
+A bare `uv run` syncs the default groups (cuda on Linux), so with --use-rocm or
+--use-ipex a bare `uv run` of the GUI, or of anything it starts, swaps the ROCm/XPU
+torch back to CUDA. The script therefore syncs once with the chosen group and
+exports UV_NO_SYNC=1 for the GUI and its children.
 """
 
 from __future__ import annotations

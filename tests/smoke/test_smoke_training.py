@@ -70,9 +70,8 @@ def build_argv(
     case: Case, fields: dict, out: Path, gui: str = "v1"
 ) -> tuple[list[str], dict]:
     merged = merge_fields(fields, out)
-    accelerate = common_gui.get_executable_path("accelerate")
     build = commands.v2_argv if gui == "v2" else commands.v1_argv
-    return build(case.tab, merged, accelerate)
+    return build(case.tab, merged)
 
 
 def last_error(log: str) -> str:
@@ -97,9 +96,7 @@ def check_samples_with_the_lora(case: Case, fields: dict, out: Path, env: dict):
         "sample_prompts": "a stub --w 64 --h 64 --s 2 --d 1",
         "sample_sampler": "euler_a",
     }
-    shown = commands.v2_make_samples(
-        case.tab, merged, common_gui.get_executable_path("accelerate"), env
-    )
+    shown = commands.v2_make_samples(case.tab, merged, env)
     pictures = list((out / "sample").glob("*.png"))
     assert len(pictures) == 1, f"expected one sample image in {out / 'sample'}"
     assert [name for _, name in shown] == [pictures[0].name]

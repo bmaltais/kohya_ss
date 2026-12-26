@@ -21,8 +21,8 @@ def test_the_tab_has_the_dynamo_backend_field(tab):
 def test_leco_sends_it_to_accelerate_as_v1_does(tmp_path):
     case = next(c for c in CASES if c.id == "sd15-leco")
     fields = {**merged_fields(case, tmp_path), "dynamo_backend": "inductor"}
-    v1_cmd, _ = commands.v1_argv("leco", fields, "accelerate")
-    v2_cmd, v2_toml = commands.v2_argv("leco", fields, "accelerate")
+    v1_cmd, _ = commands.v1_argv("leco", fields)
+    v2_cmd, v2_toml = commands.v2_argv("leco", fields)
     assert split_argv(v2_cmd)[0] == split_argv(v1_cmd)[0]
     assert split_argv(v2_cmd)[0]["--dynamo_backend"] == "inductor"
     assert "dynamo_backend" not in v2_toml

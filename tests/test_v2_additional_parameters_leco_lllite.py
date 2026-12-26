@@ -58,7 +58,7 @@ def test_the_tab_has_the_box(tab):
 @pytest.mark.parametrize("tab", TABS)
 def test_the_arguments_end_the_command_and_the_toml_has_none(tab, tmp_path):
     fields = {**build_fields(tab, tmp_path), "additional_parameters": TEXT}
-    command, run_toml = commands.v2_argv(tab, fields, "accelerate")
+    command, run_toml = commands.v2_argv(tab, fields)
     after = command[command.index("--config_file") + 2 :]
     assert after == ["--seed", "7", "--log_prefix", "my run"]
     assert "additional_parameters" not in run_toml
@@ -83,7 +83,7 @@ def test_a_secret_in_it_is_hidden_in_the_logs_and_the_printed_command(
     assert "--seed 7" in shown and SECRET not in shown
     printed = tmp_path / "logs" / "print_command.txt"
     assert printed.is_file() and SECRET not in printed.read_text(encoding="utf-8")
-    command, _ = commands.v2_argv(tab, fields, "accelerate")
+    command, _ = commands.v2_argv(tab, fields)
     assert SECRET in command and SECRET not in redact_command(command)
     assert REDACTED in redact_command(command)
 
@@ -110,7 +110,7 @@ def test_an_unclosed_quote_starts_no_run(tab, tmp_path):
     fields = {**build_fields(tab, tmp_path), "additional_parameters": '--x "a b'}
     with patch.object(tab_builder.gr, "Warning") as warning:
         with pytest.raises(AssertionError, match="built no command"):
-            commands.v2_argv(tab, fields, "accelerate")
+            commands.v2_argv(tab, fields)
     assert "quote" in warning.call_args.args[0]
 
 

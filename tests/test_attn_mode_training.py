@@ -59,8 +59,7 @@ def _classic_train(**overrides):
             overrides={**ANIMA_BASE, "LoRA_type": "Kohya LoHa", **overrides},
         )
         mock_executor(lora_gui)
-        with patch.object(lora_gui, "get_executable_path", return_value="accelerate"):
-            lora_gui.train_model(**kwargs)
+        lora_gui.train_model(**kwargs)
     return printed.called
 
 

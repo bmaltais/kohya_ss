@@ -111,15 +111,12 @@ def _run_and_load_toml(overrides=None):
     with tempfile.TemporaryDirectory() as tmpdir:
         kwargs = _default_kwargs({**(overrides or {}), "output_dir": tmpdir})
         mock_executor(leco_gui)
-        # train_model aborts if accelerate is missing from PATH; pin a
-        # fake path so the suite doesn't depend on the host environment.
-        with patch.object(leco_gui, "get_executable_path", return_value="accelerate"):
-            with patch.object(leco_gui, "print_command_and_toml") as mocked:
-                leco_gui.train_model(**kwargs)
-                run_cmd = mocked.call_args[0][0]
-                tmpfilename = mocked.call_args[0][1]
-                with open(tmpfilename, encoding="utf-8") as f:
-                    config = toml.load(f)
+        with patch.object(leco_gui, "print_command_and_toml") as mocked:
+            leco_gui.train_model(**kwargs)
+            run_cmd = mocked.call_args[0][0]
+            tmpfilename = mocked.call_args[0][1]
+            with open(tmpfilename, encoding="utf-8") as f:
+                config = toml.load(f)
         return run_cmd, config
 
 
@@ -253,31 +250,30 @@ class TestLecoGuiDictAdapterWiring(unittest.TestCase):
     PATH_DEPENDENT_KEYS = ("output_dir",)
 
     def test_print_command_entry_matches_direct_train_model_call(self):
-        with patch.object(leco_gui, "get_executable_path", return_value="accelerate"):
-            with tempfile.TemporaryDirectory() as tmpdir:
-                kwargs = self._field_kwargs(
-                    {"output_dir": tmpdir, "output_name": "wiring_test"}
-                )
-                data = self._field_data(kwargs)
-                data[self.components["dummy_headless"]] = True
-                data[self.components["dummy_db_true"]] = True
+        with tempfile.TemporaryDirectory() as tmpdir:
+            kwargs = self._field_kwargs(
+                {"output_dir": tmpdir, "output_name": "wiring_test"}
+            )
+            data = self._field_data(kwargs)
+            data[self.components["dummy_headless"]] = True
+            data[self.components["dummy_db_true"]] = True
 
-                mock_executor(leco_gui)
-                self.entries["print_command"](data)
-                toml_files = [f for f in os.listdir(tmpdir) if f.endswith(".toml")]
-                self.assertEqual(len(toml_files), 1)
-                with open(os.path.join(tmpdir, toml_files[0]), encoding="utf-8") as f:
-                    via_wiring = toml.load(f)
+            mock_executor(leco_gui)
+            self.entries["print_command"](data)
+            toml_files = [f for f in os.listdir(tmpdir) if f.endswith(".toml")]
+            self.assertEqual(len(toml_files), 1)
+            with open(os.path.join(tmpdir, toml_files[0]), encoding="utf-8") as f:
+                via_wiring = toml.load(f)
 
-            with tempfile.TemporaryDirectory() as tmpdir:
-                kwargs = self._field_kwargs(
-                    {"output_dir": tmpdir, "output_name": "wiring_test"}
-                )
-                mock_executor(leco_gui)
-                leco_gui.train_model(headless=True, print_only=True, **kwargs)
-                toml_files = [f for f in os.listdir(tmpdir) if f.endswith(".toml")]
-                with open(os.path.join(tmpdir, toml_files[0]), encoding="utf-8") as f:
-                    via_direct_call = toml.load(f)
+        with tempfile.TemporaryDirectory() as tmpdir:
+            kwargs = self._field_kwargs(
+                {"output_dir": tmpdir, "output_name": "wiring_test"}
+            )
+            mock_executor(leco_gui)
+            leco_gui.train_model(headless=True, print_only=True, **kwargs)
+            toml_files = [f for f in os.listdir(tmpdir) if f.endswith(".toml")]
+            with open(os.path.join(tmpdir, toml_files[0]), encoding="utf-8") as f:
+                via_direct_call = toml.load(f)
 
         for key in self.PATH_DEPENDENT_KEYS:
             via_wiring.pop(key, None)

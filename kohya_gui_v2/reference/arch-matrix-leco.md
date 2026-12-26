@@ -23,8 +23,8 @@ a dropdown/registry-style selector like LoRA's multi-architecture tab. Script pa
 f-string against `scriptdir` (`common_gui.scriptdir`), not a registry lookup:
 `rf"{scriptdir}/sd-scripts/train_leco.py"` / `rf"{scriptdir}/sd-scripts/sdxl_train_leco.py"`.
 
-**Accelerate launch prefix** (both architectures, identical): `run_cmd = [accelerate_path,
-"launch"]` then `AccelerateLaunch.run_cmd(...)` (`leco_gui.py:437-453`) appends the dynamo/
+**Accelerate launch prefix** (both architectures, identical): `run_cmd =
+list(ACCELERATE_LAUNCH)` (`kohya_gui/accelerate_command.py`) then `AccelerateLaunch.run_cmd(...)` (`leco_gui.py:437-453`) appends the dynamo/
 multi-gpu/process-count args from the shared `AccelerateLaunch` component before the script path
 is appended.
 

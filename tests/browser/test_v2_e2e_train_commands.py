@@ -19,6 +19,7 @@ import pytest
 import test_preset_commands as layer1
 import toml
 
+from kohya_gui.accelerate_command import ACCELERATE_LAUNCH
 from kohya_gui.extra_args import split_extra_args
 
 from .test_v2_gui_browser import choose_architecture, open_sections, select_tab
@@ -265,7 +266,7 @@ def test_a_newcomer_reaches_a_valid_printed_command(page, tmp_path, training_typ
 
         script, args = layer1.split_command(argv)
         assert script + ".py" == run.script, (run.id, argv)
-        assert "launch" in argv, (run.id, argv)
+        assert tuple(argv[:3]) == ACCELERATE_LAUNCH, (run.id, argv)
 
         for name, value in typed.items():
             if name in CLI_FIELDS:  # LeCo's trainer takes it before --config_file
