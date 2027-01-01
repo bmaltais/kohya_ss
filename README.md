@@ -360,7 +360,7 @@ Nothing yet.
 ### v28.2.1
 
 **Fixed**
-- **Start now works with Windows Smart App Control, which blocked `accelerate.exe`.** Both GUIs start training as a Python module (`python -m accelerate.commands.launch`) instead of through the unsigned `.exe` launcher, and TensorBoard starts the same way. We could not test on a machine with Smart App Control enabled, so please report anything else it blocks (#3723).
+- **Start no longer goes through `accelerate.exe`, which Windows Smart App Control blocks.** Both GUIs start training as a Python module (`python -m accelerate.commands.launch`) instead of through the unsigned `.exe` launcher, and TensorBoard starts the same way. We could not test on a machine with Smart App Control enabled, so please report anything else it blocks (#3723).
 
 ### v28.2.0
 
