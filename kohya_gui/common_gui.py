@@ -5,7 +5,6 @@ except ImportError:
 import json
 import os
 import re
-import shutil
 import sys
 from collections.abc import Callable, Mapping, MutableMapping
 
@@ -71,42 +70,6 @@ SDXL_MODELS = [
 ALL_PRESET_MODELS = V2_BASE_MODELS + V_PARAMETERIZATION_MODELS + V1_MODELS + SDXL_MODELS
 
 ENV_EXCLUSION = ["COLAB_GPU", "RUNPOD_POD_ID"]
-
-
-def get_executable_path(executable_name: str = None) -> str:
-    """
-    Resolve a console-script executable for the current environment.
-
-    Prefers ``PATH`` (``shutil.which``). When that fails — common when the
-    venv interpreter is invoked directly without activation, so
-    ``.venv/Scripts`` / ``.venv/bin`` is not on ``PATH`` — falls back to the
-    scripts directory of ``sys.prefix`` (the active interpreter's env).
-
-    Args:
-        executable_name: Bare name of the executable (e.g. ``"accelerate"``).
-
-    Returns:
-        Full path to the executable if found, otherwise an empty string.
-    """
-    if not executable_name:
-        return ""
-
-    executable_path = shutil.which(executable_name)
-    if executable_path:
-        return executable_path
-
-    # Fallback: entry points installed into this interpreter's environment.
-    scripts_dir = os.path.join(sys.prefix, "Scripts" if os.name == "nt" else "bin")
-    candidates = [executable_name]
-    if os.name == "nt" and not os.path.splitext(executable_name)[1]:
-        candidates = [executable_name + ext for ext in (".exe", ".cmd", ".bat")]
-
-    for name in candidates:
-        candidate = os.path.join(scripts_dir, name)
-        if os.path.isfile(candidate):
-            return candidate
-
-    return ""
 
 
 def resolve_max_train_epochs(max_train_steps, max_train_epochs, epoch) -> int:

@@ -132,15 +132,12 @@ class TestTextualInversionEmptyOutputDir(unittest.TestCase):
             },
         )
         mock_executor(textual_inversion_gui)
-        with patch.object(
-            textual_inversion_gui, "get_executable_path", return_value="accelerate"
-        ):
-            with patch.object(textual_inversion_gui, "output_message") as mock_msg:
-                # require_writable_directory was imported into the TI module;
-                # it calls common_gui.output_message unless we patch the
-                # require helper's message channel via common_gui.
-                with patch.object(common_gui, "output_message", mock_msg):
-                    result = textual_inversion_gui.train_model(**kwargs)
+        with patch.object(textual_inversion_gui, "output_message") as mock_msg:
+            # require_writable_directory was imported into the TI module;
+            # it calls common_gui.output_message unless we patch the
+            # require helper's message channel via common_gui.
+            with patch.object(common_gui, "output_message", mock_msg):
+                result = textual_inversion_gui.train_model(**kwargs)
 
         self.assertIsNotNone(result)
         self.assertEqual(len(result), 3)
@@ -165,15 +162,10 @@ class TestTextualInversionEmptyOutputDir(unittest.TestCase):
             mock_executor(textual_inversion_gui)
             with patch.object(
                 textual_inversion_gui,
-                "get_executable_path",
-                return_value="accelerate",
+                "write_toml_config",
+                return_value=False,
             ):
-                with patch.object(
-                    textual_inversion_gui,
-                    "write_toml_config",
-                    return_value=False,
-                ):
-                    result = textual_inversion_gui.train_model(**kwargs)
+                result = textual_inversion_gui.train_model(**kwargs)
 
             self.assertIsNotNone(result)
             self.assertEqual(len(result), 3)

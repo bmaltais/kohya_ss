@@ -15,6 +15,7 @@ import pytest
 import toml
 from PIL import Image
 
+from kohya_gui.accelerate_command import ACCELERATE_LAUNCH
 from kohya_gui.command_runner import RunEnd
 from kohya_gui_v2 import sample_images
 from kohya_gui_v2.tab_builder import build_training_tab
@@ -313,7 +314,7 @@ def test_the_command_runs_the_tool_on_one_process(tab):
     )
     argv = tab.sampler.argv
     flags = argv[: argv.index(sample_images.TOOL)]
-    assert flags[:4] == ["uv", "run", "accelerate", "launch"]
+    assert tuple(flags[:3]) == ACCELERATE_LAUNCH
     for gone in (
         "--multi_gpu",
         "--dynamo_backend",

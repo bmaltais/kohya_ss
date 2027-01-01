@@ -67,9 +67,8 @@ fi
 git submodule update --init --recursive
 
 # Sync once with the groups this launch needs (cuda by default, rocm or xpu when asked).
-# Then every `uv run` below the GUI, including the training launch
-# (`uv run accelerate launch`), must not sync again: a bare `uv run` syncs the default
-# groups (cuda) and would swap the ROCm or XPU torch back to CUDA.
+# Then no `uv run` from here on, the GUI's own included, may sync again: a bare `uv run`
+# syncs the default groups (cuda) and would swap the ROCm or XPU torch back to CUDA.
 uv sync $uv_quiet "${uv_group_args[@]}" || exit $?
 export UV_NO_SYNC=1
 

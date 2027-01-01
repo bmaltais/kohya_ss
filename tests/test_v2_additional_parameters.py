@@ -48,8 +48,8 @@ def test_the_tab_has_v1s_box(tab):
 def test_v2_command_ends_with_the_arguments_and_the_toml_has_none(tab, tmp_path):
     case = next(c for c in CASES if c.id == CASE_OF[tab])
     fields = {**merged_fields(case, tmp_path), "additional_parameters": TEXT}
-    v1_cmd, v1_toml = commands.v1_argv(tab, fields, "accelerate")
-    v2_cmd, v2_toml = commands.v2_argv(tab, fields, "accelerate")
+    v1_cmd, v1_toml = commands.v1_argv(tab, fields)
+    v2_cmd, v2_toml = commands.v2_argv(tab, fields)
     assert after_config(v2_cmd) == after_config(v1_cmd)
     assert after_config(v2_cmd)[:3] == EXPECTED
     assert after_config(v2_cmd)[-2:] == ["--x", r"C:\a\b"]
@@ -61,7 +61,7 @@ def test_an_unclosed_quote_starts_no_run_and_writes_no_toml(tmp_path):
     fields = {**merged_fields(case, tmp_path), "additional_parameters": '--x "a b'}
     with patch.object(tab_builder.gr, "Warning") as warning:
         with pytest.raises(AssertionError, match="built no command"):
-            commands.v2_argv("lora", fields, "accelerate")
+            commands.v2_argv("lora", fields)
     assert "quote" in warning.call_args.args[0]
     assert not list((tmp_path / "out").glob("*.toml"))
 
@@ -72,7 +72,7 @@ def test_v2_extra_accelerate_args_keep_a_quoted_value(tmp_path):
         **merged_fields(case, tmp_path),
         "extra_accelerate_launch_args": '--machine_rank 4 --name "a b"',
     }
-    cmd, _ = commands.v2_argv("lora", fields, "accelerate")
+    cmd, _ = commands.v2_argv("lora", fields)
     i = cmd.index("--machine_rank")
     assert cmd[i : i + 4] == ["--machine_rank", "4", "--name", "a b"]
 

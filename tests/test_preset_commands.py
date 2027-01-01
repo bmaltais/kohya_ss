@@ -313,14 +313,8 @@ class _ErrorLog(logging.Handler):
         self.messages.append(record.getMessage())
 
 
-def print_command(
-    tab: str, values: dict, accelerate: str = "accelerate"
-) -> tuple[list[str], dict]:
-    """Run the tab's print-command entry on ``values``; return (argv, TOML contents).
-
-    ``accelerate`` is the launcher the GUI puts first in the command; the smoke
-    runner (tests/smoke) passes the real executable so it can run the argv.
-    """
+def print_command(tab: str, values: dict) -> tuple[list[str], dict]:
+    """Run the tab's print-command entry on ``values``; return (argv, TOML contents)."""
     h = harness(tab)
     c = h.components
     data = {comp: values[name] for name, comp in h.registry}
@@ -329,13 +323,10 @@ def print_command(
     data[c["dummy_db_false"]] = False
     captured, errors = [], _ErrorLog()
     logging.getLogger().addHandler(errors)
-    with (
-        patch.object(h.module, "get_executable_path", return_value=accelerate),
-        patch.object(
-            h.module,
-            "print_command_and_toml",
-            lambda cmd, path: captured.append((cmd, path)),
-        ),
+    with patch.object(
+        h.module,
+        "print_command_and_toml",
+        lambda cmd, path: captured.append((cmd, path)),
     ):
         try:
             h.entries["print_command"](data)

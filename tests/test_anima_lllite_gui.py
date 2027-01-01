@@ -167,16 +167,13 @@ def _run_and_load_toml(overrides=None):
         # If a test overrides dataset_config only, keep real conditioning
         # paths unless the override explicitly blanks them.
         mock_executor(anima_lllite_gui)
-        with patch.object(
-            anima_lllite_gui, "get_executable_path", return_value="accelerate"
-        ):
-            with patch.object(anima_lllite_gui, "print_command_and_toml") as mocked:
-                anima_lllite_gui.train_model(**kwargs)
-                assert mocked.called, "train_model did not emit a command"
-                run_cmd = mocked.call_args[0][0]
-                tmpfilename = mocked.call_args[0][1]
-                with open(tmpfilename, encoding="utf-8") as f:
-                    config = toml.load(f)
+        with patch.object(anima_lllite_gui, "print_command_and_toml") as mocked:
+            anima_lllite_gui.train_model(**kwargs)
+            assert mocked.called, "train_model did not emit a command"
+            run_cmd = mocked.call_args[0][0]
+            tmpfilename = mocked.call_args[0][1]
+            with open(tmpfilename, encoding="utf-8") as f:
+                config = toml.load(f)
         return run_cmd, config, path_defaults
 
 
@@ -217,18 +214,15 @@ class TestAnimaLlliteCommandGeneration(unittest.TestCase):
     def test_missing_dataset_aborts_training(self):
         mock_executor(anima_lllite_gui)
         with patch.object(anima_lllite_gui, "print_command_and_toml") as mocked:
-            with patch.object(
-                anima_lllite_gui, "get_executable_path", return_value="accelerate"
-            ):
-                kwargs = _default_kwargs(
-                    {
-                        "train_data_dir": "",
-                        "conditioning_data_dir": "",
-                        "dataset_config": "",
-                    }
-                )
-                anima_lllite_gui.train_model(**kwargs)
-                mocked.assert_not_called()
+            kwargs = _default_kwargs(
+                {
+                    "train_data_dir": "",
+                    "conditioning_data_dir": "",
+                    "dataset_config": "",
+                }
+            )
+            anima_lllite_gui.train_model(**kwargs)
+            mocked.assert_not_called()
 
     def test_missing_conditioning_dir_aborts_without_dataset_config(self):
         mock_executor(anima_lllite_gui)
@@ -236,18 +230,15 @@ class TestAnimaLlliteCommandGeneration(unittest.TestCase):
             train = os.path.join(tmpdir, "train")
             os.makedirs(train)
             with patch.object(anima_lllite_gui, "print_command_and_toml") as mocked:
-                with patch.object(
-                    anima_lllite_gui, "get_executable_path", return_value="accelerate"
-                ):
-                    kwargs = _default_kwargs(
-                        {
-                            "train_data_dir": train,
-                            "conditioning_data_dir": "",
-                            "dataset_config": "",
-                        }
-                    )
-                    anima_lllite_gui.train_model(**kwargs)
-                    mocked.assert_not_called()
+                kwargs = _default_kwargs(
+                    {
+                        "train_data_dir": train,
+                        "conditioning_data_dir": "",
+                        "dataset_config": "",
+                    }
+                )
+                anima_lllite_gui.train_model(**kwargs)
+                mocked.assert_not_called()
 
     def test_lllite_target_layers_are_forwarded(self):
         _run_cmd, config, _paths = _run_and_load_toml(
@@ -343,36 +334,30 @@ class TestAnimaLlliteCommandGeneration(unittest.TestCase):
             path_defaults = _make_path_fixtures(tmpdir)
             mock_executor(anima_lllite_gui)
             with patch.object(anima_lllite_gui, "print_command_and_toml") as mocked:
-                with patch.object(
-                    anima_lllite_gui, "get_executable_path", return_value="accelerate"
-                ):
-                    kwargs = _default_kwargs(
-                        {
-                            **path_defaults,
-                            "anima_compile": True,
-                            "anima_torch_compile": True,
-                        }
-                    )
-                    anima_lllite_gui.train_model(**kwargs)
-                    mocked.assert_not_called()
+                kwargs = _default_kwargs(
+                    {
+                        **path_defaults,
+                        "anima_compile": True,
+                        "anima_torch_compile": True,
+                    }
+                )
+                anima_lllite_gui.train_model(**kwargs)
+                mocked.assert_not_called()
 
     def test_missing_anima_model_paths_abort(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             path_defaults = _make_path_fixtures(tmpdir)
             mock_executor(anima_lllite_gui)
             with patch.object(anima_lllite_gui, "print_command_and_toml") as mocked:
-                with patch.object(
-                    anima_lllite_gui, "get_executable_path", return_value="accelerate"
-                ):
-                    kwargs = _default_kwargs(
-                        {
-                            **path_defaults,
-                            "anima_qwen3": "",
-                            "anima_vae": "",
-                        }
-                    )
-                    anima_lllite_gui.train_model(**kwargs)
-                    mocked.assert_not_called()
+                kwargs = _default_kwargs(
+                    {
+                        **path_defaults,
+                        "anima_qwen3": "",
+                        "anima_vae": "",
+                    }
+                )
+                anima_lllite_gui.train_model(**kwargs)
+                mocked.assert_not_called()
 
 
 class TestAnimaLlliteFieldRegistry(unittest.TestCase):

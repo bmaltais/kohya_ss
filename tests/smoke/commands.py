@@ -8,14 +8,13 @@ Blocks, no browser, no server) on the same fields renamed for v2.
 
 import functools
 import importlib
-from dataclasses import replace
 from unittest.mock import patch
 
 import gradio as gr
 import test_preset_commands as layer1
 import toml
 
-from kohya_gui_v2 import run_preparation, sample_images, tab_builder
+from kohya_gui_v2 import sample_images, tab_builder
 from kohya_gui_v2.ready_defaults import ARCH_DEFAULTS
 
 # smoke tab -> (kohya_gui_v2.tabs module, its tab function, the architecture the
@@ -92,12 +91,10 @@ def v2_tab(tab: str):
     return v2_entry(tab, "do_train"), names, [c.value for c in components], architecture
 
 
-def v1_argv(tab: str, merged: dict, accelerate: str) -> tuple[list[str], dict]:
+def v1_argv(tab: str, merged: dict) -> tuple[list[str], dict]:
     harness = layer1.harness(tab)
     case = layer1.Case(tab, "smoke", overrides=tuple(merged.items()))
-    return layer1.print_command(
-        tab, layer1._gui_values(harness, case), accelerate=accelerate
-    )
+    return layer1.print_command(tab, layer1._gui_values(harness, case))
 
 
 def v2_form(tab: str, merged: dict) -> dict:
@@ -111,23 +108,16 @@ def v2_form(tab: str, merged: dict) -> dict:
     }
 
 
-def v2_argv(tab: str, merged: dict, accelerate: str) -> tuple[list[str], dict]:
-    """(argv, run TOML) that v2's Print button builds for `merged`, launched
-    with `accelerate` (v2 itself starts `uv run accelerate launch`)."""
+def v2_argv(tab: str, merged: dict) -> tuple[list[str], dict]:
+    """(argv, run TOML) that v2's Print button builds for `merged`."""
     do_train, names, *_ = v2_tab(tab)
     architecture = v2_architecture(tab, merged)
     values = v2_form(tab, merged)
     captured = []
-    backend = replace(
-        run_preparation.SD_SCRIPTS_BACKEND, launcher=[accelerate, "launch"]
-    )
-    with (
-        patch.object(run_preparation, "SD_SCRIPTS_BACKEND", backend),
-        patch.object(
-            tab_builder,
-            "print_command_and_toml",
-            lambda cmd, path: captured.append((cmd, path)),
-        ),
+    with patch.object(
+        tab_builder,
+        "print_command_and_toml",
+        lambda cmd, path: captured.append((cmd, path)),
     ):
         do_train(architecture, True, *[values[n] for n in names])
     assert captured, f"v2 built no command for {tab}: see the log"
@@ -136,17 +126,13 @@ def v2_argv(tab: str, merged: dict, accelerate: str) -> tuple[list[str], dict]:
         return [str(a) for a in run_cmd], toml.load(f)
 
 
-def v2_make_samples(tab: str, merged: dict, accelerate: str, env: dict) -> list:
+def v2_make_samples(tab: str, merged: dict, env: dict) -> list:
     """What the tab's Make sample images button shows for `merged`, with the
-    LoRA field blank (the LoRA the form saves), launched with `accelerate` and
-    in the environment `env`: a list of (image, file name)."""
+    LoRA field blank (the LoRA the form saves), run in the environment `env`:
+    a list of (image, file name)."""
     _, names, _, _ = v2_tab(tab)
     values = v2_form(tab, merged)
-    backend = replace(sample_images.SD_SCRIPTS_BACKEND, launcher=[accelerate, "launch"])
-    with (
-        patch.object(sample_images, "SD_SCRIPTS_BACKEND", backend),
-        patch.object(sample_images, "setup_environment", lambda: env),
-    ):
+    with patch.object(sample_images, "setup_environment", lambda: env):
         return v2_entry(tab, "do_make")(
             "", v2_architecture(tab, merged), *[values[n] for n in names]
         )

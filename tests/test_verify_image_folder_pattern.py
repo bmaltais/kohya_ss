@@ -212,13 +212,10 @@ class TestTrainModelImageFolderPreflight(unittest.TestCase):
                 }
             )
             mock_executor(lora_gui)
-            with patch.object(
-                lora_gui, "get_executable_path", return_value="accelerate"
-            ):
-                with patch.object(lora_gui, "validate_model_path", return_value=True):
-                    with patch.object(common_gui, "output_message") as mock_msg:
-                        with patch.object(lora_gui, "output_message", mock_msg):
-                            result = lora_gui.train_model(**kwargs)
+            with patch.object(lora_gui, "validate_model_path", return_value=True):
+                with patch.object(common_gui, "output_message") as mock_msg:
+                    with patch.object(lora_gui, "output_message", mock_msg):
+                        result = lora_gui.train_model(**kwargs)
 
             self.assertIsNotNone(result)
             mock_msg.assert_called()
@@ -260,28 +257,23 @@ class TestTrainModelImageFolderPreflight(unittest.TestCase):
                 }
             )
             mock_executor(lora_gui)
-            with patch.object(
-                lora_gui, "get_executable_path", return_value="accelerate"
-            ):
-                with patch.object(lora_gui, "validate_model_path", return_value=True):
+            with patch.object(lora_gui, "validate_model_path", return_value=True):
+                with patch.object(lora_gui, "validate_file_path", return_value=True):
                     with patch.object(
-                        lora_gui, "validate_file_path", return_value=True
+                        lora_gui, "validate_toml_file", return_value=True
                     ):
                         with patch.object(
-                            lora_gui, "validate_toml_file", return_value=True
-                        ):
+                            common_gui,
+                            "verify_image_folder_pattern",
+                        ) as mock_verify:
                             with patch.object(
-                                common_gui,
-                                "verify_image_folder_pattern",
-                            ) as mock_verify:
+                                lora_gui, "write_toml_config", return_value=True
+                            ):
                                 with patch.object(
-                                    lora_gui, "write_toml_config", return_value=True
+                                    lora_gui,
+                                    "print_command_and_toml",
                                 ):
-                                    with patch.object(
-                                        lora_gui,
-                                        "print_command_and_toml",
-                                    ):
-                                        lora_gui.train_model(**kwargs)
+                                    lora_gui.train_model(**kwargs)
 
             mock_verify.assert_not_called()
 

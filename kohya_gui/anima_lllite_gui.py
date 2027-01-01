@@ -14,6 +14,7 @@ from datetime import datetime
 
 import gradio as gr
 
+from .accelerate_command import ACCELERATE_LAUNCH
 from .class_accelerate_launch import AccelerateLaunch
 from .class_anima import animaTraining
 from .class_command_executor import CommandExecutor
@@ -25,7 +26,6 @@ from .common_gui import (
     check_if_model_exist,
     create_refresh_button,
     get_any_file_path,
-    get_executable_path,
     get_file_path,
     get_folder_path,
     get_saveasfile_path,
@@ -575,12 +575,7 @@ def train_model(
     ):
         return TRAIN_BUTTON_VISIBLE
 
-    accelerate_path = get_executable_path("accelerate")
-    if accelerate_path == "":
-        log.error("accelerate not found")
-        return TRAIN_BUTTON_VISIBLE
-
-    run_cmd = [rf"{accelerate_path}", "launch"]
+    run_cmd = list(ACCELERATE_LAUNCH)
 
     run_cmd = AccelerateLaunch.run_cmd(
         run_cmd=run_cmd,

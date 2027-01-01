@@ -18,6 +18,8 @@ import test_preset_commands as layer1
 from smoke import commands
 from smoke.matrix import CASES, FAMILIES, SMOKE_BASE, Env, Fixture
 
+from kohya_gui.accelerate_command import ACCELERATE_LAUNCH
+
 # v2-only cases have no v1 command to compare with: each is checked on its own.
 # case id -> (network_module, network_args the case's fields must produce)
 V2_ONLY_NETWORKS = {
@@ -89,7 +91,7 @@ def merged_fields(case, root: Path) -> dict:
 def split_argv(argv):
     """(accelerate flags, script name, script flags) with the TOML path made constant."""
     i = next(n for n, a in enumerate(argv) if a.endswith(".py"))
-    launch = argv.index("launch")
+    launch = argv.index(ACCELERATE_LAUNCH[-1])
     script_args = [
         # Any separator: Windows paths use "\\".
         "<toml>" if a.endswith(".toml") and os.path.dirname(a) else a
@@ -146,8 +148,8 @@ def parsers():
 )
 def test_v2_print_command_matches_v1(case, tmp_path, parsers):
     fields = merged_fields(case, tmp_path)
-    v1_argv, v1_toml = commands.v1_argv(case.tab, fields, "accelerate")
-    v2_argv, v2_toml = commands.v2_argv(case.tab, fields, "accelerate")
+    v1_argv, v1_toml = commands.v1_argv(case.tab, fields)
+    v2_argv, v2_toml = commands.v2_argv(case.tab, fields)
 
     flags1, script1, args1 = split_argv(v1_argv)
     flags2, script2, args2 = split_argv(v2_argv)
@@ -176,9 +178,7 @@ def test_v2_print_command_matches_v1(case, tmp_path, parsers):
     "case", [c for c in CASES if c.v2_only], ids=lambda c: c.id
 )  # no v1 to compare with: the command must be the trainer's own
 def test_v2_only_command_is_one_the_trainer_parses(case, tmp_path, parsers):
-    argv, config = commands.v2_argv(
-        case.tab, merged_fields(case, tmp_path), "accelerate"
-    )
+    argv, config = commands.v2_argv(case.tab, merged_fields(case, tmp_path))
     _, script, args = split_argv(argv)
     parser = parsers.get(script.removesuffix(".py"))
     problems = layer1.cli_problems(parser, script, args)
@@ -194,9 +194,7 @@ def test_v2_only_print_command_is_valid(case, tmp_path, parsers):
     from library.args import read_config_from_file
 
     module, network_args = V2_ONLY_NETWORKS[case.id]
-    argv, config = commands.v2_argv(
-        case.tab, merged_fields(case, tmp_path), "accelerate"
-    )
+    argv, config = commands.v2_argv(case.tab, merged_fields(case, tmp_path))
     _, script, _ = split_argv(argv)
     parser = parsers.get(script.removesuffix(".py"))
 
