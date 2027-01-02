@@ -4,6 +4,7 @@ Real small .jxl files written with Pillow; no model, no GPU, no browser.
 """
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -216,3 +217,54 @@ def test_crop_images_to_n_buckets_writes_its_output(tmp_path):
     run_tool("crop_images_to_n_buckets.py", source, out, 2)
 
     assert len(list(out.glob("group_1_*.jpg"))) == 2
+
+
+# --- a blocked plug-in DLL (#3723) ---------------------------------------------
+
+
+def run_with_blocked_jxl(tmp_path, code):
+    """Run `code` where `import pillow_jxl` fails as a blocked DLL does."""
+    (tmp_path / "pillow_jxl").mkdir()
+    (tmp_path / "pillow_jxl" / "__init__.py").write_text(
+        "raise ImportError('DLL load failed while importing pillow_jxl')\n"
+    )
+    env = setup_environment()
+    env["PYTHONPATH"] = os.pathsep.join(
+        [str(tmp_path), str(_REPO_ROOT), env.get("PYTHONPATH", "")]
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", code],
+        cwd=_REPO_ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    return result
+
+
+def test_the_gui_starts_without_jpeg_xl_when_the_plugin_cannot_load(tmp_path):
+    code = (
+        "import runpy; runpy.run_path('kohya_gui.py');"  # the launcher, both GUIs
+        "import kohya_gui.classic_ui;"
+        "from kohya_gui.image_formats import IMAGE_EXTENSIONS, is_image_file;"
+        "assert '.jxl' not in IMAGE_EXTENSIONS;"
+        "assert is_image_file('a.png') and not is_image_file('a.jxl')"
+    )
+    result = run_with_blocked_jxl(tmp_path, code)
+    assert "JPEG XL is off" in result.stdout + result.stderr
+
+
+@pytest.mark.parametrize(
+    "script",
+    [
+        "group_images.py",
+        "group_images_recommended_size.py",
+        "convert_images_to_hq_jpg.py",
+        "convert_images_to_webp.py",
+    ],
+)
+def test_a_tool_starts_when_the_plugin_cannot_load(tmp_path, script):
+    code = f"import runpy,sys;sys.argv=['x','--help'];runpy.run_path({str(TOOLS / script)!r}, run_name='__main__')"
+    run_with_blocked_jxl(tmp_path, code)
