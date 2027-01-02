@@ -1,6 +1,8 @@
 import argparse
+import contextlib
 from PIL import Image
-import pillow_jxl  # noqa: F401  registers JPEG XL with Pillow
+with contextlib.suppress(ImportError):  # its DLLs can be blocked (#3723)
+    import pillow_jxl  # noqa: F401  registers JPEG XL with Pillow
 import os
 import numpy as np
 import itertools
