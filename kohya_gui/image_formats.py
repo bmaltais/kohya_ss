@@ -5,13 +5,13 @@ plugin is there; the GUI leaves AVIF aside). Every GUI picker, counter and
 captioning helper takes its list from here, so a format the trainer accepts is
 never filtered out by the GUI.
 
-Importing `pillow_jxl` is what registers JPEG XL with Pillow, so it must stay a
-plain import: the format is a hard dependency, not an optional extra.
+Importing `pillow_jxl` is what registers JPEG XL with Pillow. Its DLLs can be
+blocked (Windows Smart App Control, #3723), and then only `.jxl` is dropped, as
+sd-scripts does: the GUI must still start.
 """
 
 import os
 
-import pillow_jxl  # noqa: F401
 from gradio import processing_utils
 from PIL import Image
 
@@ -19,7 +19,14 @@ from .custom_logging import setup_logging
 
 log = setup_logging()
 
-IMAGE_EXTENSIONS = (".png", ".jpg", ".jpeg", ".webp", ".bmp", ".jxl")
+IMAGE_EXTENSIONS = (".png", ".jpg", ".jpeg", ".webp", ".bmp")
+
+try:
+    import pillow_jxl  # noqa: F401
+except ImportError as e:
+    log.warning(f"JPEG XL is off, .jxl images are ignored: {e}")
+else:
+    IMAGE_EXTENSIONS += (".jxl",)
 
 # Browsers cannot be relied on to draw these, so `browser_preview` converts them.
 _NOT_BROWSER_SAFE = (".jxl",)

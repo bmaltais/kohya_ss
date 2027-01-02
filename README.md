@@ -52,6 +52,7 @@ Windows and Linux (NVIDIA CUDA, AMD ROCm, Intel Arc) are supported, as is Linux 
 - [License](#license)
 - [Change History](#change-history)
   - [Upcoming release (dev)](#upcoming-release-dev)
+  - [v28.2.2](#v2822)
   - [v28.2.1](#v2821)
   - [v28.2.0](#v2820)
   - [v28.1.0](#v2810)
@@ -357,10 +358,14 @@ This entry collects what is on the `dev` branch. The version number is set when 
 
 Nothing yet.
 
-### v28.2.1
+### v28.2.2
 
 **Fixed**
-- **Start now works with Windows Smart App Control, which blocked `accelerate.exe`.** Both GUIs start training as a Python module (`python -m accelerate.commands.launch`) instead of through the unsigned `.exe` launcher, and TensorBoard starts the same way. We could not test on a machine with Smart App Control enabled, so please report anything else it blocks (#3723).
+- **The GUI starts when Windows Smart App Control blocks the JPEG XL library.** It then ignores `.jxl` images and says so in the console; the image tools start without it too. We could not test on a machine with Smart App Control enabled, so please report anything else it blocks (#3723).
+
+### v28.2.1
+
+See the [v28.2.1 release notes](https://github.com/bmaltais/kohya_ss/releases/tag/v28.2.1).
 
 ### v28.2.0
 
