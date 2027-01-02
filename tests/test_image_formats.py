@@ -230,7 +230,7 @@ def run_with_blocked_jxl(tmp_path, code):
     )
     env = setup_environment()
     env["PYTHONPATH"] = os.pathsep.join(
-        [str(tmp_path), str(_REPO_ROOT), env.get("PYTHONPATH", "")]
+        [str(tmp_path), str(_REPO_ROOT / "tests"), env.get("PYTHONPATH", "")]
     )
     result = subprocess.run(
         [sys.executable, "-c", code],
@@ -246,7 +246,7 @@ def run_with_blocked_jxl(tmp_path, code):
 
 def test_the_gui_starts_without_jpeg_xl_when_the_plugin_cannot_load(tmp_path):
     code = (
-        "import runpy; runpy.run_path('kohya_gui.py');"  # the launcher, both GUIs
+        "from conftest import load_launcher; load_launcher();"  # both GUIs
         "import kohya_gui.classic_ui;"
         "from kohya_gui.image_formats import IMAGE_EXTENSIONS, is_image_file;"
         "assert '.jxl' not in IMAGE_EXTENSIONS;"
