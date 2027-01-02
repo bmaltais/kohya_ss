@@ -911,7 +911,7 @@ wheels = [
 
 [[package]]
 name = "kohya-ss"
-version = "28.2.1"
+version = "28.2.2"
 source = { virtual = "." }
 default-groups = ["cuda", "dev", "macos"]
 dependencies = [
